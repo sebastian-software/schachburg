@@ -82,7 +82,9 @@ for (const mobile of [false, true]) {
           top: box.top,
           bottom: box.bottom,
           coversStatusBar: document.elementFromPoint(innerWidth / 2, 4) === bar,
-          below: document.querySelector("#top").getBoundingClientRect().top >= box.bottom,
+          below:
+            document.querySelector("#top").getBoundingClientRect().top >=
+            box.bottom,
         };
       });
       assert.deepEqual(edge, {
@@ -153,6 +155,33 @@ for (const mobile of [false, true]) {
     assert.equal(await p.locator("#board .gorilla").count(), 2);
     assert.equal(await p.locator("#board .snake").count(), 4);
     await shot("jungle");
+    for (const order of ["ABCDEFGH", "HGFEDCBA"]) {
+      const rail = await p.locator("#board .file").evaluateAll((letters) =>
+        letters.map((letter) => {
+          const field = letter.parentElement.getBoundingClientRect();
+          const box = letter.getBoundingClientRect();
+          const seam = getComputedStyle(letter, "::after");
+          return {
+            file: letter.textContent,
+            offset: box.left + box.width / 2 - field.left - field.width / 2,
+            joint:
+              seam.content === "none"
+                ? null
+                : box.right -
+                  parseFloat(seam.right) -
+                  parseFloat(seam.width) / 2 -
+                  field.right,
+          };
+        }),
+      );
+      assert.equal(rail.map((item) => item.file).join(""), order);
+      rail.forEach(({ offset, joint }, i) => {
+        assert.ok(Math.abs(offset) < 0.1);
+        if (i === 7) assert.equal(joint, null);
+        else assert.ok(joint !== null && Math.abs(joint) < 0.1);
+      });
+      await click("#flip");
+    }
     await click("#style");
     assert.match(await p.innerText("#sample"), /Gorilla/);
     assert.match(await p.innerText("#sample"), /Schlange/);
