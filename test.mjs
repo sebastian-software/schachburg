@@ -29,7 +29,24 @@ for (const mobile of [false, true]) {
     assert.equal(await p.locator("#board button").count(), 64);
     await click("#hint");
     await p.waitForSelector(".suggest");
-    console.log(await p.innerText("#advice"));
+    const coordinates = async () =>
+      (await p.locator("#board .file").allTextContents()).join("");
+    assert.equal(await coordinates(), "ABCDEFGH");
+    assert.equal(await p.locator("#advice mark").count(), 2);
+    assert.equal(await p.locator(".coachSquare").count(), 2);
+    assert.match(
+      await p.innerText("#advice"),
+      /von [A-H][1-8] nach [A-H][1-8]/,
+    );
+    await p.waitForSelector("#board .arrows");
+    await p.screenshot({
+      path: mobile ? "/tmp/hintWeb.png" : "/tmp/hintDesk.png",
+    });
+    await click("#flip");
+    assert.equal(await coordinates(), "HGFEDCBA");
+    await click("#flip");
+    await click("#hint");
+    assert.equal(await p.locator(".coachSquare, #board .arrows").count(), 0);
     if (mobile) await move("e2 e4");
     else await p.dragAndDrop("[data-s=e2]", "[data-s=e4]");
     await p.waitForSelector("#moves span:nth-child(3)", { state: "attached" });
@@ -51,7 +68,7 @@ for (const mobile of [false, true]) {
     await click("#reviewGame");
     await p.waitForSelector("#pick");
     console.log(await p.innerText("#study"));
-    assert.match(await p.locator("#pick option:checked").innerText(), /g2/);
+    assert.match(await p.locator("#pick option:checked").innerText(), /G2/);
     await click('[data-branch="consequence"]');
     await click("#forward");
     assert.match(await p.innerText(".speech"), /Matt/);
@@ -68,7 +85,7 @@ for (const mobile of [false, true]) {
     await click("#classes");
     await p.selectOption("#pick", "2");
     await move("d5 b4");
-    assert.match(await p.innerText(".speech"), /b4/);
+    assert.match(await p.innerText(".speech"), /B4/);
     await move("d5 c7");
     await p.waitForSelector(".arrows");
     await p.screenshot({

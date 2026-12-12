@@ -37,7 +37,7 @@ export function narrator(audio) {
       const voice = local();
       if (!voice) return finish();
       utterance = new SpeechSynthesisUtterance(
-        text.replace(/([a-h])([1-8])/g, "$1 $2").replaceAll("→", " nach "),
+        text.replace(/([a-h])([1-8])/gi, "$1 $2").replaceAll("→", " nach "),
       );
       utterance.voice = voice;
       utterance.lang = voice.lang;

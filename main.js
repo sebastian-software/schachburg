@@ -1,3 +1,4 @@
+import { explainSquares } from "./coaching.js";
 import { junior } from "./junior.js";
 import { narrator } from "./narrator.js";
 import { bindOffline } from "./offline.js";
@@ -406,7 +407,7 @@ function draw() {
           ? "check"
           : "",
       ].join(" ");
-      return `<button data-s="${s}" aria-label="${s} ${p ? colors[p.color] + " " + names[p.type] : ""}" class="${cls}">${i % 8 ? "" : "<small>" + s[1] + "</small>"}${i < 56 ? "" : '<small class="file">' + s[0] + "</small>"}${p ? piece(p, study?.pieces ?? prefs.pieces) : ""}</button>`;
+      return `<button data-s="${s}" aria-label="${s.toUpperCase()} ${p ? colors[p.color] + " " + names[p.type] : ""}" class="${cls}">${i % 8 ? "" : '<small aria-hidden="true">' + s[1] + "</small>"}${i < 56 ? "" : '<small aria-hidden="true" class="file">' + s[0].toUpperCase() + "</small>"}${p ? piece(p, study?.pieces ?? prefs.pieces) : ""}</button>`;
     })
     .join("");
   if (selected)
@@ -421,13 +422,16 @@ function draw() {
   $("#assist").hidden = !!plan;
   $("#coach").classList.toggle("risk", !!plan?.danger);
   if (plan) arrows(plan.arrows, prefs.flip);
-  $("#advice").textContent = coach(task);
+  else if (tip && (!selected || selected === tip.from))
+    arrows([tip.from + tip.to], prefs.flip);
+  explainSquares($("#advice"), coach(task), prefs.tutor && !selected && !plan);
   if (prefs.tutor && player() && !thinking) readCoach($("#advice").textContent);
   $("#training").hidden = !(exploring() && !end());
   $("#training").textContent = plan
     ? "Vorschau · Noch nicht gezogen"
     : "Zuglupe · Üben ohne Elo";
   $("#hint").disabled = !!end() || !player() || thinking;
+  $("#hint").setAttribute("aria-pressed", !!tip);
   $("#hint").lastChild.textContent = tip ? "Tipp ausblenden" : "Tipp zeigen";
 }
 function render() {
@@ -825,7 +829,7 @@ $("main").addEventListener("click", (event) => {
     "Professor Hugo",
     '<div class="explanation"><img src="./hugo.svg" alt=""><p></p></div>',
     () => {
-      $(".explanation p").textContent = message.textContent;
+      explainSquares($(".explanation p"), message.textContent, false);
       if (extra) $("#options").append(extra.cloneNode(true));
     },
   );

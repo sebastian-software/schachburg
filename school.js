@@ -1,3 +1,4 @@
+import { coachText, explainSquares } from "./coaching.js";
 import { Chess } from "chess.js";
 import {
   lessons,
@@ -243,7 +244,7 @@ export function school({
       title +
       "</span><span>" +
       (m
-        ? colors[m.color] + " · " + label(m)
+        ? colors[m.color] + " · " + coachText(label(m))
         : colors[position.turn()] + " am Zug") +
       "</span>";
     const choices = items
@@ -259,7 +260,7 @@ export function school({
             : it.loss >= 100
               ? "◆ "
               : "") +
-          it.title +
+          coachText(it.title) +
           "</option>",
       )
       .join("");
@@ -274,7 +275,7 @@ export function school({
  <section class="panel path">
  ${
    practice
-     ? "<h2>" + item.title + "</h2>"
+     ? "<h2>" + coachText(item.title) + "</h2>"
      : '<div class="branches">' +
        [
          ["actual", "Partie"],
@@ -294,13 +295,13 @@ export function school({
          .join("") +
        "</div>"
  }
- <p>${custom ? item.summary : practice ? "Spiele den ersten Zug auf dem Brett. Für eine selbst gefundene Lösung bekommst du einen Stern." : mode === "actual" ? "So habt ihr in der Partie gespielt." : mode === "consequence" ? "So könnte die andere Seite auf den gespielten Zug reagieren." : item.same ? "Dein Zug und Hugos Vorschlag stimmen überein." : item.loss >= 100 ? "◆ Hier sieht Stockfish eine Chance, deine Stellung zu verbessern." : "Vergleiche die beiden Pläne. Auch andere Züge können gut sein."}</p>
+ <p>${custom ? coachText(item.summary) : practice ? "Spiele den ersten Zug auf dem Brett. Für eine selbst gefundene Lösung bekommst du einen Stern." : mode === "actual" ? "So habt ihr in der Partie gespielt." : mode === "consequence" ? "So könnte die andere Seite auf den gespielten Zug reagieren." : item.same ? "Dein Zug und Hugos Vorschlag stimmen überein." : item.loss >= 100 ? "◆ Hier sieht Stockfish eine Chance, deine Stellung zu verbessern." : "Vergleiche die beiden Pläne. Auch andere Züge können gut sein."}</p>
  <div class="pair">${button("earlier", "‹ Vorherige" + (practice ? "" : "r Zug"), index === 0)}${button("later", practice ? "Nächste ›" : "Nächster Zug ›", index === items.length - 1)}</div>
  </section>
  ${personal.length && !custom ? button("personal", "Aus deinen Partien · " + personal.length) : ""}
  ${custom ? button("classes", "Zu den Übungen") : ""}
  ${practice ? (moves.length ? button("review", "Partie besprechen") : "") : button("classes", "Zu den Übungen")}`;
-    $(".speech p").textContent = feedback + text;
+    explainSquares($(".speech p"), feedback + text, !selected && show);
     $("#pick").onchange = (e) => select(+e.target.value);
     $("#earlier").onclick = () => select(index - 1);
     $("#later").onclick = () => select(index + 1);

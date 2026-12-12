@@ -198,6 +198,7 @@ main {
   margin: 1vh auto 0;
 }
 #arena {
+  container-type: inline-size;
   width: var(--size);
 }
 .player {
@@ -252,7 +253,8 @@ main {
   margin-right: 8px;
 }
 #frame {
-  padding: 2.45%;
+  --rail: clamp(16px, 5.7cqw, 31px);
+  padding: 1.8% 1.8% var(--rail) var(--rail);
   border-radius: 3%;
   background:
     repeating-linear-gradient(3deg, #ffcf760d 0 2px, transparent 3px 7px),
@@ -297,13 +299,22 @@ main {
 }
 #board small {
   position: absolute;
-  left: 4%;
-  top: 1%;
-  font-size: clamp(9px, calc(var(--size) * 0.02), 15px);
-  line-height: 1.1;
+  display: grid;
+  place-items: center;
+  right: 100%;
+  top: 0;
+  width: var(--rail);
+  height: 100%;
+  padding-right: 2px;
+  color: #fff9dc;
+  text-shadow: 0 1px 2px #241423, 0 0 4px #271426;
+  font: 900 clamp(11px, 3.9cqw, 20px)/1 Nunito, sans-serif;
 }
 #board .file {
-  inset: auto 5% 1% auto;
+  inset: 100% auto auto 0;
+  width: 100%;
+  height: var(--rail);
+  padding: 1px 0 0;
 }
 .piece {
   width: 88%;
@@ -643,12 +654,6 @@ output {
 }
 #board button > * {
   pointer-events: none;
-}
-#board small {
-  color: #623616;
-}
-#board .dark small {
-  color: #fff3dc;
 }
 .side1 {
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
@@ -1099,12 +1104,6 @@ body[data-theme="stadium"] #board button {
     #16331208 3px 4px
   );
 }
-body[data-theme="stadium"] #board small {
-  color: #154238;
-}
-body[data-theme="stadium"] #board .dark small {
-  color: white;
-}
 body[data-theme="stadium"] .player {
   text-shadow:
     0 1px 5px #000,
@@ -1354,12 +1353,6 @@ body[data-theme="jungle"] #frame {
     0 8px #2c211d,
     0 15px 40px #01242180;
 }
-body[data-theme="jungle"] #board small {
-  color: #765228;
-}
-body[data-theme="jungle"] #board .dark small {
-  color: #133e39;
-}
 body[data-theme="jungle"] .player {
   text-shadow:
     0 2px 3px #002b31,
@@ -1600,4 +1593,32 @@ body[data-theme="lake"] :is(.hill, #sky) {
 #options #updateApp.ready {
   color: #142749;
   background: #ffce52;
+}
+:is(#advice, .speech, .explanation) mark {
+  color: #074940;
+  background: #99f0dc;
+  font-weight: 900;
+  border-radius: 0.26em;
+  padding-inline: 0.1em;
+}
+#assist #hint[aria-pressed="true"] {
+  border-color: #73ecd1;
+  box-shadow: inset 0 0 0 1px #73ecd1;
+}
+#board .coachSquare::before {
+  content: "";
+  position: absolute;
+  inset: 2%;
+  border-radius: 10%;
+  box-shadow: inset 0 0 0 3px #47f4da, inset 0 0 0 4px #184944;
+  pointer-events: none;
+  z-index: 3;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body[data-fx="on"] #board .coachSquare::before {
+    animation: hugoFocus 0.85s ease-in-out 2;
+  }
+}
+@keyframes hugoFocus {
+  50% { transform: scale(0.87); opacity: 0.65; }
 }

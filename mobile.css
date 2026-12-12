@@ -526,7 +526,7 @@
     --board: min(var(--size), calc(var(--usable) - 325px));
   }
   body.learning:has(#study .branches) {
-    --board: min(var(--size), calc(var(--usable) - 361px));
+    --board: min(var(--size), calc(var(--usable) - 356px));
   }
   .learning #study:has(.branches) {
     gap: 4px;
