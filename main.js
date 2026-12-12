@@ -1,3 +1,5 @@
+import { junior } from "./junior.js";
+import { narrator } from "./narrator.js";
 import { bindOffline } from "./offline.js";
 import { gameAudio } from "./soundtrack.js";
 import { exercise, exercises } from "./practice.js";
@@ -142,13 +144,49 @@ function musicStatus(state) {
             : "Musik pausiert. Tippe auf „Musik starten“.";
 }
 const audio = gameAudio(musicStatus),
+  voice = narrator(audio),
   tone = audio.tone;
 const game = new Chess();
-let prefs, training, result, guestElo, recent, reviewed;
+let prefs, training, result, guestElo, recent, reviewed, journey, lastRead;
+function readCoach(text, force = false) {
+  if (!prefs.sound || !prefs.narrate || !text || (!force && text === lastRead))
+    return;
+  lastRead = text;
+  voice.play(null, text);
+}
+$("#kids").onclick = () => {
+  clear();
+  drag = null;
+  study = junior({
+    progress: journey,
+    prefs,
+    voice,
+    modal,
+    sound: tone,
+    save() {
+      save();
+      audio.sync(prefs);
+    },
+    refresh() {
+      selected = null;
+      draw();
+    },
+    exit() {
+      study = null;
+      selected = null;
+      render();
+      respond();
+    },
+  });
+  study.start();
+};
 const baseline = () => current().elo ?? guestElo;
 const nextLevel = (mode) => target(mode, baseline());
 function restore() {
+  voice.stop();
+  lastRead = null;
   const saved = localGame();
+  journey = saved.journey ?? { stars: [], retry: [] };
   recent = Array.isArray(saved.recent) ? saved.recent.slice(0, 5) : [];
   reviewed = !!saved.reviewed;
   guestElo = saved.guestElo ?? 1000;
@@ -162,6 +200,8 @@ function restore() {
     nativeMusic:
       /iPhone|iPad|iPod/.test(navigator.userAgent) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1),
+    kidsVoice: true,
+    narrate: false,
     music: 0,
     scene: 0,
     cheers: false,
@@ -196,11 +236,14 @@ const levelName = () =>
   ] || strengthLabel(prefs.level);
 function save() {
   keepGame({
+    journey,
     moves: game.history(),
     recent,
     reviewed,
     guestElo,
     prefs: {
+      kidsVoice: prefs.kidsVoice,
+      narrate: prefs.narrate,
       nativeMusic: prefs.nativeMusic,
       music: prefs.music,
       scene: prefs.scene,
@@ -363,18 +406,23 @@ function draw() {
           ? "check"
           : "",
       ].join(" ");
-      return `<button data-s="${s}" aria-label="${s} ${p ? colors[p.color] + " " + names[p.type] : ""}" class="${cls}">${i % 8 ? "" : "<small>" + s[1] + "</small>"}${i < 56 ? "" : '<small class="file">' + s[0] + "</small>"}${p ? piece(p, prefs.pieces) : ""}</button>`;
+      return `<button data-s="${s}" aria-label="${s} ${p ? colors[p.color] + " " + names[p.type] : ""}" class="${cls}">${i % 8 ? "" : "<small>" + s[1] + "</small>"}${i < 56 ? "" : '<small class="file">' + s[0] + "</small>"}${p ? piece(p, study?.pieces ?? prefs.pieces) : ""}</button>`;
     })
     .join("");
   if (selected)
     react(board.querySelector('[data-s="' + selected + '"] .piece'));
-  if (study) return study.paint(prefs.flip, selected);
+  if (study) {
+    study.paint(prefs.flip, selected);
+    if (!study.tap) readCoach($(".speech p")?.textContent);
+    return;
+  }
   $("#explore").setAttribute("aria-pressed", exploring());
   $("#decision").hidden = !plan;
   $("#assist").hidden = !!plan;
   $("#coach").classList.toggle("risk", !!plan?.danger);
   if (plan) arrows(plan.arrows, prefs.flip);
   $("#advice").textContent = coach(task);
+  if (prefs.tutor && player() && !thinking) readCoach($("#advice").textContent);
   $("#training").hidden = !(exploring() && !end());
   $("#training").textContent = plan
     ? "Vorschau · Noch nicht gezogen"
@@ -554,6 +602,8 @@ function respond() {
   }, 500);
 }
 function clear() {
+  voice.stop();
+  lastRead = null;
   plan = null;
   resetEffects();
   stop();
@@ -589,7 +639,7 @@ $("#confirmMove").onclick = () => {
   play(lan);
 };
 function choose(s) {
-  if (plan) return;
+  if (plan || study?.tap?.(s)) return;
   const game = view();
   if (study ? !study.canMove : busy || !player() || end()) return;
   if (thinking) clear();
@@ -697,11 +747,13 @@ $("#flip").onclick = () => {
 };
 $("#sound").onclick = () => {
   prefs.sound = !prefs.sound;
+  if (!prefs.sound) voice.stop();
   render();
   tone();
 };
 $("#tutor").onclick = () => {
   prefs.tutor = !prefs.tutor;
+  if (!prefs.tutor) voice.stop();
   if (player() && !end()) clear();
   render();
 };
@@ -767,6 +819,7 @@ $("#history").onclick = () => {
 $("main").addEventListener("click", (event) => {
   if (!event.target.closest(".readMore")) return;
   const message = study ? $(".speech p") : $("#advice");
+  readCoach(message.textContent, true);
   const extra = study ? $(".path p") : null;
   modal(
     "Professor Hugo",
@@ -964,6 +1017,8 @@ $("#gear").onclick = () =>
       '<section class="offline"><strong id="offlineState" role="status"></strong><button class="quiet" id="offlineRetry" hidden>Erneut laden</button></section>' +
       `<section class="mixer">
         <label><input id="volume" type="checkbox" ${prefs.sound ? "checked" : ""}> Ton an</label>
+        <label><input id="narrate" type="checkbox" ${prefs.narrate ? "checked" : ""}> Hugo liest Tipps in der Partie vor</label>
+        <small id="voiceInfo"></small>
         <fieldset id="tracks" ${prefs.sound ? "" : "disabled"}>
         <label><input id="nativeMusic" type="checkbox" ${prefs.nativeMusic ? "checked" : ""}> Musik über Geräteplayer</label>
         <label id="musicRange">Retro-Musik <output for="music"></output><input id="music" type="range" min="0" max="100" step="5" value="${prefs.music}"></label>
@@ -987,6 +1042,29 @@ $("#gear").onclick = () =>
       bindOffline();
       $("#designs").onclick = () => $("#style").click();
       $("#manage").onclick = showProfiles;
+      const voiceInfo = () =>
+        ($("#voiceInfo").textContent = voice.local()
+          ? "Deutsche Stimme auf diesem Gerät."
+          : "Für freie Texte fehlt eine lokale deutsche Stimme. Die Lernreise spricht trotzdem.");
+      voiceInfo();
+      if (window.speechSynthesis) {
+        const changed = () => {
+          if ($("#voiceInfo")) voiceInfo();
+        };
+        speechSynthesis.addEventListener("voiceschanged", changed);
+        dialog.addEventListener(
+          "close",
+          () => speechSynthesis.removeEventListener("voiceschanged", changed),
+          { once: true },
+        );
+      }
+      $("#narrate").onchange = (e) => {
+        prefs.narrate = e.target.checked;
+        voiceInfo();
+        save();
+        if (prefs.narrate && prefs.sound) voice.play("voice");
+        else voice.stop();
+      };
       $("#volume").onchange = () => {
         $("#sound").click();
         $("#tracks").disabled = !prefs.sound;

@@ -181,6 +181,7 @@ export function gameAudio(onState) {
   // Keep the music element separate from Web Audio. An interruption to
   // the synth must not take the whole soundtrack with it.
   const player = new Audio();
+  let ducked = false;
   player.loop = true;
   player.preload = "none";
   let mediaTheme,
@@ -196,7 +197,7 @@ export function gameAudio(onState) {
   for (const event of ["playing", "pause", "error"])
     player.addEventListener(event, report);
   function media() {
-    if (!started || !settings?.nativeMusic || !wantsMusic()) {
+    if (ducked || !started || !settings?.nativeMusic || !wantsMusic()) {
       if (!player.paused) player.pause();
       return;
     }
@@ -295,7 +296,11 @@ export function gameAudio(onState) {
       wantsMusic() &&
         (settings.nativeMusic || audible || ctx.state === "suspended"),
     );
-    master.gain.setTargetAtTime(audible ? 1 : 0, ctx.currentTime, 0.009);
+    master.gain.setTargetAtTime(
+      audible ? (ducked ? 0.18 : 1) : 0,
+      ctx.currentTime,
+      0.03,
+    );
     for (const name of ["music", "scene"]) {
       const level =
         audible && !(name === "music" && settings.nativeMusic)
@@ -329,6 +334,11 @@ export function gameAudio(onState) {
   document.addEventListener("visibilitychange", restore);
   window.addEventListener("pageshow", restore);
   return {
+    duck(on) {
+      if (ducked === on) return;
+      ducked = on;
+      update();
+    },
     restartMusic() {
       if (settings.nativeMusic) {
         unlock();

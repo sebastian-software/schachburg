@@ -2,13 +2,23 @@
 
 [Schachburg im Browser spielen](https://sebastian-software.github.io/schachburg/)
 
-Schach für Computer und Smartphone mit Professor Hugo, fünf interaktiven Übungen und Partieanalyse. Die Engine rechnet direkt im Browser.
+Schach für Computer und Smartphone mit Professor Hugo, Hugos Lernreise, Schachschule und Partieanalyse. Die Engine rechnet direkt im Browser.
+
+## Hugos Lernreise
+
+Die Eule neben dem Profil startet den Kinderbereich. Eine laufende Partie pausiert währenddessen. Die ersten fünf Übungen beginnen mit dem Antippen einer bedrohten Figur. Danach geht es ums Retten, Decken, sichere Schlagen, Springergabeln und Matt. In den Aufgaben zum Decken und zur Gabel spielt Schwarz eine Antwort und das Kind führt die Idee zu Ende. Die Glühbirne hilft in zwei Schritten. Tippe auf Hugo, um ihn noch einmal zu hören.
+
+Über die Karte öffnest du sechs Reihen mit je fünf Aufgaben sowie die Abenteuer „Rette den Gorilla“, „Halte den Schuss“ und „Bananenjagd“. Sterne und Wiederholungen bleiben pro Profil auf dem jeweiligen Gerät gespeichert. Es gibt keine Elo-Wertung. Nach einem Versuch mit Hilfe wird die Aufgabe noch einmal angeboten. Gelöste Stellungen werden bei Wiederholung gespiegelt.
+
+Alle festen Ansagen sind synthetische Sprachclips und gehören zum Offline-Paket. Die Lernreise spricht bei eingeschaltetem Ton. Der Lautsprecher neben den Sternen schaltet die Ansagen um. Für freie Tipps im normalen Spiel und der Schachschule gibt es unter dem Zahnrad eine zusätzliche Option. Sie verwendet nur lokale deutsche Stimmen, sofern verfügbar. Es wird kein Mikrofon benötigt.
+
+Die Clips lassen sich mit Piper TTS, dem [Modell de_DE-thorsten-high](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten/high) samt zugehöriger JSON-Datei und FFmpeg erzeugen. Dazu im Projektverzeichnis `python3 render-hugo.py /pfad/de_DE-thorsten-high.onnx` ausführen. Die Texte stehen in `hugo.json`.
 
 ## Auf dem iPhone
 
 Öffne die Schachburg in Safari. Wähle „Teilen“ → „Zu Home-Bildschirm hinzufügen“, aktiviere „Als Web-App öffnen“ und tippe auf „Hinzufügen“. Die App startet dann ohne die Browserleisten. Öffne die App einmal über das neue Symbol mit Internetverbindung. Warte unter dem Zahnrad auf „Offline bereit“. Lokal gespeicherte Daten können in der Web-App und in Safari getrennt sein.
 
-Beim ersten Start speichert die App rund 6 MB auf dem Gerät. Danach funktionieren Partien, Stockfish, Hugo, Schachschule, Analyse, Designs und Musik ohne Netz. Lokale Profile funktionieren weiter. Der optionale Familienabgleich und externe Links brauchen eine Verbindung. Wenn iOS Website-Daten entfernt oder das Paket unvollständig ist, die App online öffnen und bei Bedarf „Erneut laden“ antippen.
+Beim ersten Start speichert die App rund 7 MB auf dem Gerät. Danach funktionieren Partien, Stockfish, Hugo, Schachschule, Analyse, Designs und Musik ohne Netz. Lokale Profile funktionieren weiter. Der optionale Familienabgleich und externe Links brauchen eine Verbindung. Wenn iOS Website-Daten entfernt oder das Paket unvollständig ist, die App online öffnen und bei Bedarf „Erneut laden“ antippen.
 
 Der Produktionsbuild erzeugt einen Service Worker mit Prüfsummen für die Spieldateien. Er läuft über HTTPS oder auf localhost. Updates werden erst nach vollständiger Installation und nach dem Schließen alter Spielfenster aktiv. Zum Testen nach `npm run build` mit Playwright `node offline.test.mjs` ausführen.
 
@@ -81,3 +91,5 @@ Nach Matt oder Remis öffnet „Mit Hugo besprechen“ die Analyse. Solange die 
 - „Hugos Idee“ lässt dich zuerst selbst ziehen und zeigt auf Wunsch die Empfehlung mit bis zu zwei weiteren Halbzügen.
 
 Stockfish prüft lokal jede Stellung bis Tiefe 12 oder etwa 145 ms pro Stellung. Die Analyse ist eine schnelle Einschätzung. Gleichwertige Alternativen können abweichen. Hugo erklärt mit Schachregeln, Angriffen und geprüften Zugfolgen. Die Analyse stellt keine vollständige strategische Bewertung dar. Tests der Übungsstellungen und des Mattbeispiels laufen mit node --test analysis.test.js.
+
+Für den Offline-Test der Lernreise nach `npm run build` den Ordner mit `python3 -m http.server 4192 --bind 127.0.0.1 --directory dist` bereitstellen. In einem zweiten Terminal `node junior.test.mjs` mit Playwright, WebKit und Chromium starten.
