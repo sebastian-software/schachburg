@@ -36,7 +36,7 @@ Alle drei Extras sind zunächst aus. Die Auswahl bleibt pro Profil in diesem Bro
 
 ## Affenbande, Fußball und erste Strategie
 
-Über das Zahnrad oder die Farbpalette öffnest du „Brett und Figuren“. Mit „Affenbande“ geht es in den Dschungel. Der Gorilla mit der goldenen Krone ist der König. Die Dame trägt einen Blütenkranz. Kleine Schimpansen sind die Bauern, Elefanten die Türme, Hasen die Springer und Orang-Utans mit einem schrägen Blatt die Läufer. Die Farben von Himmel, Menüs und Schachschule passen sich dem gewählten Brett an.
+Über das Zahnrad oder die Farbpalette öffnest du „Brett und Figuren“. Mit „Affenbande“ geht es in den Dschungel. Der Gorilla mit der goldenen Krone ist der König. Die Affenchefin trägt als Dame eine rosa Krone mit Blüte. Kleine Schimpansen sind die Bauern, Elefanten die Türme, Hasen die Springer und Schlangen die Läufer. Die Farben von Himmel, Menüs und Schachschule passen sich dem gewählten Brett an.
 
 Tippe in der Vorschau auf eine Figur, um ihre Geste anzusehen. Die Tiere und die Stadionelf reagieren beim Auswählen und Ziehen. In Ruhe bewegt sich gelegentlich eine einzelne Figur.
 

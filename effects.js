@@ -9,7 +9,8 @@ void main(){
  float x=p.x*8.+.23*sin(4.*p.y+t);
  float h=p.y-.60-.095*sin(x+t)-.045*sin(x*2.7-t*.85);
  float veil=exp(-abs(h)*mix(5.,20.,step(h,0.)));
- float rays=.72+.13*sin(42.*x+5.*sin(4.*x+t))+.10*sin(96.*x-t);
+ // Fade the narrow rays out at the top, where they look like streaks.
+ float rays=.72+(1.-smoothstep(.68,.88,p.y))*(.13*sin(42.*x+5.*sin(4.*x+t))+.10*sin(96.*x-t));
  vec3 glow=mix(vec3(.12,.95,.71),vec3(.50,.28,1.),.5+.5*sin(x+t))*veil*rays;
  if(arena>.5){
    vec2 v=vec2(min(p.x,1.-p.x)-.066,.74-p.y);

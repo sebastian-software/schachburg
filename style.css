@@ -1374,12 +1374,10 @@ body[data-pieces="monkeys"] {
 .animal {
   --outline: #2c1a27;
   --silver: #d3d9df;
-  --ginger: #ff9135;
   --face: #ffd29b;
 }
 .animal.b {
   --silver: #8c96a6;
-  --ginger: #c55319;
   --face: #e59968;
   --detail: #e7ad98;
 }

@@ -57,8 +57,15 @@ export function react(svg, delay = 0) {
       jump(".head", 11, 610);
       tilt(".ears", "50% 43%", [0, -14, 10, -7, 0], 630);
     } else if (type === "b") {
-      tilt(".head", "50% 80%", [0, -13, 9, 0], 760);
-      tilt(".leaf", "45% 31%", [0, 24, -12, 22, 0], 760);
+      tilt(".head", "57% 23%", [0, -9, 7, 0], 760);
+      perform(
+        ".tongue",
+        "27% 29%",
+        720,
+        [1, 0.25, 1.24, 0.3, 1.15, 1].map((s) => ({
+          transform: "scale(" + s + ")",
+        })),
+      );
     } else {
       tilt(
         ".head",

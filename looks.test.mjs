@@ -67,6 +67,18 @@ for (const mobile of [false, true]) {
     await click("#friends");
     assert.equal(await p.locator("#board .squire").count(), 16);
     await shot("friends");
+    if (mobile) {
+      await p.addStyleTag({ content: ":root.sim {--top:59px;--bottom:34px}" });
+      await p.evaluate(() => document.documentElement.classList.add("sim"));
+      await shot("mossHeader");
+      assert.equal(
+        await p
+          .locator("#night")
+          .evaluate((night) => getComputedStyle(night, "::after").height),
+        "183px",
+      );
+      await p.evaluate(() => document.documentElement.classList.remove("sim"));
+    }
     await click("#gear");
     await shot("settings");
     await click("#designs");
@@ -122,10 +134,11 @@ for (const mobile of [false, true]) {
     await click("#new");
     await click("#start");
     assert.equal(await p.locator("#board .gorilla").count(), 2);
-    assert.equal(await p.locator("#board .orangutan").count(), 4);
+    assert.equal(await p.locator("#board .snake").count(), 4);
     await shot("jungle");
     await click("#style");
     assert.match(await p.innerText("#sample"), /Gorilla/);
+    assert.match(await p.innerText("#sample"), /Schlange/);
     await shot("animals");
     const skies = new Set();
     for (const theme of ["wood", "lake", "moss", "stadium", "jungle"]) {
@@ -140,7 +153,7 @@ for (const mobile of [false, true]) {
     for (const [type, part] of [
       ["r", "trunk"],
       ["n", "ears"],
-      ["b", "leaf"],
+      ["b", "tongue"],
       ["k", "leftFist"],
       ["k", "crown"],
       ["p", "eyes"],

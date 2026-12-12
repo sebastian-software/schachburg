@@ -41,6 +41,17 @@
     align-items: center;
     overscroll-behavior: none;
   }
+  /* Match the installed app's status bar. Keep animated light, stars
+     and scenery below the whole header, even with zero safe-area inset. */
+  #night::after {
+    z-index: 2;
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(var(--top) + 124px);
+    background: linear-gradient(#0c1937 calc(var(--top) + 52px), transparent);
+    pointer-events: none;
+  }
   header {
     height: 52px;
     flex: none;

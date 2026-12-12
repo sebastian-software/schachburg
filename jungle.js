@@ -4,7 +4,7 @@ export const animalNames = {
   p: "Schimpanse",
   r: "Elefant",
   n: "Hase",
-  b: "Orang-Utan",
+  b: "Schlange",
   q: "Affenchefin",
   k: "Gorilla",
 };
@@ -20,7 +20,7 @@ function flower(x, y, s) {
 }
 function monkey(t) {
   const baby = t === "p";
-  return `<g transform="${baby ? "translate(11 14) scale(.78)" : "translate(0 4)"}">
+  return `<g transform="${baby ? "translate(15 21) scale(.7)" : "translate(0 3)"}">
  <g class="head">
  <g class="ears"><circle cx="18" cy="56" r="15"/><circle cx="82" cy="56" r="15"/>
  <g fill="#f98c77" stroke="none"><circle cx="18" cy="56" r="8"/><circle cx="82" cy="56" r="8"/></g></g>
@@ -29,7 +29,8 @@ function monkey(t) {
  ${eyes(50, 56, 14)}
  <path stroke="#281832" stroke-width="3.6" fill="none" d="M48 64H52M40 71Q50 81 60 71"/>
  <path stroke="#f78379" stroke-width="5" d="M28 66H34M66 66H72"/>
- ${t === "q" ? `<path fill="#56dd85" d="M28 33Q17 6 36 7L48 25Q54 4 73 4L65 32Z"/>${flower(32, 29, 0.72)}${flower(71, 29, 0.72)}${flower(52, 21, 0.92)}` : ""}
+ ${t === "q" ? `<path fill="#ff75b1" d="M24 33L10 6L36 19L50 0L64 19L90 6L76 33Q50 27 24 33Z"/>
+ <path stroke="#fff1b7" stroke-width="4" d="M28 26H72"/>${flower(50, 23, 0.73)}` : ""}
  </g></g>`;
 }
 function elephant() {
@@ -58,7 +59,7 @@ function hare() {
 }
 function gorilla() {
   return `<g class="gorilla">
- <path d="M5 83Q1 50 30 47H70Q99 50 95 83L77 90H23Z"/>
+ <path d="M3 86V62Q3 45 30 45H70Q97 45 97 62V86L77 91H23Z"/>
  <g class="head">
  <path d="M15 61Q7 46 21 43Q24 21 50 21T79 43Q93 46 85 61L89 74L77 71Q70 89 50 89T23 71L11 74Z"/>
  <path fill="var(--silver)" stroke-width="3" d="M50 42C16 26 15 64 32 67L68 67C85 64 84 26 50 42Z"/>
@@ -81,16 +82,25 @@ function gorilla() {
    .join("")}
  </g>`;
 }
-function orangutan() {
-  return `<g class="head orangutan">
- <path d="M50 92L29 85L12 87L15 72L5 75L10 51Q10 25 36 23L28 12L49 17L61 9L62 23Q90 26 90 51L95 75L85 72L88 87L71 85Z"/>
- <path stroke-width="3" fill="var(--ginger)" d="M50 31C15 16 6 53 24 76L22 62L34 82L50 90L66 82L78 62L76 76C94 53 85 16 50 31Z"/>
- <path fill="var(--face)" stroke-width="3" d="M50 43C27 26 19 53 34 62Q27 82 50 82T66 62C81 53 73 26 50 43Z"/>
- ${eyes(50, 53, 11)}
- <path fill="none" stroke-width="3.5" d="M46 63L47 64M54 63L53 64M42 71Q50 76 58 71"/>
- <g class="leaf"><path fill="#88dc46" stroke-width="3.7" d="M45 31Q51 4 81 6Q76 34 45 31Z"/>
- <path stroke="#165339" stroke-width="3" d="M43 32L69 15"/></g>
- </g>`;
+function snake(c) {
+  // Leave the two bends open so the S reads even on a phone.
+  const coil = "M90 64Q90 82 66 82H35C0 82 15 56 48 53S89 23 56 22";
+  return `<g class="snake">
+ <g fill="none">
+   <path d="${coil}" stroke-width="24"/>
+   <path d="${coil}" stroke="url(#${c})" stroke-width="15"/>
+   <path d="M31 61L39 69M48 53L54 61M65 45L72 50" stroke="#76db60" stroke-width="6"/>
+ </g>
+ <g class="head">
+   <g class="tongue" fill="none" stroke="#c52d53" stroke-width="4">
+     <path d="M27 29L13 39L4 36M13 39L10 47"/>
+   </g>
+   <path d="M18 22Q20 9 40 7Q63 3 65 21Q65 37 41 38Q13 39 18 22Z"/>
+   <path fill="#93e87b" stroke="none" d="M21 25Q40 30 60 22Q57 34 39 35Q22 35 21 25"/>
+   <g class="eyes"><ellipse cx="46" cy="18" rx="8" ry="9" fill="#ffdc58" stroke-width="3"/>
+   <path d="M46 15V21" stroke-width="5"/></g>
+   <circle cx="27" cy="19" r="2.6" fill="var(--detail)" stroke="none"/>
+ </g></g>`;
 }
 export function animal(t, c) {
   const face =
@@ -99,7 +109,7 @@ export function animal(t, c) {
       : t === "n"
         ? hare()
         : t === "b"
-          ? orangutan()
+          ? snake(c)
           : t === "k"
             ? gorilla()
             : monkey(t);
