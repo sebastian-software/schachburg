@@ -20,7 +20,7 @@ export function variations() {
       if (!match) return;
       const [, d, index, unit, n, lan] = match;
       if (+d !== depth) {
-        if (batch.length > 1) complete = batch;
+        if (batch.length >= complete.length) complete = batch;
         batch = [];
         depth = +d;
       }

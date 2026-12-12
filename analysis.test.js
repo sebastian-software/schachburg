@@ -98,6 +98,8 @@ test("Schwächere Stufen verzeihen häufiger Fehler", () => {
       `info depth 5 seldepth 8 multipv ${i + 1} score cp ${-i * 175} nodes 100 pv ${lan}`,
     );
   v.add("info depth 6 seldepth 9 multipv 1 score cp 2 nodes 300 pv e2e4");
+  v.add("info depth 6 seldepth 9 multipv 2 score cp -5 nodes 310 pv d2d4");
+  v.add("info depth 7 seldepth 10 multipv 1 score cp 5 nodes 320 pv e2e4");
   assert.equal(v.moves().length, 3);
   let seed = 5;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
