@@ -633,7 +633,7 @@ $("#gear").onclick = () =>
         { on: "An", off: "Aus" },
         prefs.tutor ? "on" : "off",
       ) +
-      '<p>Die Partie wird auf diesem Gerät gespeichert.</p><small>Schachregeln mit chess.js · <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js 19</a> · <a href="/Copying.txt">GPLv3</a></small>',
+      '<p>Die Partie wird auf diesem Gerät gespeichert.</p><small>Schachregeln mit chess.js · <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js 19</a> · <a href="./Copying.txt">GPLv3</a> · <a href="./stockfish-source.tar.gz" download>Engine-Quellcode</a> · <a href="./nn-61e7af4bb97d.nnue" download>Netz</a> · <a href="./Licenses.txt">Lizenzen</a> · <a href="https://github.com/sebastian-software/schachburg">GitHub</a></small>',
     () => {
       $("#volume").onchange = () => $("#sound").click();
       $("#help").onchange = () => $("#tutor").click();

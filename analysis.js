@@ -87,7 +87,7 @@ export const lessons = [
 // Score each position from the side to move. Keep the actual game history
 // so Stockfish can recognize repetitions in the suggested continuation.
 export function analyse(moves, progress, complete, fail) {
-  const worker = new Worker("/stockfish-19-lite-single.js");
+  const worker = new Worker("./stockfish-19-lite-single.js");
   let timer,
     closed = false,
     latest;

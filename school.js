@@ -189,7 +189,7 @@ export function school({ moves, side, reviewNow, refresh, exit, sound }) {
     if (loading) {
       $("#bottom").textContent = "Partieanalyse";
       panel.innerHTML =
-        '<section class="panel"><h2>Hugo prüft deine Züge</h2><img class="waiting" alt="" src="/hugo.svg"><p id="progress">Stockfish startet …</p><progress id="meter" max="1" value="0"></progress>' +
+        '<section class="panel"><h2>Hugo prüft deine Züge</h2><img class="waiting" alt="" src="./hugo.svg"><p id="progress">Stockfish startet …</p><progress id="meter" max="1" value="0"></progress>' +
         button("classes", "Lieber üben") +
         "</section>";
       $("#classes").onclick = classes;
@@ -261,7 +261,7 @@ export function school({ moves, side, reviewNow, refresh, exit, sound }) {
  <section class="panel teaching">
  <div class="row"><h2>${practice ? "Übungen" : "Partieanalyse"}</h2>${practice ? "<strong>★ " + solved.size + " / " + items.length + "</strong>" : '<button id="switch">' + colors[side] + " ⇄</button>"}</div>
  <select aria-label="${practice ? "Übung" : "Partiezug"}" id="pick">${choices}</select>
- <div class="speech"><img src="/hugo.svg" alt="Hugo"><p aria-live="polite"></p></div>
+ <div class="speech"><img src="./hugo.svg" alt="Hugo"><p aria-live="polite"></p></div>
  ${!step && mode === "line" ? '<div class="pair">' + button("clue", show ? "Pfeil ausblenden" : "Hinweis") + button("forward", "Zug zeigen") + "</div>" : '<div class="pair">' + button("prev", "‹ Zurück", !step) + button("forward", final ? "Nochmal" : step ? "Weiter ›" : "Abspielen") + "</div>"}
  </section>
  <section class="panel path">

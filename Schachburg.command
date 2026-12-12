@@ -7,7 +7,7 @@ import {networkInterfaces} from 'node:os'
 import {readFile} from 'node:fs/promises'
 import {extname} from 'node:path'
 import {execFile} from 'node:child_process'
-const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.wasm':'application/wasm','.svg':'image/svg+xml','.woff2':'font/woff2','.woff':'font/woff','.txt':'text/plain'}
+const mime={'.gz':'application/gzip','.nnue':'application/octet-stream','.html':'text/html','.js':'text/javascript','.css':'text/css','.wasm':'application/wasm','.svg':'image/svg+xml','.woff2':'font/woff2','.woff':'font/woff','.txt':'text/plain'}
 const server=createServer(async(req,res)=>{
 const path=req.url.split('?')[0].replace(/^\/$/,'/index.html')
 const type=mime[extname(path)]

@@ -8,7 +8,7 @@ export function stop() {
 export function search(game, level, done) {
   stop();
   const moves = game.history({ verbose: true }).map((m) => m.lan);
-  const engine = (worker = new Worker("/stockfish-19-lite-single.js"));
+  const engine = (worker = new Worker("./stockfish-19-lite-single.js"));
   const send = (s) => engine.postMessage(s);
   engine.onmessage = ({ data }) => {
     if (worker !== engine) return;
