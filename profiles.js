@@ -31,7 +31,9 @@ export const current = () =>
   group().profiles.find((p) => p.id === group().active) || data.guest;
 export const gameKey = () => "schachburg.game." + (current().id || "guest");
 export const profilePrefs = () =>
-  Object.fromEntries(Object.keys(defaults).map((k) => [k, current()[k]]));
+  Object.fromEntries(
+    Object.keys(defaults).map((k) => [k, current()[k] ?? defaults[k]]),
+  );
 let timer,
   running,
   status = "",
@@ -79,7 +81,7 @@ export function record(event) {
 }
 export function rememberPrefs(prefs) {
   for (const k of Object.keys(defaults)) {
-    if (current()[k] === prefs[k]) continue;
+    if ((current()[k] ?? defaults[k]) === prefs[k]) continue;
     if (current().id) record({ kind: "edit", key: k, value: prefs[k] });
     else {
       data.guest[k] = prefs[k];

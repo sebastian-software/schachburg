@@ -16,6 +16,7 @@ import {
   Bot,
   UserRound,
   GraduationCap,
+  Search,
   ChevronDown,
 } from "lucide";
 import { Chess } from "chess.js";
@@ -41,6 +42,7 @@ const icons = () =>
       Bot,
       UserRound,
       GraduationCap,
+      Search,
       ChevronDown,
     },
   });
@@ -51,7 +53,11 @@ document.querySelectorAll("button[data-icon],h2[data-icon]").forEach((el) => {
   );
   delete el.dataset.icon;
 });
-$("#night").innerHTML = landscape();
+$("#night").innerHTML =
+  landscape() + '<canvas id="stands"></canvas><canvas id="sky"></canvas>';
+import { ambience, resetEffects, sparkle } from "./effects.js";
+import { mission, preview } from "./discover.js";
+
 import {
   current,
   localGame,
@@ -63,10 +69,12 @@ import {
   solve,
 } from "./profiles.js";
 import { avatars } from "./backend/model.js";
-import { school } from "./school.js";
+import { school, arrows } from "./school.js";
 import { names, colors } from "./analysis.js";
-let study;
-const view = () => study?.board || game;
+let study, plan;
+const exploring = () => prefs.explore && prefs.tutor;
+
+const view = () => study?.board || plan?.board || game;
 function openSchool(reviewNow = false) {
   dialog.close();
   clear();
@@ -197,13 +205,15 @@ function end() {
     return "Remis! Die Figuren reichen nicht mehr für ein Matt.";
   if (game.isDraw()) return "Remis nach der 50-Züge-Regel.";
 }
-function coach() {
+function coach(task) {
+  if (plan) return plan.text;
   if (warning) return warning;
   if (end()) return end();
   if (thinking) return "Ich suche einen guten Zug für dich …";
   if (tip) return tip.text;
   if (!player())
     return "Dein Gegner denkt nach … Welche deiner Figuren sind geschützt?";
+  if (task) return task.text;
   if (game.inCheck())
     return "Schach! Kannst du den Angreifer schlagen, den Weg blockieren oder mit dem König fliehen?";
   if (selected)
@@ -265,6 +275,18 @@ function draw() {
   const game = view();
   const last = game.history({ verbose: true }).at(-1),
     legal = selected ? game.moves({ square: selected, verbose: true }) : [];
+  const task =
+    !study &&
+    !plan &&
+    !selected &&
+    !tip &&
+    !thinking &&
+    exploring() &&
+    player() &&
+    !end()
+      ? mission(game)
+      : null;
+  const focus = task?.squares || [];
   board.innerHTML = boardSquares()
     .map((s, i) => {
       const p = game.get(s),
@@ -272,6 +294,8 @@ function draw() {
       const cls = [
         (i + Math.floor(i / 8)) % 2 ? "dark" : "",
         s === selected ? "selected" : "",
+        focus.includes(s) ? "focusGoal" : "",
+        plan && last?.to === s ? "testing" : "",
         target ? (p ? "take" : "dot") : "",
         last && [last.from, last.to].includes(s) ? "last" : "",
         tip && [tip.from, tip.to].includes(s) ? "suggest" : "",
@@ -279,11 +303,20 @@ function draw() {
           ? "check"
           : "",
       ].join(" ");
-      return `<button data-s="${s}" aria-label="${s} ${p ? colors[p.color] + " " + names[p.type] : ""}" class="${cls}">${i % 8 ? "" : "<small>" + s[1] + "</small>"}${i < 56 ? "" : '<small class="file">' + s[0] + "</small>"}${p ? piece(p) : ""}</button>`;
+      return `<button data-s="${s}" aria-label="${s} ${p ? colors[p.color] + " " + names[p.type] : ""}" class="${cls}">${i % 8 ? "" : "<small>" + s[1] + "</small>"}${i < 56 ? "" : '<small class="file">' + s[0] + "</small>"}${p ? piece(p, prefs.pieces) : ""}</button>`;
     })
     .join("");
   if (study) return study.paint(prefs.flip, selected);
-  $("#advice").textContent = coach();
+  $("#explore").setAttribute("aria-pressed", exploring());
+  $("#decision").hidden = !plan;
+  $("#assist").hidden = !!plan;
+  $("#coach").classList.toggle("risk", !!plan?.danger);
+  if (plan) arrows(plan.arrows, prefs.flip);
+  $("#advice").textContent = coach(task);
+  $("#training").hidden = !(exploring() && !end());
+  $("#training").textContent = plan
+    ? "Vorschau · Noch nicht gezogen"
+    : "Zuglupe · Üben ohne Elo";
   $("#hint").disabled = !!end() || !player() || thinking;
   $("#hint").lastChild.textContent = tip ? "Tipp ausblenden" : "Tipp zeigen";
 }
@@ -292,6 +325,9 @@ function render() {
   save();
   document.body.dataset.theme = prefs.theme;
   document.body.dataset.pieces = prefs.pieces;
+  document.body.dataset.fx = prefs.effects ? "on" : "off";
+  ambience(prefs.theme, prefs.effects);
+  if (!prefs.effects) resetEffects();
   $("#sound").innerHTML =
     '<i data-icon="' + (prefs.sound ? "Volume2" : "VolumeX") + '"></i>';
   $("#sound").setAttribute("aria-pressed", prefs.sound);
@@ -336,6 +372,7 @@ function render() {
     : "<div>Noch keine Züge</div>";
   $("#moves").scrollTop = $("#moves").scrollHeight;
   $("#undo").disabled =
+    !!plan ||
     (!!result && !training) ||
     !list.length ||
     (!friend() && prefs.human === "b" && list.length === 1);
@@ -351,7 +388,57 @@ function play(lan) {
   tone(m.captured || game.inCheck());
   const dest = field(m.to),
     src = field(m.from);
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (
+    prefs.effects &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    sparkle(
+      board,
+      src,
+      dest,
+      m.captured,
+      game.isCheckmate(),
+      prefs.pieces === "team" || prefs.theme === "stadium",
+    );
+    if (m.captured) {
+      const lost = m.isEnPassant() ? field(m.to[0] + m.from[1]) : dest;
+      const ghost = document.createElement("div");
+      ghost.className = "captured";
+      ghost.innerHTML = piece(
+        { color: other(m.color), type: m.captured },
+        prefs.pieces,
+      );
+      lost.append(ghost);
+      ghost.animate(
+        [
+          { opacity: 1 },
+          { opacity: 1, offset: 0.46 },
+          {
+            transform: "translateY(-42%) scale(.36) rotate(25deg)",
+            opacity: 0,
+          },
+        ],
+        { duration: 420, fill: "forwards" },
+      ).onfinish = () => ghost.remove();
+    }
+    if (m.isKingsideCastle() || m.isQueensideCastle()) {
+      const short = m.isKingsideCastle();
+      const origin = field((short ? "h" : "a") + m.to[1]);
+      const rook = field((short ? "f" : "d") + m.to[1]);
+      rook
+        .querySelector("svg")
+        .animate(
+          [
+            {
+              transform:
+                "translateX(" + (origin.offsetLeft - rook.offsetLeft) + "px)",
+            },
+            { transform: "none" },
+          ],
+          { duration: 300, easing: "ease-out" },
+        );
+    }
+    dest.style.zIndex = 3;
     dest.querySelector("svg").animate(
       [
         {
@@ -362,22 +449,6 @@ function play(lan) {
       ],
       { duration: 270, easing: "ease-out" },
     );
-    if (m.captured || game.isCheckmate())
-      for (let i = 0; i < 16; i++) {
-        const star = document.createElement("i");
-        star.textContent = "✦";
-        dest.append(star);
-        star.animate(
-          [
-            { opacity: 1 },
-            {
-              transform: `rotate(${i * 22.5}deg) translateY(${40 + Math.random() * 65}px)`,
-              opacity: 0,
-            },
-          ],
-          { delay: 190, duration: 620, fill: "both" },
-        ).onfinish = () => star.remove();
-      }
   }
   if (end())
     delay = setTimeout(
@@ -393,7 +464,7 @@ function play(lan) {
             $("#reviewGame").onclick = () => openSchool(true);
           },
         ),
-      700,
+      game.isCheckmate() && prefs.effects ? 1200 : 700,
     );
   else respond();
 }
@@ -416,6 +487,8 @@ function respond() {
   }, 500);
 }
 function clear() {
+  plan = null;
+  resetEffects();
   stop();
   clearTimeout(delay);
   busy = thinking = false;
@@ -424,9 +497,37 @@ function clear() {
 }
 function submit(lan) {
   if (study) study.choose(lan);
-  else play(lan);
+  else if (exploring()) {
+    training = true;
+    save();
+    plan = preview(game, lan);
+    selected = tip = null;
+    render();
+    tone(plan.danger);
+    if (
+      matchMedia("(max-width:800px)").matches &&
+      $("#decision").getBoundingClientRect().bottom > innerHeight
+    )
+      $("#decision").scrollIntoView({ block: "nearest" });
+  } else play(lan);
 }
+$("#explore").onclick = () => {
+  prefs.explore = !prefs.explore;
+  if (player() && !end()) clear();
+  render();
+};
+$("#retryMove").onclick = () => {
+  plan = null;
+  render();
+};
+$("#confirmMove").onclick = () => {
+  if (!plan) return;
+  const lan = plan.lan;
+  plan = null;
+  play(lan);
+};
 function choose(s) {
+  if (plan) return;
   const game = view();
   if (study ? !study.canMove : busy || !player() || end()) return;
   if (thinking) clear();
@@ -467,6 +568,7 @@ let drag;
 board.onpointerdown = (e) => {
   const from = e.target.closest("[data-s]")?.dataset.s;
   if (
+    plan ||
     !from ||
     e.button !== 0 ||
     (study ? !study.canMove : busy || !player() || end()) ||
@@ -629,13 +731,17 @@ function setup() {
       ) +
       '<label><input id="learn" type="checkbox" ' +
       (prefs.tutor ? "checked" : "") +
-      '> Mit Professor Hugo</label><button id="start">Partie starten</button>' +
+      '> Mit Professor Hugo</label><label id="guided"><input id="guide" type="checkbox" ' +
+      (prefs.explore ? "checked" : "") +
+      '> Zuglupe an <small>Jeden Zug zuerst ausprobieren und erklären lassen. Ohne Elo.</small></label><button id="start">Partie starten</button>' +
       (game.history().length && !end()
         ? "<small>Damit ersetzt du die laufende Partie.</small>"
         : ""),
     () => {
       const mode = $("#mode"),
         range = $("#strength input");
+      $("#learn").onchange = () => ($("#guided").hidden = !$("#learn").checked);
+      $("#learn").onchange();
       mode.onchange = () => {
         $("#strength").hidden = mode.value !== "sf";
         $("#side").parentNode.hidden = mode.value === "two";
@@ -658,6 +764,7 @@ function setup() {
             : $("#side").value;
         prefs.flip = prefs.human === "b";
         prefs.tutor = $("#learn").checked;
+        prefs.explore = $("#guide").checked;
         dialog.close();
         render();
         respond();
@@ -672,26 +779,61 @@ $("#arena").onclick = (e) => {
 $("#style").onclick = () =>
   modal(
     "Brett und Figuren",
-    select(
-      "theme",
-      "Brett",
-      { wood: "Honigholz", lake: "Bergsee", moss: "Waldmoos" },
-      prefs.theme,
-    ) +
+    '<div id="looks"><button id="matchDay">⚽ Anpfiff</button><button id="friends">♞ Burgfreunde</button></div><div id="sample"></div>' +
+      select(
+        "theme",
+        "Brett",
+        {
+          wood: "Honigholz",
+          lake: "Bergsee",
+          moss: "Waldmoos",
+          stadium: "Flutlichtstadion",
+        },
+        prefs.theme,
+      ) +
       select(
         "pieces",
         "Figuren",
         {
+          team: "Fußball · Trikots und Bälle",
+          pals: "Burgfreunde",
           ink: "Elfenbein und Tinte",
           berry: "Schnee und Brombeere",
           gold: "Gold und Ebenholz",
         },
         prefs.pieces,
-      ),
+      ) +
+      '<label><input id="effects" type="checkbox" ' +
+      (prefs.effects ? "checked" : "") +
+      '> Lichteffekte und Animationen</label><button id="doneStyle">Fertig</button>',
     () => {
+      const sample = () =>
+        ($("#sample").innerHTML = ["p", "r", "n", "b", "q", "k"]
+          .map(
+            (type, i) =>
+              "<div>" +
+              piece({ type, color: i % 2 ? "b" : "w" }, prefs.pieces) +
+              "</div>",
+          )
+          .join(""));
+      sample();
+      function preset(theme, pieces) {
+        prefs.theme = theme;
+        prefs.pieces = pieces;
+        render();
+        dialog.close();
+      }
+      $("#matchDay").onclick = () => preset("stadium", "team");
+      $("#friends").onclick = () => preset("moss", "pals");
+      $("#effects").onchange = (e) => {
+        prefs.effects = e.target.checked;
+        render();
+      };
+      $("#doneStyle").onclick = () => dialog.close();
       for (const id of ["theme", "pieces"])
         $("#" + id).onchange = (e) => {
           prefs[id] = e.target.value;
+          sample();
           render();
         };
     },
@@ -734,6 +876,7 @@ const showProfiles = profiles({
   },
   apply() {
     Object.assign(prefs, profilePrefs());
+    if (!exploring()) plan = null;
     if (!study && !drag) render();
   },
 });

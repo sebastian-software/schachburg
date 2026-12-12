@@ -23,7 +23,7 @@ const square = (s, flip) => {
     y = 8 - Number(s[1]);
   return flip ? [7.5 - x, 7.5 - y] : [x + 0.5, y + 0.5];
 };
-function arrows(lines, flip) {
+export function arrows(lines, flip) {
   if (!lines.length) return;
   const svg = lines
     .map((pair, i) => {

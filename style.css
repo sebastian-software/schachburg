@@ -982,3 +982,272 @@ output {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+#sky,
+#stands {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#sky {
+  mix-blend-mode: screen;
+  opacity: 0.6;
+  mask-image: linear-gradient(black 36%, transparent 80%);
+}
+#sky.fallback {
+  background:
+    radial-gradient(ellipse at 15% 34%, #40efcc99, transparent 30%),
+    radial-gradient(ellipse at 82% 30%, #9175ffcc, transparent 36%);
+}
+body[data-fx="off"] #sky,
+#stands,
+body[data-theme="stadium"] :is(.hill, .moon),
+body[data-theme="stadium"] #night > svg:first-child circle {
+  display: none;
+}
+body[data-theme="stadium"] {
+  --light: #bde998;
+  --dark: #439568;
+}
+body[data-theme="stadium"] #night {
+  background: linear-gradient(#05162f, #204e82 44%, #0b2444);
+}
+body[data-theme="stadium"] #stands {
+  display: block;
+}
+body[data-theme="stadium"] #sky {
+  opacity: 0.94;
+}
+body[data-theme="stadium"] #frame {
+  background: linear-gradient(
+    140deg,
+    #87e0f6,
+    #27476b 28%,
+    #193659 63%,
+    #86c7dc
+  );
+  box-shadow:
+    inset 0 2px 2px #dbffff,
+    0 5px #0f273c,
+    0 8px #081936,
+    0 2px 34px #5beafa66;
+}
+body[data-theme="stadium"] #board {
+  box-shadow:
+    0 0 0 3px #f4ffdc,
+    0 0 16px #03f2ff;
+}
+body[data-theme="stadium"] #board:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    radial-gradient(
+      circle at center,
+      transparent 18.5%,
+      #fff9 18.6% 19.1%,
+      transparent 19.2%
+    ),
+    linear-gradient(transparent 49.75%, #fffa 49.75% 50.25%, transparent 50.25%);
+  mask: linear-gradient(transparent 25%, black 25% 75%, transparent 75%);
+}
+body[data-theme="stadium"] #board button {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 3px,
+    #16331208 3px 4px
+  );
+}
+body[data-theme="stadium"] #board small {
+  color: #154238;
+}
+body[data-theme="stadium"] #board .dark small {
+  color: white;
+}
+body[data-theme="stadium"] .level {
+  background: #112948;
+}
+body[data-theme="stadium"] .player {
+  text-shadow:
+    0 1px 5px #000,
+    0 1px 4px #000;
+}
+body[data-theme="stadium"] #coach {
+  background: linear-gradient(130deg, #105069, #142b4f);
+}
+body[data-pieces="team"] {
+  --w1: #fff;
+  --w2: #fff;
+  --w3: #a1c4f3;
+  --b1: #2073e3;
+  --b2: #0f36a7;
+  --b3: #041551;
+}
+body[data-pieces="pals"] {
+  --w1: #fffce2;
+  --w2: #ffde85;
+  --w3: #e4985c;
+  --b1: #8162c1;
+  --b2: #60469a;
+  --b3: #281e49;
+}
+#board .jersey {
+  width: 93%;
+  height: 93%;
+}
+#boardBox {
+  position: relative;
+}
+#sparks {
+  position: absolute;
+  inset: -20%;
+  width: 140%;
+  height: 140%;
+  z-index: 9;
+  pointer-events: none;
+}
+body {
+  overflow-x: clip;
+}
+#board .piece {
+  z-index: 2;
+}
+#board .selected .piece {
+  filter: drop-shadow(0 0 6px #fafcb6) drop-shadow(0 3px 1px #35190665);
+}
+#board .dot:after {
+  background: #193850bf;
+  box-shadow: 0 0 0 2px #e4faff9c;
+}
+#board .focusGoal {
+  box-shadow:
+    inset 0 0 0 4px #ffd134,
+    inset 0 0 24px #fff587cc;
+}
+#board .testing {
+  box-shadow:
+    inset 0 0 0 4px #20fff4,
+    inset 0 0 20px #1ce3e2;
+}
+#coach.risk #advice {
+  background: #ffe5d4;
+}
+#coach.risk #advice:before {
+  border-right-color: #ffe5d4;
+}
+body:has(#coach.risk) .arrows g {
+  fill: #ff6555;
+}
+#assist:not([hidden]),
+#decision:not([hidden]),
+#looks,
+#sample {
+  display: flex;
+  gap: 8px;
+}
+.off :is(#assist, #decision) {
+  display: none !important;
+}
+#assist button,
+#decision button,
+#options #looks button {
+  flex: 1;
+  background: #415b98;
+  color: white;
+  border: 1px solid #718bce;
+  min-height: 43px;
+  height: auto;
+  font: 800 0.95rem Nunito;
+  border-radius: 12px;
+  gap: 6px;
+  box-shadow: none;
+}
+#assist #explore[aria-pressed="true"],
+#decision #confirmMove {
+  color: #092947;
+  background: #73ecd1;
+  border-color: #95ffe5;
+}
+#options #matchDay {
+  background: #136155 !important;
+}
+#sample {
+  gap: 0;
+  border-radius: 13px;
+  overflow: hidden;
+}
+#sample div {
+  width: 16.667%;
+  aspect-ratio: 1;
+  position: relative;
+  background: var(--light);
+}
+#sample div:nth-child(even) {
+  background: var(--dark);
+}
+#sample svg {
+  inset: 6%;
+}
+@media (min-width: 801px) and (prefers-reduced-motion: no-preference) {
+  body[data-fx="on"] #board .selected .piece {
+    animation: hoverPiece 1.7s ease-in-out infinite alternate;
+  }
+  @keyframes hoverPiece {
+    to {
+      translate: 0 -4px;
+    }
+  }
+}
+@media (max-width: 800px) {
+  #sky {
+    opacity: 0.7;
+  }
+  body[data-theme="stadium"] .player {
+    background: #071d3fbb;
+    border-radius: 12px;
+    padding: 0 8px;
+  }
+  #decision {
+    scroll-margin-bottom: 16px;
+  }
+}
+#training {
+  font-size: 0.84rem;
+  color: #91ffe4;
+  margin-top: 8px;
+}
+#guided small {
+  display: block;
+  margin-left: 24px;
+}
+.captured {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+}
+#board button:has(.captured) > .piece {
+  z-index: 3;
+}
+#board .testing .piece {
+  filter: drop-shadow(0 0 7px #aff);
+}
+#decision {
+  scroll-margin-bottom: 12px;
+}
+#night > .moon {
+  z-index: 1;
+}
+@media (max-width: 800px) {
+  #training {
+    margin-top: 5px;
+  }
+  #training:not([hidden]) + #lesson {
+    margin: 5px 0;
+  }
+}

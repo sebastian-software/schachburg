@@ -4,6 +4,14 @@
 
 Schach für Computer und Smartphone mit Professor Hugo, fünf interaktiven Übungen und Partieanalyse. Die Engine rechnet direkt im Browser.
 
+## Fußball und erste Strategie
+
+Über die Farbpalette öffnet sich „Brett und Figuren“. „Anpfiff“ kombiniert das Flutlichtstadion mit Bällen und Trikots. Die Brustsymbole zeigen die Schachfiguren. „Burgfreunde“ kombiniert das Moosbrett mit Figuren mit Gesichtern. Brett und Figuren lassen sich auch einzeln zusammenstellen.
+
+Die Zuglupe bei Hugo oder unter „Neue Partie“ ist ein freiwilliges Training. Tippe auf eine Figur und ein Ziel. Hugo zeigt die mögliche Stellung, erklärt Angriffe und warnt vor unmittelbarem Matt. Mit „Ändern“ kannst du neu überlegen. Erst „Zug spielen“ führt den Zug aus. Hugo prüft kurze taktische Folgen und kann längere Kombinationen übersehen. Ab der ersten Vorschau bleibt die Partie auch nach Abschalten der Lupe ungewertet.
+
+Die Palette enthält außerdem den Schalter für Lichteffekte und Animationen. Ohne WebGL gibt es einen statischen Himmel. Bei reduzierter Bewegung bleiben die Animationen aus. Die Einstellungen gehören zum jeweiligen Profil. Bei einem eigenen Familienserver bitte auch die API aktualisieren, damit sie die neuen Profilfelder akzeptiert.
+
 ## Familienprofile
 
 Oben über den Avatar ein Profil mit Spitznamen und Tierbild anlegen. Jedes Profil hat eigene Einstellungen, Sterne, Statistik und Schachburg-Elo. Als Gast kannst du sofort lokal spielen.

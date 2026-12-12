@@ -1,6 +1,8 @@
 // Shared by the browser and the API. Only these fields cross the network.
 export const avatars = ["🦊", "🐼", "🐻", "🐯", "🦉", "🐸", "🐧", "🐱"];
 export const defaults = {
+  effects: true,
+  explore: false,
   theme: "wood",
   pieces: "ink",
   sound: true,
@@ -19,8 +21,10 @@ const nameOK = (n) =>
 const fields = {
   name: nameOK,
   avatar: (n) => integer(n, avatars.length - 1),
-  theme: (s) => ["wood", "lake", "moss"].includes(s),
-  pieces: (s) => ["ink", "berry", "gold"].includes(s),
+  effects: (v) => typeof v === "boolean",
+  explore: (v) => typeof v === "boolean",
+  theme: (s) => ["wood", "lake", "moss", "stadium"].includes(s),
+  pieces: (s) => ["ink", "berry", "gold", "team", "pals"].includes(s),
   sound: (b) => typeof b === "boolean",
   tutor: (b) => typeof b === "boolean",
 };
@@ -41,7 +45,9 @@ export function validProfile(p) {
   return (
     p &&
     validId(p.id) &&
-    Object.entries(fields).every(([k, test]) => test(p[k])) &&
+    Object.entries(fields).every(([k, test]) =>
+      test(p[k] === undefined ? defaults[k] : p[k]),
+    ) &&
     integer(p.elo, 4000) &&
     ["wins", "losses", "draws"].every((k) => integer(p[k], 1000000)) &&
     Array.isArray(p.stars) &&

@@ -41,7 +41,10 @@
       <section id="arena">
         <div class="player" id="top"></div>
         <div id="frame">
-          <div id="board" role="group" aria-label="Schachbrett"></div>
+          <div id="boardBox">
+            <div id="board" role="group" aria-label="Schachbrett"></div>
+            <canvas id="sparks" aria-hidden="true" hidden></canvas>
+          </div>
         </div>
         <div class="player" id="bottom"></div>
       </section>
@@ -51,11 +54,21 @@
             <h2>Professor Hugo</h2>
             <button role="switch" aria-label="Tutor" id="tutor"></button>
           </div>
+          <div id="training" hidden></div>
           <div id="lesson">
             <img src="./hugo.svg" alt="" />
             <p id="advice" aria-live="polite"></p>
           </div>
-          <button id="hint" data-icon="Lightbulb">Tipp zeigen</button>
+          <div id="assist">
+            <button id="hint" data-icon="Lightbulb">Tipp zeigen</button
+            ><button id="explore" aria-pressed="false" data-icon="Search">
+              Zuglupe
+            </button>
+          </div>
+          <div id="decision" hidden>
+            <button id="retryMove">Ändern</button
+            ><button id="confirmMove">Zug spielen</button>
+          </div>
         </section>
         <section class="panel" id="log">
           <div class="row">
