@@ -557,3 +557,29 @@
     font-size: 0.81rem;
   }
 }
+
+/* WebKit samples a fixed, opaque edge for the installed app's status
+   bar. The full-screen scenery behind the page is not a header. */
+@media (max-width: 800px) and (orientation: portrait) {
+  body:not(.learning) {
+    padding-top: calc(var(--top) + 52px);
+  }
+  header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 10;
+    width: 100%;
+    height: calc(var(--top) + 52px);
+    padding: var(--top) calc((100% - var(--size)) / 2) 0;
+    background-color: #0c1937;
+  }
+  /* Lessons have their own toolbar. Keep the status bar fill mounted. */
+  .learning header {
+    display: block;
+    height: var(--top);
+    padding: 0;
+  }
+  .learning header > * {
+    display: none;
+  }
+}

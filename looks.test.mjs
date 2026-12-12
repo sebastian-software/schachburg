@@ -71,12 +71,29 @@ for (const mobile of [false, true]) {
       await p.addStyleTag({ content: ":root.sim {--top:59px;--bottom:34px}" });
       await p.evaluate(() => document.documentElement.classList.add("sim"));
       await shot("mossHeader");
-      assert.equal(
-        await p
-          .locator("#night")
-          .evaluate((night) => getComputedStyle(night, "::after").height),
-        "183px",
-      );
+      const edge = await p.evaluate(() => {
+        const bar = document.querySelector("header");
+        const style = getComputedStyle(bar);
+        const box = bar.getBoundingClientRect();
+        return {
+          position: style.position,
+          color: style.backgroundColor,
+          fullWidth: box.left === 0 && box.right === innerWidth,
+          top: box.top,
+          bottom: box.bottom,
+          coversStatusBar: document.elementFromPoint(innerWidth / 2, 4) === bar,
+          below: document.querySelector("#top").getBoundingClientRect().top >= box.bottom,
+        };
+      });
+      assert.deepEqual(edge, {
+        position: "fixed",
+        color: "rgb(12, 25, 55)",
+        fullWidth: true,
+        top: 0,
+        bottom: 111,
+        coversStatusBar: true,
+        below: true,
+      });
       await p.evaluate(() => document.documentElement.classList.remove("sim"));
     }
     await click("#gear");
