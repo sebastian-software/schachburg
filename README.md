@@ -20,7 +20,7 @@ Die Clips lassen sich mit Piper TTS, dem [Modell de_DE-thorsten-high](https://hu
 
 Beim ersten Start speichert die App rund 7 MB auf dem Gerät. Danach funktionieren Partien, Stockfish, Hugo, Schachschule, Analyse, Designs und Musik ohne Netz. Lokale Profile funktionieren weiter. Der optionale Familienabgleich und externe Links brauchen eine Verbindung. Wenn iOS Website-Daten entfernt oder das Paket unvollständig ist, die App online öffnen und bei Bedarf „Erneut laden“ antippen.
 
-Der Produktionsbuild erzeugt einen Service Worker mit Prüfsummen für die Spieldateien. Er läuft über HTTPS oder auf localhost. Updates werden erst nach vollständiger Installation und nach dem Schließen alter Spielfenster aktiv. Zum Testen nach `npm run build` mit Playwright `node offline.test.mjs` ausführen.
+Der Produktionsbuild erzeugt einen Service Worker mit Prüfsummen für die Spieldateien. Er läuft über HTTPS oder auf localhost. Unter dem Zahnrad stehen die laufende Version (auf GitHub Pages die kurze Commit-ID) und „Auf Updates prüfen“. Die App prüft beim erneuten Start, bei wiederhergestellter Verbindung und beim Zurückkehren in die App nach mindestens 15 Minuten seit der letzten Prüfung. Ein goldener Punkt am Zahnrad meldet ein vollständig geladenes Update. „Jetzt aktualisieren“ lädt dieses Fenster mit der neuen Version neu. Die lokal gespeicherte Partie bleibt erhalten. Ohne Antippen wechselt die App nach dem Schließen aller alten Fenster zur neuen Version. Zum Testen nach `npm run build` mit Playwright `node offline.test.mjs` ausführen.
 
 Auf dem Telefon öffnet die Schriftrolle den Zugverlauf. Tippe auf Hugos Sprechblase, um seinen ganzen Hinweis und in der Schachschule auch die Erklärung der Variante zu lesen.
 

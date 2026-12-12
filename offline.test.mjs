@@ -2,6 +2,7 @@ import { chromium, webkit } from "playwright";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname } from "node:path";
+import { createHash } from "node:crypto";
 import { once } from "node:events";
 import assert from "node:assert/strict";
 const types = {
@@ -18,7 +19,20 @@ for (const engine of [chromium, webkit]) {
   const browser = await engine.launch({
     executablePath: engine === webkit ? process.env.WEBKIT : process.env.CHROME,
   });
-  let stopped = false;
+  let stopped = false,
+    upgrade = false;
+  const html = await readFile("dist/index.html", "utf8");
+  const next = html.replace(
+    /name="app-version" content="[^"]+"/,
+    'name="app-version" content="next"',
+  );
+  const hash = (value) => createHash("sha256").update(value).digest("base64");
+  const worker = (await readFile("dist/sw.js", "utf8"))
+    .replace(
+      /const version = "[^"]+", release = "[^"]+"/,
+      'const version = "second", release = "next"',
+    )
+    .replace(hash(html), hash(next));
   const server = createServer(async (req, res) => {
     if (stopped) {
       console.log("network miss", req.url);
@@ -32,7 +46,12 @@ for (const engine of [chromium, webkit]) {
       return;
     }
     try {
-      const body = await readFile("dist/" + file);
+      const body =
+        upgrade && file === "sw.js"
+          ? worker
+          : upgrade && file === "index.html"
+            ? next
+            : await readFile("dist/" + file);
       res
         .writeHead(200, {
           "Content-Type": types[extname(file)] || "application/octet-stream",
@@ -91,6 +110,46 @@ for (const engine of [chromium, webkit]) {
         "Offline bereit",
     );
     console.log(engine.name(), "ready");
+    await p.waitForSelector("#updateApp");
+    const version = await p.innerText("#appVersion");
+    assert.match(version, /^Version [a-f0-9]+$/);
+    await p.click("#updateApp");
+    await p.waitForFunction(() =>
+      document
+        .querySelector("#updateStatus")
+        .textContent.includes("aktuelle Version"),
+    );
+    if (!process.env.GAME_URL) {
+      await p.click("form button");
+      await p.click("#new");
+      await p.selectOption("#mode", "two");
+      await p.click("#start");
+      await p.tap("[data-s=e2]");
+      await p.tap("[data-s=e4]");
+      await p.click("#gear");
+      upgrade = true;
+      await p.click("#updateApp");
+      await p.waitForFunction(() =>
+        document
+          .querySelector("#updateStatus")
+          .textContent.includes("next bereit"),
+      );
+      assert.equal(await p.innerText("#appVersion"), version);
+      assert.ok(await p.locator("#gear.hasUpdate").count());
+      await ctx.setOffline(true);
+      await Promise.all([p.waitForEvent("load"), p.click("#updateApp")]);
+      await p.click("#gear");
+      await p.waitForSelector("#updateApp");
+      assert.equal(await p.innerText("#appVersion"), "Version next");
+      assert.equal(await p.locator("#moves span").count(), 1);
+      await p.click("#updateApp");
+      assert.match(await p.innerText("#updateStatus"), /Offline/);
+      console.log("Offline update with saved game OK");
+      await p.click("form button");
+      await p.click("#new");
+      await p.selectOption("#mode", "sf");
+      await p.click("#start");
+    }
     stopped = true;
     await ctx.setOffline(true);
     await p.close();

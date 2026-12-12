@@ -51,7 +51,7 @@ async function populate() {
   );
   return true;
 }
-// An update stays waiting until all tabs using the previous release close.
+// Only switch early on explicit request after the complete package is ready.
 self.addEventListener("install", (event) => event.waitUntil(populate()));
 self.addEventListener("activate", (event) =>
   event.waitUntil(
@@ -64,6 +64,8 @@ self.addEventListener("activate", (event) =>
   ),
 );
 self.addEventListener("message", (event) => {
+  if (event.data === "version") event.ports[0].postMessage(release);
+  if (event.data === "activate-update") event.waitUntil(self.skipWaiting());
   if (event.data === "claim") event.waitUntil(self.clients.claim());
   if (event.data === "check-offline")
     event.waitUntil(

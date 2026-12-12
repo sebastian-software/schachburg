@@ -1569,3 +1569,35 @@ body[data-theme="lake"] :is(.hill, #sky) {
   min-height: 40px;
   padding: 0 12px;
 }
+#gear {
+  position: relative;
+}
+#gear.hasUpdate::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 11px;
+  height: 11px;
+  background: #ffce52;
+  border: 2px solid #142749;
+  border-radius: 50%;
+}
+.offline small {
+  display: block;
+  color: #d7e5ff;
+  margin-top: 4px;
+}
+#options #updateApp {
+  margin: 8px auto 0;
+  min-height: 42px;
+  padding: 0 14px;
+  font-size: 1rem;
+}
+#options #updateApp[hidden] {
+  display: none;
+}
+#options #updateApp.ready {
+  color: #142749;
+  background: #ffce52;
+}

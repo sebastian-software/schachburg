@@ -19,6 +19,22 @@ for (const name of (
       .digest("base64");
 }
 const worker = await readFile("offline-worker.js", "utf8");
+// Stamp the page before computing its final integrity hash. A waiting
+// worker must never change the version displayed by an already open page.
+const release =
+  process.env.GITHUB_SHA?.slice(0, 7) ||
+  createHash("sha256")
+    .update(worker)
+    .update(JSON.stringify(files))
+    .digest("hex")
+    .slice(0, 8);
+const html = (await readFile("dist/index.html", "utf8")).replace(
+  "<head>",
+  `<head>\n    <meta name="app-version" content="${release}">`,
+);
+await writeFile("dist/index.html", html);
+files["index.html"] =
+  "sha256-" + createHash("sha256").update(html).digest("base64");
 const manifest = JSON.stringify(files);
 const version = createHash("sha256")
   .update(worker)
@@ -27,5 +43,5 @@ const version = createHash("sha256")
   .slice(0, 20);
 await writeFile(
   "dist/sw.js",
-  `const version = "${version}", files = ${manifest};\n${worker}`,
+  `const version = "${version}", release = "${release}", files = ${manifest};\n${worker}`,
 );

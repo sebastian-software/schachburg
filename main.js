@@ -1014,7 +1014,7 @@ $("#gear").onclick = () =>
   modal(
     "Einstellungen",
     '<button id="designs">Brett und Figuren<br><small>🐵 Affenbande · ⚽ Anpfiff</small></button><button id="manage">Familienprofile</button>' +
-      '<section class="offline"><strong id="offlineState" role="status"></strong><button class="quiet" id="offlineRetry" hidden>Erneut laden</button></section>' +
+      '<section class="offline"><strong id="offlineState" role="status"></strong><button class="quiet" id="offlineRetry" type="button" hidden>Erneut laden</button><small id="appVersion"></small><small id="updateStatus" role="status"></small><button type="button" class="quiet" id="updateApp" hidden>Auf Updates prüfen</button></section>' +
       `<section class="mixer">
         <label><input id="volume" type="checkbox" ${prefs.sound ? "checked" : ""}> Ton an</label>
         <label><input id="narrate" type="checkbox" ${prefs.narrate ? "checked" : ""}> Hugo liest Tipps in der Partie vor</label>
