@@ -1508,3 +1508,42 @@ body[data-theme="lake"] :is(.hill, #sky) {
   font-size: 0.76rem;
   color: #ffdf97;
 }
+.mixer {
+  background: #0002;
+  border-radius: 15px;
+  padding: 12px 14px;
+}
+.mixer fieldset {
+  padding: 0;
+  border: none;
+  margin: 0;
+  min-width: 0;
+}
+.mixer fieldset:disabled {
+  opacity: 0.55;
+}
+.mixer label {
+  display: block;
+}
+.mixer fieldset label {
+  margin-top: 12px;
+}
+.mixer input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  vertical-align: middle;
+  margin: 0 6px 2px 0;
+}
+.mixer output {
+  float: right;
+}
+.mixer input[type="range"] {
+  height: 24px;
+  margin: 0;
+}
+.mixer small {
+  display: block;
+  font-size: 0.83rem;
+  color: #ffffffce;
+  margin-top: 3px;
+}

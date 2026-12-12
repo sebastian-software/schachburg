@@ -1,3 +1,4 @@
+import { gameAudio } from "./soundtrack.js";
 import { exercise, exercises } from "./practice.js";
 import "@fontsource/fredoka/latin-600.css";
 import "@fontsource/nunito/latin-700.css";
@@ -116,6 +117,8 @@ function openSchool(reviewNow = false) {
   window.scrollTo(0, 0);
 }
 $("#school").onclick = () => openSchool(!!end());
+const audio = gameAudio(),
+  tone = audio.tone;
 const game = new Chess();
 let prefs, training, result, guestElo, recent, reviewed;
 const baseline = () => current().elo ?? guestElo;
@@ -132,6 +135,9 @@ function restore() {
         : saved.prefs.level
       : "relaxed",
     level: nextLevel("relaxed"),
+    music: 0,
+    scene: 0,
+    cheers: false,
     human: "w",
     flip: false,
     ...saved.prefs,
@@ -152,7 +158,6 @@ let selected,
   busy = false,
   thinking = false,
   delay,
-  audio,
   warning = "";
 const history = () => game.history({ verbose: true });
 const other = (c) => (c === "w" ? "b" : "w");
@@ -169,6 +174,9 @@ function save() {
     reviewed,
     guestElo,
     prefs: {
+      music: prefs.music,
+      scene: prefs.scene,
+      cheers: prefs.cheers,
       mode: prefs.mode,
       level: prefs.level,
       human: prefs.human,
@@ -218,23 +226,6 @@ function badge() {
     "aria-label",
     "Familienprofile · " + (p.name || "Gast"),
   );
-}
-function tone(high = false) {
-  if (!prefs.sound || !window.AudioContext) return;
-  audio ??= new AudioContext();
-  audio.resume();
-  const o = audio.createOscillator(),
-    gain = audio.createGain();
-  o.frequency.value = high ? 740 : 390;
-  o.frequency.exponentialRampToValueAtTime(
-    high ? 440 : 120,
-    audio.currentTime + 0.12,
-  );
-  gain.gain.setValueAtTime(0.14, audio.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.18);
-  o.connect(gain).connect(audio.destination);
-  o.start();
-  o.stop(audio.currentTime + 0.2);
 }
 function end() {
   if (game.isCheckmate())
@@ -371,6 +362,7 @@ function render() {
   document.body.dataset.pieces = prefs.pieces;
   document.body.dataset.fx = prefs.effects ? "on" : "off";
   ambience(prefs.theme, prefs.effects);
+  audio.sync(prefs);
   if (!prefs.effects) resetEffects();
   $("#sound").innerHTML =
     '<i data-icon="' + (prefs.sound ? "Volume2" : "VolumeX") + '"></i>';
@@ -430,6 +422,11 @@ function play(lan) {
   selected = tip = null;
   render();
   tone(m.captured || game.inCheck());
+  if (
+    (friend() || m.color === prefs.human) &&
+    (m.captured === "q" || game.isCheckmate())
+  )
+    audio.celebrate(game.isCheckmate());
   const dest = field(m.to),
     src = field(m.from);
   if (
@@ -672,8 +669,8 @@ $("#flip").onclick = () => {
 };
 $("#sound").onclick = () => {
   prefs.sound = !prefs.sound;
-  tone();
   render();
+  tone();
 };
 $("#tutor").onclick = () => {
   prefs.tutor = !prefs.tutor;
@@ -914,12 +911,16 @@ $("#gear").onclick = () =>
   modal(
     "Einstellungen",
     '<button id="designs">Brett und Figuren<br><small>🐵 Affenbande · ⚽ Anpfiff</small></button><button id="manage">Familienprofile</button>' +
-      select(
-        "volume",
-        "Spieltöne",
-        { on: "An", off: "Aus" },
-        prefs.sound ? "on" : "off",
-      ) +
+      `<section class="mixer">
+        <label><input id="volume" type="checkbox" ${prefs.sound ? "checked" : ""}> Ton an</label>
+        <fieldset id="tracks" ${prefs.sound ? "" : "disabled"}>
+        <label>Retro-Musik <output for="music"></output><input id="music" type="range" min="0" max="100" step="5" value="${prefs.music}"></label>
+        <label>Umgebung <output for="scene"></output><input id="scene" type="range" min="0" max="100" step="5" value="${prefs.scene}"></label>
+        <small>Wald, Affenrufe oder Stadion, passend zum Brett.</small>
+        <label><input id="cheers" type="checkbox" ${prefs.cheers ? "checked" : ""}> Trommelwirbel und Applaus</label>
+        <small>Wenn du die Dame schlägst oder mattsetzt.</small>
+        </fieldset>
+      </section>` +
       select(
         "help",
         "Professor Hugo",
@@ -930,7 +931,30 @@ $("#gear").onclick = () =>
     () => {
       $("#designs").onclick = () => $("#style").click();
       $("#manage").onclick = showProfiles;
-      $("#volume").onchange = () => $("#sound").click();
+      $("#volume").onchange = () => {
+        $("#sound").click();
+        $("#tracks").disabled = !prefs.sound;
+      };
+      for (const name of ["music", "scene"]) {
+        const slider = $("#" + name);
+        const label = () =>
+          ($(`output[for="${name}"]`).textContent = +slider.value
+            ? slider.value + " %"
+            : "Aus");
+        label();
+        slider.oninput = () => {
+          prefs[name] = Number(slider.value);
+          label();
+          audio.sync(prefs, true);
+        };
+        slider.onchange = save;
+      }
+      $("#cheers").onchange = (e) => {
+        prefs.cheers = e.target.checked;
+        save();
+        audio.sync(prefs, true);
+        if (prefs.cheers) audio.celebrate(false);
+      };
       $("#help").onchange = () => $("#tutor").click();
     },
   );

@@ -4,6 +4,12 @@
 
 Schach für Computer und Smartphone mit Professor Hugo, fünf interaktiven Übungen und Partieanalyse. Die Engine rechnet direkt im Browser.
 
+## Musik und Geräusche
+
+Im Zahnrad-Menü kannst du Retro-Musik und Umgebung unabhängig voneinander aufdrehen. Der Dschungel hat Affenrufe, das Stadion eine Fankurve. Trommelwirbel und Applaus kannst du für das Schlagen der gegnerischen Dame und für Schachmatt einschalten. Gegen den Computer werden nur deine Erfolge gefeiert. Der Lautsprecher schaltet alles zusammen stumm.
+
+Alle drei Extras sind zunächst aus. Die Auswahl bleibt pro Profil in diesem Browser gespeichert. Beim nächsten Besuch startet der Klang nach der ersten Interaktion und verstummt bei ausgeblendetem Tab. Web Audio erzeugt die Musik und Geräusche lokal ohne Audiodownloads.
+
 ## Affenbande, Fußball und erste Strategie
 
 Über das Zahnrad oder die Farbpalette öffnest du „Brett und Figuren“. Mit „Affenbande“ geht es in den Dschungel. Der Gorilla mit der goldenen Krone ist der König. Die Dame trägt einen Blütenkranz. Kleine Schimpansen sind die Bauern, Elefanten die Türme, Hasen die Springer und Orang-Utans mit einem schrägen Blatt die Läufer. Die Farben von Himmel, Menüs und Schachschule passen sich dem gewählten Brett an.
