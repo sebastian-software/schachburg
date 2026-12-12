@@ -1442,3 +1442,17 @@ body[data-fx="off"] #tryGesture {
     display: none;
   }
 }
+#strength input[hidden] {
+  display: none;
+}
+#strength small,
+#designs small {
+  display: block;
+  margin-top: 5px;
+  font: 700 0.94rem Nunito;
+  color: inherit;
+}
+#options #designs {
+  display: block;
+  padding: 10px;
+}

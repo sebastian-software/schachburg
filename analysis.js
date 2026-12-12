@@ -176,6 +176,8 @@ export function review(moves, results, side) {
         fen: m.before,
         title: "Zug " + (Math.floor(i / 2) + 1) + " · " + label(m),
         loss,
+        danger,
+        attack: best.score > 90000,
         ask: prompt,
         line,
         actual,

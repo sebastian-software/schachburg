@@ -28,7 +28,9 @@ for (const mobile of [false, true]) {
     await p.waitForSelector("#board button");
     console.log("shader fallback", await p.getAttribute("#sky", "class"));
     await shot("castle");
-    await click("#style");
+    await click("#gear");
+    await shot("settings");
+    await click("#designs");
     await click("#matchDay");
     assert.equal(await p.locator(".kit").count(), 32);
     await shot("stadium");

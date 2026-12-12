@@ -44,6 +44,8 @@ export function arrows(lines, flip) {
 
 export function school({
   stars,
+  personal,
+  remember,
   solve,
   moves,
   side,
@@ -52,6 +54,7 @@ export function school({
   exit,
   sound,
 }) {
+  const human = side;
   let items = lessons,
     index = 0,
     mode = "line",
@@ -69,7 +72,10 @@ export function school({
     choose,
     paint,
     get practice() {
-      return items === lessons && !loading;
+      return (items === lessons || items === personal) && !loading;
+    },
+    get blackBelow() {
+      return items === personal && items[index]?.fen.split(" ")[1] === "b";
     },
     get board() {
       return position;
@@ -100,6 +106,7 @@ export function school({
     const ready = (data) => {
       results = data;
       items = review(moves, data, side);
+      if (side === human) personal = remember(items);
       loading = false;
       select(
         items.reduce(
@@ -195,7 +202,8 @@ export function school({
       return;
     }
     const item = items[index],
-      practice = items === lessons,
+      custom = items === personal,
+      practice = study.practice,
       seq = item[mode];
     const m = position.history({ verbose: true }).at(-1);
     const note =
@@ -222,7 +230,7 @@ export function school({
     if (step === 2 && study.canMove && !feedback)
       text += " Finde den nächsten Zug!";
     if (step && !lines.length && !practice) lines.push(m.lan);
-    if (!selected) arrows(lines, practice ? false : flip);
+    if (!selected) arrows(lines, practice ? study.blackBelow : flip);
     const title = practice
       ? "Übung " + (index + 1) + " von " + items.length
       : mode === "actual"
@@ -247,7 +255,7 @@ export function school({
           (index === i ? "selected" : "") +
           ">" +
           (practice
-            ? (solved.has(i) ? "★ " : "") + (i + 1) + ". "
+            ? (!custom && solved.has(i) ? "★ " : "") + (i + 1) + ". "
             : it.loss >= 100
               ? "◆ "
               : "") +
@@ -258,7 +266,7 @@ export function school({
     const final = step === seq.length;
     panel.innerHTML = `
  <section class="panel teaching">
- <div class="row"><h2>${practice ? "Übungen" : "Partieanalyse"}</h2>${practice ? "<strong>★ " + solved.size + " / " + items.length + "</strong>" : '<button id="switch">' + colors[side] + " ⇄</button>"}</div>
+ <div class="row"><h2>${custom ? "Deine Partien" : practice ? "Übungen" : "Partieanalyse"}</h2>${custom ? "" : practice ? "<strong>★ " + solved.size + " / " + items.length + "</strong>" : '<button id="switch">' + colors[side] + " ⇄</button>"}</div>
  <select aria-label="${practice ? "Übung" : "Partiezug"}" id="pick">${choices}</select>
  <div class="speech"><img src="./hugo.svg" alt="Hugo"><p aria-live="polite"></p></div>
  ${!step && mode === "line" ? '<div class="pair">' + button("clue", show ? "Pfeil ausblenden" : "Hinweis") + button("forward", "Zug zeigen") + "</div>" : '<div class="pair">' + button("prev", "‹ Zurück", !step) + button("forward", final ? "Nochmal" : step ? "Weiter ›" : "Abspielen") + "</div>"}
@@ -286,9 +294,11 @@ export function school({
          .join("") +
        "</div>"
  }
- <p>${practice ? "Spiele den ersten Zug auf dem Brett. Für eine selbst gefundene Lösung bekommst du einen Stern." : mode === "actual" ? "So habt ihr in der Partie gespielt." : mode === "consequence" ? "So könnte die andere Seite auf den gespielten Zug reagieren." : item.same ? "Dein Zug und Hugos Vorschlag stimmen überein." : item.loss >= 100 ? "◆ Hier sieht Stockfish eine Chance, deine Stellung zu verbessern." : "Vergleiche die beiden Pläne. Auch andere Züge können gut sein."}</p>
+ <p>${custom ? item.summary : practice ? "Spiele den ersten Zug auf dem Brett. Für eine selbst gefundene Lösung bekommst du einen Stern." : mode === "actual" ? "So habt ihr in der Partie gespielt." : mode === "consequence" ? "So könnte die andere Seite auf den gespielten Zug reagieren." : item.same ? "Dein Zug und Hugos Vorschlag stimmen überein." : item.loss >= 100 ? "◆ Hier sieht Stockfish eine Chance, deine Stellung zu verbessern." : "Vergleiche die beiden Pläne. Auch andere Züge können gut sein."}</p>
  <div class="pair">${button("earlier", "‹ Vorherige" + (practice ? "" : "r Zug"), index === 0)}${button("later", practice ? "Nächste ›" : "Nächster Zug ›", index === items.length - 1)}</div>
  </section>
+ ${personal.length && !custom ? button("personal", "Aus deinen Partien · " + personal.length) : ""}
+ ${custom ? button("classes", "Zu den Übungen") : ""}
  ${practice ? (moves.length ? button("review", "Partie besprechen") : "") : button("classes", "Zu den Übungen")}`;
     $(".speech p").textContent = feedback + text;
     $("#pick").onchange = (e) => select(+e.target.value);
@@ -301,6 +311,11 @@ export function school({
         show = !show;
         feedback = "";
         refresh();
+      };
+    if ($("#personal"))
+      $("#personal").onclick = () => {
+        items = personal;
+        select(0);
       };
     if ($("#classes")) $("#classes").onclick = classes;
     if ($("#review")) $("#review").onclick = loadReview;

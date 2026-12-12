@@ -1,3 +1,4 @@
+import { variations, soften } from "./strength.js";
 import { Chess } from "chess.js";
 let worker, timer;
 export function stop() {
@@ -9,20 +10,24 @@ export function search(game, level, done) {
   stop();
   const moves = game.history({ verbose: true }).map((m) => m.lan);
   const engine = (worker = new Worker("./stockfish-19-lite-single.js"));
+  const pool = level && level < 1320 ? variations() : null;
   const send = (s) => engine.postMessage(s);
   engine.onmessage = ({ data }) => {
     if (worker !== engine) return;
     if (data === "uciok") {
       if (level) {
         send("setoption name UCI_LimitStrength value true");
-        send("setoption name UCI_Elo value " + level);
+        send("setoption name UCI_Elo value " + Math.max(1320, level));
+        if (pool) send("setoption name MultiPV value 32");
       }
       send("position startpos moves " + moves.join(" "));
       send("go movetime " + (level ? 600 : 350));
     }
+    if (pool && data.startsWith("info depth")) pool.add(data);
     if (data.startsWith("bestmove")) {
       stop();
-      done(data.split(" ")[1]);
+      const move = data.split(" ")[1];
+      done(pool ? soften(level, move, pool.moves()) : move);
     }
   };
   engine.onerror = () => {

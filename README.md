@@ -6,7 +6,7 @@ Schach für Computer und Smartphone mit Professor Hugo, fünf interaktiven Übun
 
 ## Affenbande, Fußball und erste Strategie
 
-Über die Farbpalette öffnet sich „Brett und Figuren“. Mit „Affenbande“ geht es in den Dschungel. Die Affen tragen eine Krone als König oder einen Blütenkranz als Dame. Kleine Äffchen sind die Bauern, Elefanten die Türme, Hasen die Springer und Tukane die Läufer.
+Über das Zahnrad oder die Farbpalette öffnest du „Brett und Figuren“. Mit „Affenbande“ geht es in den Dschungel. Die Affen tragen eine Krone als König oder einen Blütenkranz als Dame. Kleine Äffchen sind die Bauern, Elefanten die Türme, Hasen die Springer und Tukane die Läufer.
 
 Tippe in der Vorschau auf eine Figur, um ihre Geste anzusehen. Die Tiere und die Stadionelf reagieren beim Auswählen und Ziehen. In Ruhe bewegt sich gelegentlich eine einzelne Figur.
 
@@ -34,7 +34,9 @@ Ohne Familienserver bleiben alle Daten im jeweiligen Browser. Für zwei Spieler 
 
 ## Spielstärke
 
-Die beiden klassischen Übungsgegner sind eigene Heuristiken. Der erste spielt häufig zufällig, der zweite prüft mögliche Antworten auf Materialverlust und Matt. Beide haben keine kalibrierte Elo. Stockfish 19 Lite nutzt WebAssembly in einem einzelnen Worker. Die Elo-Stufen verwenden UCI_LimitStrength und UCI_Elo mit 600 ms pro Zug. Ein Tipp verwendet eine eigene unbegrenzte Spielstärke mit 350 ms Suchzeit. Die Erklärungen entstehen aus Regeln und Stellung. Die Elo-Zahl ist keine Messung der eigenen Spielstärke. Bei einem Ladefehler übernimmt der klassische Gegner.
+Die beiden klassischen Übungsgegner sind eigene Heuristiken. Der erste spielt häufig zufällig, der zweite prüft mögliche Antworten auf Materialverlust und Matt. Beide haben keine kalibrierte Elo. Stockfish 19 Lite nutzt WebAssembly in einem einzelnen Worker. Unter „Neue Partie“ stehen drei automatische Stufen zur Wahl. „Entspannt“ liegt 150 Punkte unter dem Profil, „Auf Augenhöhe“ übernimmt dessen Wert, „Herausforderung“ liegt 150 Punkte darüber. Ein neues Profil startet entspannt bei einem Gegner mit etwa 850. Der Wert bleibt bis zum Partieende fest. Für Gäste passt sich die Schwierigkeit anhand eines separaten lokalen Werts an. Auch hier zählen nur Partien ohne Trainingshilfen. Über „Stockfish 19 Lite · selbst einstellen“ lässt sich ein fester Wert von 400 bis 3190 wählen.
+
+Ab 1320 verwenden die Stufen UCI_LimitStrength und UCI_Elo mit 600 ms pro Zug. Darunter mischt Schachburg dem Vorschlag bei 1320 häufiger schwächere Alternativen aus bis zu 32 Stockfish-Varianten bei. Diese Trainingswerte sind Schätzungen ohne Kalibrierung gegen Shredder. Ein Tipp verwendet eine eigene unbegrenzte Spielstärke mit 350 ms Suchzeit. Die Erklärungen entstehen aus Regeln und Stellung. Die Elo-Zahl ist keine Messung der eigenen Spielstärke. Bei einem Ladefehler übernimmt der klassische Gegner.
 
 ## Entwicklung
 
@@ -47,6 +49,8 @@ Bei jedem Push auf main prüft GitHub Actions die Übungsstellungen, baut die Se
 [Stockfish.js v19.0.2](https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.2) wird unter [GPLv3](public/Copying.txt) ausgeliefert. Das [Quellarchiv](public/stockfish-source.tar.gz) enthält die Build-Skripte. Für den Lite-Build das [Netz von Chris Bao](public/nn-61e7af4bb97d.nnue) nach src/ im entpackten Archiv kopieren und dort gemäß Upstream-Anleitung im Projektstamm `npm run build-single-lite` ausführen. Die [Lizenzhinweise](public/Licenses.txt) enthalten auch chess.js, Lucide, Fredoka und Nunito.
 
 ## Hugos Schachschule
+
+Nach „Mit Hugo besprechen“ speichert die Schachschule für die letzten fünf besprochenen Computerpartien pro Profil lokal jeweils höchstens eine Übung. „Aus deinen Partien“ erscheint, sobald Hugo eine Stellung mit mindestens einem Bauernwert Bewertungsverlust gefunden hat. Die Übungen bleiben auf diesem Gerät und zählen keine Sterne.
 
 Über den Doktorhut öffnest du fünf Übungen. Du kannst direkt auf dem Brett ziehen oder die Lösung schrittweise ansehen. Nach der Antwort des Gegners kannst du auch den nächsten eigenen Zug ausprobieren. Sterne für selbst gespielte erste Züge werden im jeweiligen Profil gespeichert. Eine laufende Partie pausiert während der Übungen.
 

@@ -80,3 +80,48 @@ test("Die Affenbande und der Affenavatar werden im Profil gespeichert", () => {
   assert.equal(profile.pieces, "monkeys");
   assert.ok(validProfile(profile));
 });
+
+import { target, soften, variations } from "./strength.js";
+import { exercise, exercises } from "./practice.js";
+test("Adaptive Ziele halten die Grenzen der Spielstufen ein", () => {
+  assert.deepEqual(
+    ["relaxed", "equal", "challenge", "sf"].map((m) => target(m, 1000)),
+    ["850", "1000", "1150", null],
+  );
+  assert.equal(target("relaxed", 410), "400");
+  assert.equal(target("challenge", 3190), "3190");
+});
+test("Schwächere Stufen verzeihen häufiger Fehler", () => {
+  const v = variations();
+  for (const [i, lan] of ["e2e4", "d2d4", "g2g4"].entries())
+    v.add(
+      `info depth 5 seldepth 8 multipv ${i + 1} score cp ${-i * 175} nodes 100 pv ${lan}`,
+    );
+  v.add("info depth 6 seldepth 9 multipv 1 score cp 2 nodes 300 pv e2e4");
+  assert.equal(v.moves().length, 3);
+  let seed = 5;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let prev = Infinity;
+  for (const level of [400, 600, 800, 1000, 1200, 1320]) {
+    const slips = Array.from({ length: 5000 }, () =>
+      soften(level, "e2e4", v.moves(), random),
+    ).filter((m) => m === "g2g4").length;
+    assert.ok(slips < prev);
+    prev = slips;
+  }
+  assert.equal(prev, 0);
+});
+test("Hugo merkt sich die Mattgefahr und verwirft ungültige Übungen", () => {
+  const fen = new Chess().fen();
+  const task = exercise([{ fen, loss: 90000, danger: true, line: ["e2e4"] }]);
+  assert.equal(exercise([{ loss: 40 }]), null);
+  const tasks = exercises([
+    task,
+    null,
+    task,
+    { topic: "mate", fen, line: ["a1h8"] },
+  ]);
+  assert.equal(tasks.length, 2);
+  assert.match(tasks[0].summary, /2 von 4/);
+  assert.equal(tasks[0].title, "König schützen");
+});

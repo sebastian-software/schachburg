@@ -1,3 +1,4 @@
+import { exercise, exercises } from "./practice.js";
 import "@fontsource/fredoka/latin-600.css";
 import "@fontsource/nunito/latin-700.css";
 import "@fontsource/nunito/latin-800.css";
@@ -72,7 +73,8 @@ import {
   record,
   solve,
 } from "./profiles.js";
-import { avatars } from "./backend/model.js";
+import { target, strengthLabel } from "./strength.js";
+import { avatars, rating } from "./backend/model.js";
 import { school, arrows } from "./school.js";
 import { names, colors } from "./analysis.js";
 let study, plan;
@@ -85,6 +87,15 @@ function openSchool(reviewNow = false) {
   drag = null;
   study = school({
     stars: current().stars,
+    personal: exercises(recent),
+    remember(items) {
+      if (!friend() && !reviewed) {
+        recent = [exercise(items), ...recent].slice(0, 5);
+        reviewed = true;
+        save();
+      }
+      return exercises(recent);
+    },
     solve,
     moves: end() ? history() : [],
     side: prefs.human,
@@ -106,11 +117,21 @@ function openSchool(reviewNow = false) {
 }
 $("#school").onclick = () => openSchool(!!end());
 const game = new Chess();
-let prefs, training, result;
+let prefs, training, result, guestElo, recent, reviewed;
+const baseline = () => current().elo ?? guestElo;
+const nextLevel = (mode) => target(mode, baseline());
 function restore() {
   const saved = localGame();
+  recent = Array.isArray(saved.recent) ? saved.recent.slice(0, 5) : [];
+  reviewed = !!saved.reviewed;
+  guestElo = saved.guestElo ?? 1000;
   prefs = {
-    level: "easy",
+    mode: saved.prefs?.level
+      ? +saved.prefs.level
+        ? "sf"
+        : saved.prefs.level
+      : "relaxed",
+    level: nextLevel("relaxed"),
     human: "w",
     flip: false,
     ...saved.prefs,
@@ -140,18 +161,26 @@ const player = () => friend() || game.turn() === prefs.human;
 const levelName = () =>
   ({ easy: "Einsteiger", medium: "Fortgeschritten", two: "Zu zweit" })[
     prefs.level
-  ] || prefs.level + " Elo";
+  ] || strengthLabel(prefs.level);
 function save() {
   keepGame({
     moves: game.history(),
-    prefs: { level: prefs.level, human: prefs.human, flip: prefs.flip },
+    recent,
+    reviewed,
+    guestElo,
+    prefs: {
+      mode: prefs.mode,
+      level: prefs.level,
+      human: prefs.human,
+      flip: prefs.flip,
+    },
     training,
     result,
   });
   rememberPrefs(prefs);
 }
 function finish() {
-  if (!current().id || friend() || result) return;
+  if (friend() || result) return;
   if (training) {
     result = "Training · Elo unverändert";
     return;
@@ -163,16 +192,23 @@ function finish() {
     : 0.5;
   const opponent =
     { easy: 600, medium: 1000 }[prefs.level] || Number(prefs.level);
-  const before = current().elo;
-  record({ kind: "result", score, opponent });
-  const delta = current().elo - before;
-  result =
-    "Schachburg-Elo " +
-    current().elo +
-    " (" +
-    (delta > 0 ? "+" : "") +
-    delta +
-    ")";
+  if (!current().id) {
+    guestElo = rating(guestElo, opponent, score);
+    result = "Gastpartie · ohne Profilwertung";
+  } else {
+    const before = current().elo;
+    record({ kind: "result", score, opponent });
+    const delta = current().elo - before;
+    result =
+      "Schachburg-Elo " +
+      current().elo +
+      " (" +
+      (delta > 0 ? "+" : "") +
+      delta +
+      ")";
+  }
+  const next = nextLevel(prefs.mode);
+  if (next) result += " · Nächster Gegner " + strengthLabel(next);
 }
 function badge() {
   const p = current();
@@ -273,7 +309,9 @@ function boardSquares() {
     { length: 64 },
     (_, i) => "abcdefgh"[i % 8] + (8 - Math.floor(i / 8)),
   );
-  return prefs.flip && !study?.practice ? arr.reverse() : arr;
+  return (study?.practice ? study.blackBelow : prefs.flip)
+    ? arr.reverse()
+    : arr;
 }
 function draw() {
   const game = view();
@@ -481,7 +519,7 @@ function respond() {
       busy = false;
       if (!m) {
         training = true;
-        prefs.level = "medium";
+        prefs.mode = prefs.level = "medium";
         warning =
           "Stockfish ist nicht verfügbar. Der klassische Gegner übernimmt.";
       }
@@ -622,6 +660,8 @@ board.onclick = (e) => {
 $("#undo").onclick = () => {
   clear();
   training = true;
+  reviewed = false;
+  result = "";
   game.undo();
   if (!player()) game.undo();
   render();
@@ -720,14 +760,17 @@ function setup() {
       "mode",
       "Gegner",
       {
+        relaxed: "Entspannt · −150",
+        equal: "Auf Augenhöhe · ±0",
+        challenge: "Herausforderung · +150",
         easy: "Klassisch · Einsteiger",
         medium: "Klassisch · Fortgeschritten",
-        sf: "Stockfish 19 Lite",
+        sf: "Stockfish 19 Lite · selbst einstellen",
         two: "Zu zweit am Gerät",
       },
-      +prefs.level ? "sf" : prefs.level,
+      prefs.mode,
     ) +
-      `<label id="strength">Spielstärke <output></output><input type="range" min="1320" max="3190" step="10" value="${+prefs.level || 1320}"><small>Engine-Richtwert. Die tatsächliche Stärke hängt von Gerät und Bedenkzeit ab.</small></label>` +
+      `<label id="strength">Stockfish <output></output><input type="range" min="400" max="3190" step="10" value="${+prefs.level || 850}"><small></small></label>` +
       select(
         "side",
         "Deine Farbe",
@@ -747,19 +790,34 @@ function setup() {
         range = $("#strength input");
       $("#learn").onchange = () => ($("#guided").hidden = !$("#learn").checked);
       $("#learn").onchange();
-      mode.onchange = () => {
-        $("#strength").hidden = mode.value !== "sf";
+      const chosen = () =>
+        nextLevel(mode.value) ??
+        (mode.value === "sf" ? range.value : mode.value);
+      range.oninput = mode.onchange = () => {
+        const level = chosen();
+        $("#strength").hidden = !+level;
+        range.hidden = mode.value !== "sf";
         $("#side").parentNode.hidden = mode.value === "two";
+        $("#strength output").textContent = strengthLabel(level);
+        $("#strength small").textContent =
+          (range.hidden
+            ? current().id
+              ? "Passt sich deiner Schachburg-Elo an. "
+              : "Lernt aus deinen Gastpartien auf diesem Gerät. "
+            : "") +
+          (level < 1320
+            ? "Geschätzte Trainingsstufe mit extra Fehlern."
+            : "Engine-Richtwert bei 600 ms pro Zug.");
       };
-      range.oninput = () => ($("output").textContent = range.value + " Elo");
       mode.onchange();
-      range.oninput();
       $("#start").onclick = () => {
         clear();
         game.reset();
         training = false;
+        reviewed = false;
         result = "";
-        prefs.level = mode.value === "sf" ? range.value : mode.value;
+        prefs.mode = mode.value;
+        prefs.level = chosen();
         prefs.human = friend()
           ? "w"
           : $("#side").value === "random"
@@ -852,7 +910,7 @@ $("#style").onclick = () =>
 $("#gear").onclick = () =>
   modal(
     "Einstellungen",
-    '<button id="manage">Familienprofile</button>' +
+    '<button id="designs">Brett und Figuren<br><small>🐵 Affenbande · ⚽ Anpfiff</small></button><button id="manage">Familienprofile</button>' +
       select(
         "volume",
         "Spieltöne",
@@ -867,6 +925,7 @@ $("#gear").onclick = () =>
       ) +
       '<p>Die Partie wird auf diesem Gerät gespeichert.</p><small>Schachregeln mit chess.js · <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js 19</a> · <a href="./Copying.txt">GPLv3</a> · <a href="./stockfish-source.tar.gz" download>Engine-Quellcode</a> · <a href="./nn-61e7af4bb97d.nnue" download>Netz</a> · <a href="./Licenses.txt">Lizenzen</a> · <a href="https://github.com/sebastian-software/schachburg">GitHub</a></small>',
     () => {
+      $("#designs").onclick = () => $("#style").click();
       $("#manage").onclick = showProfiles;
       $("#volume").onchange = () => $("#sound").click();
       $("#help").onchange = () => $("#tutor").click();
