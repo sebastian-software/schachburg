@@ -1,0 +1,548 @@
+#history,
+.readMore,
+.install {
+  display: none;
+}
+.historyList {
+  display: grid;
+  grid-template-columns: 1fr 2fr 2fr;
+  gap: 10px;
+}
+.historyList div {
+  grid-column: 1/-1;
+}
+.historyList b {
+  color: var(--gold);
+}
+.explanation img {
+  float: left;
+  width: 76px;
+  margin: 0 12px 6px 0;
+}
+.explanation p {
+  font-size: 1.1rem;
+}
+@media (max-width: 800px), (max-height: 540px) and (max-width: 1024px) {
+  :root {
+    --top: env(safe-area-inset-top, 0px);
+    --bottom: env(safe-area-inset-bottom, 0px);
+    --usable: calc(100dvh - var(--top) - var(--bottom));
+    --size: min(95vw, 560px);
+    --board: min(var(--size), calc(var(--usable) - 302px));
+    --row: 36px;
+  }
+  body {
+    min-height: 0;
+    height: 100dvh;
+    padding: var(--top) env(safe-area-inset-right) calc(var(--bottom) + 8px)
+      env(safe-area-inset-left);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overscroll-behavior: none;
+  }
+  header {
+    height: 52px;
+    flex: none;
+    width: var(--size);
+  }
+  #school:after {
+    display: none;
+  }
+  main {
+    width: var(--size);
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+    justify-content: flex-start;
+  }
+  #arena {
+    width: var(--board);
+    flex: none;
+  }
+  .player,
+  .learning #bottom {
+    height: var(--row);
+    gap: 5px;
+    font-size: 0.86rem;
+  }
+  .player .avatar {
+    width: 27px;
+    height: 27px;
+    border-radius: 9px;
+  }
+  .player .avatar svg {
+    width: 18px;
+  }
+  .player .status {
+    flex-shrink: 1;
+    line-height: 1.1;
+    font-size: 0.76rem;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .level {
+    height: 29px;
+    font-size: 0.76rem;
+    padding: 0 6px;
+    gap: 2px;
+  }
+  #frame {
+    margin: 3px 0 9px;
+  }
+  aside:not(#study) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: minmax(0, 1fr) 44px;
+    gap: 9px;
+    flex: 1;
+    width: 100%;
+    margin: 0;
+    min-height: 0;
+  }
+  .learning aside:not(#study) {
+    display: none;
+  }
+  #coach {
+    grid-column: 1/-1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 18px;
+  }
+  #coach .row {
+    display: none;
+  }
+  #coach.off .row {
+    display: flex;
+  }
+  #training {
+    margin: 0;
+    text-align: center;
+    line-height: 16px;
+  }
+  #coach #lesson {
+    margin: 0;
+    gap: 10px;
+    min-height: 0;
+    flex: 1;
+    position: relative;
+  }
+  #lesson img,
+  .speech img {
+    height: 100%;
+    width: 21%;
+    object-fit: contain;
+    max-height: 112px;
+    margin: 0;
+  }
+  #lesson p,
+  #study .speech p {
+    font-size: 0.92rem;
+    line-height: 1.23;
+    padding: 0 20px 0 8px;
+    max-height: 100%;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: var(--lines, 2);
+    -webkit-box-orient: vertical;
+    border-radius: 8px;
+    box-shadow: 0 0 0 4px #fff6df;
+    flex: 1;
+  }
+  #lesson p:before {
+    display: none;
+  }
+  #coach .readMore,
+  #study .readMore {
+    display: flex;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    border: 0;
+    box-shadow: none;
+    background: none;
+    justify-content: flex-end;
+    color: #664924;
+    font-size: 1.35rem;
+    min-height: 0;
+    padding: 0 3px;
+  }
+  .readMore:after {
+    content: "›";
+  }
+  #assist button,
+  #decision button {
+    min-height: 38px;
+    height: 38px;
+  }
+  #log {
+    display: contents;
+  }
+  #log .row,
+  #moves,
+  .controls span {
+    display: none;
+  }
+  #history {
+    display: flex;
+  }
+  .controls {
+    gap: 6px;
+  }
+  .controls button {
+    width: 44px;
+    padding: 0;
+    flex: none;
+  }
+  #new {
+    min-height: 0;
+    font-size: 1.1rem;
+    gap: 5px;
+  }
+  #new svg {
+    width: 20px;
+  }
+  dialog[open] {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: center;
+    padding: 16px;
+    max-height: calc(var(--usable) - 24px);
+    top: var(--top);
+    bottom: var(--bottom);
+    overflow: hidden;
+  }
+  dialog form {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  dialog #title {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  #options {
+    grid-column: 1/-1;
+    margin-top: 12px;
+    gap: 14px;
+    overflow: auto;
+    max-height: 100%;
+    overscroll-behavior: contain;
+    padding: 4px 4px 8px;
+    align-self: stretch;
+  }
+  .install {
+    display: block;
+  }
+  .install summary {
+    color: var(--gold);
+  }
+  .install p {
+    margin-top: 8px;
+  }
+  .learning {
+    --board: min(var(--size), calc(var(--usable) - 346px));
+    padding-top: calc(var(--top) + 4px);
+  }
+  .learning header,
+  .path > p,
+  .path > h2 {
+    display: none;
+  }
+  .learning #study:has(.teaching) {
+    display: flex;
+    flex-flow: row wrap;
+    align-content: stretch;
+    gap: 5px;
+    padding: 8px 10px;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    background: var(--panel, #203861);
+    border-radius: 16px;
+  }
+  #study .panel:is(.teaching, .path) {
+    display: contents;
+  }
+  #study .teaching > .row {
+    display: contents;
+  }
+  #study .teaching h2 {
+    display: none;
+  }
+  #study .teaching :is(strong, #switch) {
+    order: -1;
+    align-self: center;
+    font-size: 0.84rem;
+    min-height: 0;
+  }
+  #study #pick {
+    flex: 1;
+    min-width: 55%;
+    height: 34px;
+    padding: 0 6px;
+    font-size: 0.92rem;
+  }
+  #study :is(.speech, .pair, .branches) {
+    width: 100%;
+    position: relative;
+  }
+  #study .speech {
+    height: clamp(48px, calc(var(--usable) - var(--board) - 284px), 100px);
+    gap: 10px;
+  }
+  #study .speech p {
+    font-size: 0.85rem;
+    --lines: 3;
+  }
+  #study .speech img {
+    width: 17%;
+  }
+  #study .pair button,
+  #study .branches button,
+  #study > button {
+    min-height: 34px;
+    font-size: 0.85rem;
+    padding: 4px;
+  }
+  #study > button {
+    flex: 1;
+  }
+  #study:not(:has(.teaching)) .panel {
+    padding: 10px;
+    gap: 7px;
+  }
+  #study .waiting {
+    height: 62px;
+    width: auto;
+  }
+}
+@media (max-width: 800px) and (min-height: 730px) {
+  #coach {
+    --lines: 3;
+  }
+  #coach:has(#training:not([hidden])) {
+    --lines: 2;
+  }
+}
+@media (max-width: 800px) and (min-height: 810px) {
+  #coach {
+    --lines: 4;
+  }
+  #coach:has(#training:not([hidden])) {
+    --lines: 3;
+  }
+}
+@media (display-mode: standalone) {
+  .install {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 1024px) {
+  body,
+  body.learning {
+    --board: min(calc(var(--usable) - 86px), 43vw);
+    --row: 32px;
+    --side: min(46vw, 390px);
+    display: grid;
+    grid-template-columns: var(--board) minmax(0, var(--side));
+    grid-template-rows: 48px minmax(0, 1fr);
+    gap: 4px 14px;
+    justify-content: center;
+    padding-top: calc(var(--top) + 3px);
+    padding-inline: max(8px, env(safe-area-inset-left))
+      max(8px, env(safe-area-inset-right));
+  }
+  header {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    height: auto;
+  }
+  header h1 {
+    display: none;
+  }
+  nav {
+    width: 100%;
+    justify-content: space-between;
+  }
+  main,
+  .learning main {
+    display: contents;
+  }
+  #arena {
+    grid-column: 1;
+    grid-row: 1/-1;
+  }
+  aside:not(#study),
+  .learning #study {
+    grid-column: 2;
+    grid-row: 2;
+    height: 100%;
+    width: 100%;
+    margin: 0;
+  }
+  .learning #study {
+    grid-row: 1/-1;
+    height: auto;
+    max-height: 100%;
+  }
+  #study .speech {
+    height: 64px;
+  }
+  .player .avatar,
+  .player .color,
+  .status:before {
+    display: none !important;
+  }
+  .player,
+  .learning #bottom,
+  .schoolName {
+    font-size: 0.77rem;
+  }
+  #leave {
+    min-height: 28px;
+    padding: 4px;
+  }
+  .controls button {
+    width: 38px;
+  }
+  #new svg {
+    display: none;
+  }
+  #new {
+    font-size: 0.98rem;
+  }
+  .learning #study:has(.teaching) {
+    align-content: center;
+  }
+  #coach {
+    --lines: 4;
+  }
+}
+@media (max-width: 800px), (max-height: 540px) and (max-width: 1024px) {
+  #options {
+    grid-auto-rows: max-content;
+    align-content: start;
+    margin-top: 8px;
+    max-height: none;
+    min-height: 0;
+  }
+  .learning #top,
+  .learning #bottom {
+    width: var(--size);
+    margin-left: calc((var(--board) - var(--size)) / 2);
+  }
+  #coach {
+    container-type: size;
+  }
+  #lesson img {
+    width: 17%;
+  }
+  #lesson p,
+  #study .speech p {
+    background-color: #fff6df;
+    box-shadow: none;
+    padding-block: 2px;
+    line-height: 1.16;
+    font-size: 0.88rem;
+  }
+  #coach:has(#training:not([hidden])) {
+    gap: 3px;
+    padding-block: 5px;
+  }
+  @container (min-height:168px) {
+    #coach .row {
+      display: flex;
+    }
+    #coach #lesson img {
+      width: 24%;
+    }
+    #coach #lesson p {
+      font-size: 1rem;
+      padding-block: 8px;
+      line-height: 1.25;
+    }
+  }
+  @container (max-height:96px) {
+    #coach #lesson p {
+      font-size: 0.82rem;
+    }
+    #coach #lesson img {
+      width: 13%;
+    }
+  }
+  #study .teaching h2 {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 1024px) {
+  .learning #top,
+  .learning #bottom {
+    width: 100%;
+    margin-left: 0;
+  }
+  .schoolName {
+    flex-shrink: 1;
+    line-height: 1.05;
+  }
+  #study .speech {
+    height: 50px;
+  }
+  .learning #study:has(.teaching) {
+    align-content: stretch;
+    flex: none;
+  }
+  #study #pick {
+    flex-basis: 50%;
+  }
+}
+
+#musicRange[hidden] {
+  display: none;
+}
+@media (max-width: 800px), (max-height: 540px) and (max-width: 1024px) {
+  #study:has(.branches) .speech {
+    height: clamp(42px, calc(var(--usable) - var(--board) - 300px), 92px);
+  }
+  #study:has(.branches) .speech p {
+    --lines: 2;
+  }
+  #study:has(.branches) > button {
+    min-width: 0;
+  }
+  #study .teaching > .row strong {
+    font-size: 0.77rem;
+  }
+}
+@media (max-width: 800px) and (orientation: portrait) {
+  body:not(.learning):has(#training:not([hidden])) {
+    --board: min(var(--size), calc(var(--usable) - 325px));
+  }
+  body.learning:has(#study .branches) {
+    --board: min(var(--size), calc(var(--usable) - 361px));
+  }
+  .learning #study:has(.branches) {
+    gap: 4px;
+    padding-block: 6px;
+  }
+  #study:has(.branches) .speech {
+    height: clamp(54px, calc(var(--usable) - var(--board) - 303px), 98px);
+  }
+  #study:has(.branches) .speech p {
+    --lines: 3;
+  }
+  #study #personal {
+    flex-grow: 1.35;
+  }
+  #study > button {
+    line-height: 1.05;
+    font-size: 0.81rem;
+  }
+}

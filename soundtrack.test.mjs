@@ -53,6 +53,7 @@ for (const mobile of [false, true]) {
     await p.click("#style");
     await p.click("#monkeys");
     await p.click("#gear");
+    await p.uncheck("#nativeMusic");
     assert.equal(await p.inputValue("#music"), "0");
     assert.equal(await p.evaluate(() => !!window.level), false);
     await (mobile ? p.tap("#startMusic") : p.click("#startMusic"));

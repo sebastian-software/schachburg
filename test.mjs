@@ -32,15 +32,15 @@ for (const mobile of [false, true]) {
     console.log(await p.innerText("#advice"));
     if (mobile) await move("e2 e4");
     else await p.dragAndDrop("[data-s=e2]", "[data-s=e4]");
-    await p.waitForSelector("#moves span:nth-child(3)");
+    await p.waitForSelector("#moves span:nth-child(3)", { state: "attached" });
     await p.reload();
-    await p.waitForSelector("#moves span:nth-child(3)");
+    await p.waitForSelector("#moves span:nth-child(3)", { state: "attached" });
     await click("#undo");
     await click("#new");
     await p.selectOption("#mode", "sf");
     await p.selectOption("#side", "b");
     await click("#start");
-    await p.waitForSelector("#moves span");
+    await p.waitForSelector("#moves span", { state: "attached" });
     assert.match(await p.innerText("#top"), /Stockfish/);
     await click("#new");
     await p.selectOption("#mode", "two");

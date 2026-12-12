@@ -268,7 +268,7 @@ export function school({
  <section class="panel teaching">
  <div class="row"><h2>${custom ? "Deine Partien" : practice ? "Übungen" : "Partieanalyse"}</h2>${custom ? "" : practice ? "<strong>★ " + solved.size + " / " + items.length + "</strong>" : '<button id="switch">' + colors[side] + " ⇄</button>"}</div>
  <select aria-label="${practice ? "Übung" : "Partiezug"}" id="pick">${choices}</select>
- <div class="speech"><img src="./hugo.svg" alt="Hugo"><p aria-live="polite"></p></div>
+ <div class="speech"><img src="./hugo.svg" alt="Hugo"><p aria-live="polite"></p><button class="readMore" aria-label="Hugos Erklärung öffnen"></button></div>
  ${!step && mode === "line" ? '<div class="pair">' + button("clue", show ? "Pfeil ausblenden" : "Hinweis") + button("forward", "Zug zeigen") + "</div>" : '<div class="pair">' + button("prev", "‹ Zurück", !step) + button("forward", final ? "Nochmal" : step ? "Weiter ›" : "Abspielen") + "</div>"}
  </section>
  <section class="panel path">

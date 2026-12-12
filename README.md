@@ -4,13 +4,21 @@
 
 Schach für Computer und Smartphone mit Professor Hugo, fünf interaktiven Übungen und Partieanalyse. Die Engine rechnet direkt im Browser.
 
+## Auf dem iPhone
+
+Öffne die Schachburg in Safari. Wähle „Teilen“ → „Zu Home-Bildschirm hinzufügen“, aktiviere „Als Web-App öffnen“ und tippe auf „Hinzufügen“. Die App startet dann ohne die Browserleisten. Zum Laden brauchst du weiterhin eine Internetverbindung. Lokal gespeicherte Daten können in der Web-App und in Safari getrennt sein.
+
+Auf dem Telefon öffnet die Schriftrolle den Zugverlauf. Tippe auf Hugos Sprechblase, um seinen ganzen Hinweis und in der Schachschule auch die Erklärung der Variante zu lesen.
+
 ## Musik und Geräusche
 
-Im Zahnrad-Menü startet „Musik starten“ die Musik bei 50 Prozent, falls sie aus war. Mit „Musik neu starten“ kannst du die Audioausgabe nach einer Unterbrechung neu aufbauen. Bei unterstützten Browsern verwendet das Spiel für eingeschaltete Musik den Medienmodus. Dadurch kann Musik aus anderen Apps pausieren.
+Unter dem Zahnrad startet „Musik starten“ die Melodie. Auf iPhones ist „Musik über Geräteplayer“ voreingestellt. Regle die Lautstärke mit den Tasten des Geräts. Erst beim Abspielen lädt der Browser die passende MP3-Datei (etwa 310–420 KiB). Die fünf Aufnahmen der eigenen Komposition lassen sich mit Playwright, Chromium und FFmpeg über `node render-music.mjs` neu erzeugen.
+
+Bei ausgeschaltetem Geräteplayer spielt Web Audio die Komposition direkt im Browser. „Musik neu starten“ baut die Audioausgabe neu auf. Der Medienmodus kann andere Musik auf dem Gerät pausieren.
 
 Du kannst Retro-Musik und Umgebung unabhängig voneinander aufdrehen. Der Dschungel hat Affenrufe, das Stadion eine Fankurve. Trommelwirbel und Applaus kannst du für das Schlagen der gegnerischen Dame und für Schachmatt einschalten. Gegen den Computer werden nur deine Erfolge gefeiert. Der Lautsprecher schaltet alles zusammen stumm.
 
-Alle drei Extras sind zunächst aus. Die Auswahl bleibt pro Profil in diesem Browser gespeichert. Beim nächsten Besuch startet der Klang nach der ersten Interaktion und verstummt bei ausgeblendetem Tab. Web Audio erzeugt die Musik und Geräusche lokal ohne Audiodownloads.
+Alle drei Extras sind zunächst aus. Die Auswahl bleibt pro Profil in diesem Browser gespeichert. Beim nächsten Besuch startet der Klang nach der ersten Interaktion und verstummt bei ausgeblendetem Tab. Spieltöne, Jubel und Umgebung entstehen lokal per Web Audio.
 
 ## Affenbande, Fußball und erste Strategie
 

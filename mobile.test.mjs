@@ -1,0 +1,123 @@
+import { webkit, chromium } from "playwright";
+import assert from "node:assert/strict";
+for (const engine of [webkit, chromium]) {
+  const b = await engine.launch({
+    executablePath: engine === webkit ? process.env.WEBKIT : process.env.CHROME,
+  });
+  try {
+    const p = await b.newPage({
+      isMobile: true,
+      hasTouch: true,
+      viewport: { width: 393, height: 659 },
+    });
+    p.setDefaultTimeout(4000);
+    const url = process.env.GAME_URL || "http://127.0.0.1:4191/";
+    await p.goto(url);
+    await p.waitForSelector("#board button");
+    await p.evaluate(() => document.fonts.ready);
+    const tap = (s) => p.tap(s);
+    const check = async (label) => {
+      const result = await p.evaluate(() => {
+        const outside = [
+          ...document.querySelectorAll(
+            "header,main button,main select,#board,aside,.speech,#lesson",
+          ),
+        ]
+          .filter((el) => {
+            const r = el.getBoundingClientRect();
+            return (
+              r.width &&
+              (r.bottom > innerHeight + 1 ||
+                r.top < 0 ||
+                r.right > innerWidth + 1 ||
+                r.left < 0)
+            );
+          })
+          .map((el) => el.id || el.className);
+        return {
+          width: innerWidth,
+          height: innerHeight,
+          scroll: document.documentElement.scrollHeight - innerHeight,
+          board: Math.round(
+            document.querySelector("#board").getBoundingClientRect().width,
+          ),
+          outside,
+        };
+      });
+      console.log(label, result);
+      if (engine === webkit)
+        await p.screenshot({ path: "/tmp/mob-" + label + ".png" });
+      if (result.outside.length || result.scroll > 1 || result.board < 190)
+        failures.push(label);
+    };
+    const failures = [];
+    for (const [width, height] of [
+      [393, 659],
+      [393, 852],
+      [375, 635],
+      [320, 568],
+      [852, 393],
+      [667, 320],
+      [390, 700],
+    ]) {
+      await p.setViewportSize({ width, height });
+      await check("game" + height);
+    }
+    await p.setViewportSize({ width: 393, height: 852 });
+    await p.addStyleTag({ content: ":root.sim {--top:59px;--bottom:34px}" });
+    await p.evaluate(() => document.documentElement.classList.add("sim"));
+    await check("standalone");
+    await p.evaluate(() => document.documentElement.classList.remove("sim"));
+    await p.setViewportSize({ width: 393, height: 659 });
+    await tap("#history");
+    await tap("form button");
+    await tap("#lesson .readMore");
+    await tap("form button");
+    await tap("#explore");
+    await tap("[data-s=e2]");
+    await tap("[data-s=e4]");
+    await check("plan");
+    await tap("#retryMove");
+    await tap("#school");
+    for (const [width, height] of [
+      [393, 659],
+      [393, 852],
+      [320, 568],
+      [852, 393],
+    ]) {
+      await p.setViewportSize({ width, height });
+      await check("school" + height);
+    }
+    await tap(".speech .readMore");
+    await tap("form button");
+    await tap("#leave");
+    await p.setViewportSize({ width: 393, height: 659 });
+    await tap("#gear");
+    await check("gear");
+    await p.locator("#options summary").click();
+    await p.locator("#options a").last().scrollIntoViewIfNeeded();
+    assert.ok(await p.locator("#options").evaluate((el) => el.scrollTop > 0));
+    await tap("form button");
+    await p.evaluate(() => {
+      localStorage["schachburg.game.guest"] = JSON.stringify({
+        prefs: { level: "850", mode: "relaxed", human: "w", flip: false },
+        moves: ["f3", "e5", "g4", "Qh4#"],
+      });
+    });
+    await p.reload();
+    await tap("#school");
+    await p.waitForSelector("#personal");
+    for (const [width, height] of [
+      [393, 659],
+      [320, 568],
+      [852, 393],
+      [667, 320],
+    ]) {
+      await p.setViewportSize({ width, height });
+      await check("review" + height);
+    }
+    assert.deepEqual(failures, []);
+  } finally {
+    await b.close();
+  }
+}

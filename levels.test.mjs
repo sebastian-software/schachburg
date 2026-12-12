@@ -38,7 +38,7 @@ for (const mobile of [false, true]) {
     await p.fill("#strength input", "400");
     await p.selectOption("#side", "b");
     await p.click("#start");
-    await p.waitForSelector("#moves span");
+    await p.waitForSelector("#moves span", { state: "attached" });
     const infos = await p.evaluate(() => window.infos);
     const v = variations();
     infos.forEach((i) => v.add(i));
@@ -54,7 +54,7 @@ for (const mobile of [false, true]) {
     await p.reload();
     await p.click("#school");
     await p.click("#personal");
-    assert.match(await p.innerText("#study"), /König schützen/);
+    assert.match(await p.textContent("#pick option:checked"), /König schützen/);
     await p.click("#forward");
     await p.click("#leave");
     await p.click("#new");
@@ -62,7 +62,9 @@ for (const mobile of [false, true]) {
     await p.reload();
     await p.click("#school");
     await p.click("#personal");
-    assert.match(await p.innerText("#study"), /1 von 1/);
+    await p.click(".speech .readMore");
+    assert.match(await p.innerText("#options"), /1 von 1/);
+    await p.click("form button");
     await p.click("#leave");
     await p.evaluate(() => {
       localStorage["schachburg.game.guest"] = JSON.stringify({

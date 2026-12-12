@@ -6,8 +6,14 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
+    <meta name="theme-color" content="#0c1937" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Schachburg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./castle-180.png" />
     <title>Schachburg</title>
     <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/mobile.css" />
   </head>
   <body>
     <div id="night" aria-hidden="true"></div>
@@ -58,6 +64,10 @@
           <div id="lesson">
             <img src="./hugo.svg" alt="" />
             <p id="advice" aria-live="polite"></p>
+            <button
+              class="readMore"
+              aria-label="Hugos Erklärung öffnen"
+            ></button>
           </div>
           <div id="assist">
             <button id="hint" data-icon="Lightbulb">Tipp zeigen</button
@@ -77,8 +87,16 @@
           </div>
           <div id="moves"></div>
           <div class="controls">
-            <button id="undo" data-icon="Undo2">Zurück</button
-            ><button id="flip" data-icon="RefreshCw">Drehen</button>
+            <button
+              id="history"
+              title="Zugverlauf"
+              data-icon="ScrollText"
+            ></button>
+            <button id="undo" title="Zug zurücknehmen" data-icon="Undo2">
+              <span>Zurück</span></button
+            ><button id="flip" title="Brett drehen" data-icon="RefreshCw">
+              <span>Drehen</span>
+            </button>
           </div>
         </section>
         <button id="new" data-icon="Swords">Neue Partie</button>

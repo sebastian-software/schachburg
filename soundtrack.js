@@ -38,7 +38,7 @@ const melody = [
   [67],
 ];
 const keys = { wood: 0, jungle: 5, stadium: 2, lake: -3, moss: -5 };
-const beats = { wood: 82, jungle: 88, stadium: 98, lake: 72, moss: 76 };
+export const beats = { wood: 82, jungle: 88, stadium: 98, lake: 72, moss: 76 };
 
 export function instruments(ctx) {
   const noise = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
@@ -178,6 +178,44 @@ export function gameAudio(onState) {
     theme,
     enabled = false;
   const tracks = {};
+  // Keep the music element separate from Web Audio. An interruption to
+  // the synth must not take the whole soundtrack with it.
+  const player = new Audio();
+  player.loop = true;
+  player.preload = "none";
+  let mediaTheme,
+    started = false,
+    pending = false;
+  function report() {
+    if (settings?.nativeMusic) {
+      onState(
+        player.error ? "unavailable" : player.paused ? "paused" : "running",
+      );
+    } else onState(ctx?.state);
+  }
+  for (const event of ["playing", "pause", "error"])
+    player.addEventListener(event, report);
+  function media() {
+    if (!started || !settings?.nativeMusic || !wantsMusic()) {
+      if (!player.paused) player.pause();
+      return;
+    }
+    if (mediaTheme !== settings.theme || player.error) {
+      mediaTheme = settings.theme;
+      player.src = "./" + mediaTheme + ".mp3";
+      pending = false;
+    }
+    if (player.paused && !pending) {
+      pending = true;
+      player
+        .play()
+        .catch(report)
+        .finally(() => {
+          pending = false;
+          report();
+        });
+    }
+  }
   let settings,
     ownsSession = false;
   function wantsMusic() {
@@ -198,7 +236,10 @@ export function gameAudio(onState) {
   }
   function unlock() {
     if (!enabled || document.hidden) return;
-    if (!window.AudioContext) return onState("unavailable");
+    started = true;
+    media();
+    if (!window.AudioContext)
+      return settings.nativeMusic ? report() : onState("unavailable");
     playback(wantsMusic());
     if (!ctx || ctx.state === "closed") {
       try {
@@ -215,11 +256,14 @@ export function gameAudio(onState) {
     if (ctx.state !== "running") ctx.resume().catch(update);
     update();
   }
-  function retry() {
+  function retry(event) {
+    if (event?.target?.closest?.("#startMusic,#volume,#sound,#nativeMusic"))
+      return;
     if (
       enabled &&
       (settings.music || settings.scene) &&
-      ctx?.state !== "running"
+      (ctx?.state !== "running" ||
+        (settings.nativeMusic && settings.music && player.paused))
     )
       unlock();
   }
@@ -243,13 +287,20 @@ export function gameAudio(onState) {
     delete tracks[name];
   }
   function update() {
-    onState(ctx?.state);
+    media();
+    report();
     if (!master) return;
     const audible = enabled && !document.hidden && ctx.state === "running";
-    playback(wantsMusic() && (audible || ctx.state === "suspended"));
+    playback(
+      wantsMusic() &&
+        (settings.nativeMusic || audible || ctx.state === "suspended"),
+    );
     master.gain.setTargetAtTime(audible ? 1 : 0, ctx.currentTime, 0.009);
     for (const name of ["music", "scene"]) {
-      const level = audible ? settings[name] : 0;
+      const level =
+        audible && !(name === "music" && settings.nativeMusic)
+          ? settings[name]
+          : 0;
       if (tracks[name] && (!level || theme !== settings.theme)) remove(name);
       if (!level) continue;
       if (!tracks[name]) {
@@ -272,13 +323,17 @@ export function gameAudio(onState) {
     }
   }
   function restore() {
-    if (!document.hidden && ctx) retry();
+    if (!document.hidden && started) retry();
     update();
   }
   document.addEventListener("visibilitychange", restore);
   window.addEventListener("pageshow", restore);
   return {
     restartMusic() {
+      if (settings.nativeMusic) {
+        unlock();
+        return;
+      }
       // iOS can report a running context after losing its audio output.
       // An explicit retry rebuilds the graph inside the user's tap.
       if (ctx) {

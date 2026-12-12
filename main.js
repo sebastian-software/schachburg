@@ -121,16 +121,24 @@ function musicStatus(state) {
   const button = $("#startMusic");
   if (!button) return;
   const running = prefs.music > 0 && state === "running";
-  button.textContent = running ? "Musik neu starten" : "Musik starten";
+  button.textContent = running
+    ? prefs.nativeMusic
+      ? "Musik stoppen"
+      : "Musik neu starten"
+    : "Musik starten";
+  button.dataset.playing = String(running);
+  $("#musicRange").hidden = prefs.nativeMusic;
   $("#musicStatus").textContent = !prefs.sound
     ? "Ton ist ausgeschaltet."
     : state === "unavailable"
-      ? "Audio ist hier nicht verfügbar."
-      : !prefs.music
-        ? ""
-        : running
-          ? "Kein Ton? Prüfe die Medienlautstärke."
-          : "Musik pausiert. Tippe auf „Musik starten“.";
+      ? "Wiedergabe fehlgeschlagen. Wechsle den Audioplayer."
+      : prefs.nativeMusic && (!prefs.music || running)
+        ? "Lautstärke über die Tasten am Gerät regeln."
+        : !prefs.music
+          ? ""
+          : running
+            ? "Kein Ton? Prüfe die Medienlautstärke."
+            : "Musik pausiert. Tippe auf „Musik starten“.";
 }
 const audio = gameAudio(musicStatus),
   tone = audio.tone;
@@ -150,6 +158,9 @@ function restore() {
         : saved.prefs.level
       : "relaxed",
     level: nextLevel("relaxed"),
+    nativeMusic:
+      /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1),
     music: 0,
     scene: 0,
     cheers: false,
@@ -189,6 +200,7 @@ function save() {
     reviewed,
     guestElo,
     prefs: {
+      nativeMusic: prefs.nativeMusic,
       music: prefs.music,
       scene: prefs.scene,
       cheers: prefs.cheers,
@@ -278,8 +290,7 @@ function coach(task) {
       }[game.get(selected).type]
     );
   const last = history().at(-1);
-  if (!last)
-    return "Hallo! Ich bin Hugo. Versuche, mit deinen Bauern die Mitte zu erobern.";
+  if (!last) return "Hallo! Ich bin Hugo. Erobere mit deinen Bauern die Mitte.";
   const danger = boardSquares()
     .filter(
       (s) =>
@@ -559,11 +570,6 @@ function submit(lan) {
     selected = tip = null;
     render();
     tone(plan.danger);
-    if (
-      matchMedia("(max-width:800px)").matches &&
-      $("#decision").getBoundingClientRect().bottom > innerHeight
-    )
-      $("#decision").scrollIntoView({ block: "nearest" });
   } else play(lan);
 }
 $("#explore").onclick = () => {
@@ -748,7 +754,28 @@ function modal(title, html, bind) {
   $("#options").innerHTML = html;
   bind();
   if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
+  $("#options").scrollTop = 0;
 }
+$("#history").onclick = () => {
+  modal("Zugverlauf", '<div class="historyList"></div>', () => {
+    $(".historyList").innerHTML = $("#moves").innerHTML;
+  });
+  $("#options").scrollTop = $("#options").scrollHeight;
+};
+$("main").addEventListener("click", (event) => {
+  if (!event.target.closest(".readMore")) return;
+  const message = study ? $(".speech p") : $("#advice");
+  const extra = study ? $(".path p") : null;
+  modal(
+    "Professor Hugo",
+    '<div class="explanation"><img src="./hugo.svg" alt=""><p></p></div>',
+    () => {
+      $(".explanation p").textContent = message.textContent;
+      if (extra) $("#options").append(extra.cloneNode(true));
+    },
+  );
+});
 function select(id, label, opts, val) {
   return (
     "<label>" +
@@ -936,7 +963,8 @@ $("#gear").onclick = () =>
       `<section class="mixer">
         <label><input id="volume" type="checkbox" ${prefs.sound ? "checked" : ""}> Ton an</label>
         <fieldset id="tracks" ${prefs.sound ? "" : "disabled"}>
-        <label>Retro-Musik <output for="music"></output><input id="music" type="range" min="0" max="100" step="5" value="${prefs.music}"></label>
+        <label><input id="nativeMusic" type="checkbox" ${prefs.nativeMusic ? "checked" : ""}> Musik über Geräteplayer</label>
+        <label id="musicRange">Retro-Musik <output for="music"></output><input id="music" type="range" min="0" max="100" step="5" value="${prefs.music}"></label>
         <button id="startMusic" type="button">Musik starten</button>
         <small id="musicStatus" role="status"></small>
         <label>Umgebung <output for="scene"></output><input id="scene" type="range" min="0" max="100" step="5" value="${prefs.scene}"></label>
@@ -951,6 +979,7 @@ $("#gear").onclick = () =>
         { on: "An", off: "Aus" },
         prefs.tutor ? "on" : "off",
       ) +
+      '<details class="install"><summary>Auf dem iPhone installieren</summary><p>Tippe in Safari auf „Teilen“ und dann auf „Zu Home-Bildschirm hinzufügen“. Aktiviere „Als Web-App öffnen“ und tippe auf „Hinzufügen“.</p></details>' +
       '<p>Die Partie wird auf diesem Gerät gespeichert.</p><small>Schachregeln mit chess.js · <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js 19</a> · <a href="./Copying.txt">GPLv3</a> · <a href="./stockfish-source.tar.gz" download>Engine-Quellcode</a> · <a href="./nn-61e7af4bb97d.nnue" download>Netz</a> · <a href="./Licenses.txt">Lizenzen</a> · <a href="https://github.com/sebastian-software/schachburg">GitHub</a></small>',
     () => {
       $("#designs").onclick = () => $("#style").click();
@@ -973,7 +1002,18 @@ $("#gear").onclick = () =>
         };
         slider.onchange = save;
       }
+      $("#nativeMusic").onchange = (e) => {
+        prefs.nativeMusic = e.target.checked;
+        audio.sync(prefs, true);
+        save();
+      };
       $("#startMusic").onclick = () => {
+        if (prefs.nativeMusic && $("#startMusic").dataset.playing === "true") {
+          $("#music").value = "0";
+          $("#music").oninput();
+          save();
+          return;
+        }
         if (!prefs.music) {
           $("#music").value = "50";
           $("#music").oninput();
