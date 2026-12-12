@@ -26,10 +26,28 @@ body {
   --b3: #10162c;
 }
 body[data-theme="lake"] {
+  --deep: #102e46;
+  --panel: #16445b;
+  --coach: #1c5e74;
+  --control: #16445b;
+  --action: #286880;
+  --edge: #498aa4;
+  --rim: #6da9c0;
+  --bot: #2c789a;
+  --veil: #041728b8;
   --light: #cce9f5;
   --dark: #5687af;
 }
 body[data-theme="moss"] {
+  --deep: #233926;
+  --panel: #354e32;
+  --coach: #4d653b;
+  --control: #354e32;
+  --action: #516d3b;
+  --edge: #79935a;
+  --rim: #90ad6f;
+  --bot: #587636;
+  --veil: #10200fb8;
   --light: #f5efc3;
   --dark: #729571;
 }
@@ -159,7 +177,7 @@ form button,
 .controls button,
 select,
 .level {
-  background: #263a61;
+  background: var(--control, #263a61);
   border: 1px solid var(--edge);
   border-radius: 13px;
   height: 44px;
@@ -198,8 +216,8 @@ main {
   justify-content: center;
 }
 .bot {
-  background: #775dbb;
-  border-color: #bca2ff;
+  background: var(--bot, #775dbb);
+  border-color: var(--rim, #bca2ff);
 }
 .level,
 .color,
@@ -210,7 +228,7 @@ main {
   height: 30px;
   border-radius: 20px;
   padding: 0 11px;
-  background: #1a2e54;
+  background: var(--deep, #1a2e54);
 }
 .level svg {
   width: 15px;
@@ -335,8 +353,12 @@ aside {
 }
 .panel,
 dialog {
-  background: linear-gradient(125deg, #203861, #16284c);
-  border: 1px solid #506793;
+  background: linear-gradient(
+    125deg,
+    var(--panel, #203861),
+    var(--deep, #16284c)
+  );
+  border: 1px solid var(--rim, #506793);
   border-radius: 22px;
   padding: 20px;
   box-shadow:
@@ -344,7 +366,11 @@ dialog {
     inset 0 1px #ffffff12;
 }
 #coach {
-  background: linear-gradient(130deg, #324782, #202d5c);
+  background: linear-gradient(
+    130deg,
+    var(--coach, #324782),
+    var(--panel, #202d5c)
+  );
 }
 #tutor {
   width: 42px;
@@ -401,8 +427,8 @@ p {
   width: 100%;
   border-radius: 12px;
   height: 43px;
-  background: #465fa3;
-  border: 1px solid #718bce;
+  background: var(--action, #465fa3);
+  border: 1px solid var(--rim, #718bce);
 }
 #hint svg {
   color: var(--gold);
@@ -456,7 +482,7 @@ small {
 }
 .controls button {
   flex: 1;
-  background: #304872;
+  background: var(--control, #304872);
   font-size: 0.94rem;
   padding: 0 6px;
 }
@@ -481,7 +507,7 @@ dialog {
   padding: 25px;
 }
 dialog::backdrop {
-  background: #07112bb0;
+  background: var(--veil, #07112bb0);
   backdrop-filter: blur(4px);
 }
 form button {
@@ -697,10 +723,10 @@ output {
 }
 #study button,
 #leave {
-  background: #324e84;
+  background: var(--action, #324e84);
   border-radius: 12px;
   padding: 8px 12px;
-  border: 1px solid #536ea0;
+  border: 1px solid var(--rim, #536ea0);
   min-height: 42px;
 }
 #study #forward,
@@ -764,7 +790,7 @@ output {
   padding: 5px 10px;
 }
 #options #again {
-  background: #304872;
+  background: var(--control, #304872);
   box-shadow: none;
   color: white;
 }
@@ -849,9 +875,9 @@ output {
 #options .quiet,
 #options #avatars button,
 #options #edit {
-  background: #304872;
+  background: var(--control, #304872);
   box-shadow: none;
-  border: 1px solid #536ea0;
+  border: 1px solid var(--rim, #536ea0);
   color: white;
   font: 800 1rem Nunito;
   min-height: 44px;
@@ -888,7 +914,7 @@ output {
 #options .member[aria-pressed="true"],
 #options #avatars [aria-pressed="true"] {
   border: 2px solid var(--gold);
-  background: #3a548d;
+  background: var(--action, #3a548d);
 }
 .profileActions {
   display: flex;
@@ -903,9 +929,9 @@ output {
   font: inherit;
   width: 100%;
   margin-top: 5px;
-  border: 1px solid #637cac;
+  border: 1px solid var(--rim, #637cac);
   border-radius: 12px;
-  background: #14264b;
+  background: var(--deep, #14264b);
   padding: 12px;
 }
 #avatars {
@@ -1007,11 +1033,20 @@ body[data-theme="stadium"] #night > svg:first-child circle {
   display: none;
 }
 body[data-theme="stadium"] {
+  --deep: #061f39;
+  --panel: #083955;
+  --coach: #075680;
+  --control: #06416b;
+  --action: #00679a;
+  --edge: #3384aa;
+  --rim: #54b7cf;
+  --bot: #0377ac;
+  --veil: #021429b8;
   --light: #bde998;
   --dark: #439568;
 }
 body[data-theme="stadium"] #night {
-  background: linear-gradient(#05162f, #204e82 44%, #0b2444);
+  background: linear-gradient(#031326, #00659b 44%, #041a32);
 }
 body[data-theme="stadium"] #stands {
   display: block;
@@ -1067,16 +1102,10 @@ body[data-theme="stadium"] #board small {
 body[data-theme="stadium"] #board .dark small {
   color: white;
 }
-body[data-theme="stadium"] .level {
-  background: #112948;
-}
 body[data-theme="stadium"] .player {
   text-shadow:
     0 1px 5px #000,
     0 1px 4px #000;
-}
-body[data-theme="stadium"] #coach {
-  background: linear-gradient(130deg, #105069, #142b4f);
 }
 body[data-pieces="team"] {
   --w1: #fff;
@@ -1155,9 +1184,9 @@ body:has(#coach.risk) .arrows g {
 #decision button,
 #options #looks button {
   flex: 1;
-  background: #415b98;
+  background: var(--action, #415b98);
   color: white;
-  border: 1px solid #718bce;
+  border: 1px solid var(--rim, #718bce);
   min-height: 43px;
   height: auto;
   font: 800 0.95rem Nunito;
@@ -1186,7 +1215,7 @@ body:has(#coach.risk) .arrows g {
   flex-direction: column;
   align-items: center;
   padding: 5px;
-  background: #152947;
+  background: var(--deep, #152947);
   border-radius: 10px;
   font-size: 0.84rem;
 }
@@ -1197,7 +1226,7 @@ body:has(#coach.risk) .arrows g {
 }
 
 #options #sample .demo:nth-child(even) {
-  background: #233e62;
+  background: var(--control, #233e62);
 }
 @media (min-width: 801px) and (prefers-reduced-motion: no-preference) {
   body[data-fx="on"] #board .selected .piece {
@@ -1276,11 +1305,22 @@ body:has(#coach.risk) .arrows g {
   height: 100%;
 }
 body[data-theme="jungle"] {
+  --deep: #0e3c24;
+  --panel: #195135;
+  --coach: #276641;
+  --control: #185133;
+  --action: #286841;
+  --edge: #549563;
+  --rim: #73ac76;
+  --bot: #317f46;
+  --veil: #042011b8;
   --light: #ffe9ad;
   --dark: #62ac93;
 }
 body[data-theme="jungle"] #night {
-  background: linear-gradient(#093c4a, #348a88 20%, #ffc264 43%, #225857 75%);
+  background:
+    radial-gradient(ellipse at 86% 37%, #ffda79, transparent 28%),
+    linear-gradient(#062c1c, #236034 19%, #a4ca62 40%, #245330 75%);
 }
 body[data-theme="jungle"] #grove {
   display: block;
@@ -1290,6 +1330,7 @@ body[data-theme="jungle"] #night > svg:first-child circle {
   display: none;
 }
 body[data-theme="jungle"] #sky {
+  filter: hue-rotate(-95deg);
   opacity: 0.3;
   mask-image: linear-gradient(black, transparent 45%);
 }
@@ -1316,24 +1357,6 @@ body[data-theme="jungle"] #board small {
 body[data-theme="jungle"] #board .dark small {
   color: #133e39;
 }
-body[data-theme="jungle"] #coach {
-  background: linear-gradient(135deg, #207064, #134445);
-  border-color: #5f9e84;
-}
-body[data-theme="jungle"] :is(#log, #study .panel) {
-  background: linear-gradient(135deg, #10484b, #083341);
-  border-color: #408280;
-}
-body[data-theme="jungle"]
-  :is(
-    #assist button:not([aria-pressed="true"]),
-    .controls button,
-    nav button,
-    .level
-  ) {
-  background: #154c50;
-  border-color: #509183;
-}
 body[data-theme="jungle"] .player {
   text-shadow:
     0 2px 3px #002b31,
@@ -1348,15 +1371,19 @@ body[data-pieces="monkeys"] {
   --w1: #fffdf0;
   --w2: #fff1ce;
   --w3: #ffb55a;
-  --b1: #675078;
-  --b2: #3e294c;
-  --b3: #221d38;
+  --b1: #545463;
+  --b2: #303243;
+  --b3: #191926;
 }
 .animal {
   --outline: #2c1a27;
+  --silver: #d3d9df;
+  --ginger: #ff9135;
   --face: #ffd29b;
 }
 .animal.b {
+  --silver: #8c96a6;
+  --ginger: #c55319;
   --face: #e59968;
   --detail: #e7ad98;
 }
@@ -1425,7 +1452,7 @@ body[data-pieces="monkeys"] {
     left: -24%;
   }
   body[data-theme="jungle"] .player {
-    background: #062f37a6;
+    background: #052b16bb;
     border-radius: 12px;
     padding: 0 8px;
   }
@@ -1455,4 +1482,29 @@ body[data-fx="off"] #tryGesture {
 #options #designs {
   display: block;
   padding: 10px;
+}
+
+body[data-theme="moss"] #night {
+  background: linear-gradient(#102d29, #41694a 38%, #ffce78 67%, #9fb069);
+}
+body[data-theme="lake"] #night {
+  background: linear-gradient(#06233b, #186690 40%, #8fe7eb 68%, #fae0ac);
+}
+body[data-theme="moss"] :is(.hill, #sky) {
+  filter: hue-rotate(-102deg);
+}
+body[data-theme="lake"] :is(.hill, #sky) {
+  filter: hue-rotate(-28deg);
+}
+#sample .animal {
+  background: radial-gradient(
+    circle,
+    #ffefbf 45%,
+    #ffe4a980 59%,
+    transparent 72%
+  );
+}
+#sample .demo span {
+  font-size: 0.76rem;
+  color: #ffdf97;
 }

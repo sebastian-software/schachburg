@@ -57,8 +57,8 @@ export function react(svg, delay = 0) {
       jump(".head", 11, 610);
       tilt(".ears", "50% 43%", [0, -14, 10, -7, 0], 630);
     } else if (type === "b") {
-      tilt(".wing", "31% 55%", [0, 62, 0, 52, 0], 620);
-      tilt(".beak", "55% 48%", [0, -13, 4, -12, 0], 620);
+      tilt(".head", "50% 80%", [0, -13, 9, 0], 760);
+      tilt(".leaf", "45% 31%", [0, 24, -12, 22, 0], 760);
     } else {
       tilt(
         ".head",
@@ -66,7 +66,11 @@ export function react(svg, delay = 0) {
         type === "k" ? [0, 8, 0, -8, 0] : [0, -11, 6, -5, 0],
         820,
       );
-      if (type === "k") jump(".crown", 7, 700);
+      if (type === "k") {
+        jump(".crown", 5, 700);
+        tilt(".leftFist", "19% 91%", [0, 48, 0, 48, 0, 0], 820);
+        tilt(".rightFist", "81% 91%", [0, 0, -48, 0, -48, 0], 820);
+      }
       if (type === "q") tilt(".flower", "0% 0%", [0, -34, 27, 0], 740);
       if (type === "p")
         perform(".ears", "50% 55%", 580, [

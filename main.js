@@ -21,7 +21,7 @@ import {
   ChevronDown,
 } from "lucide";
 import { Chess } from "chess.js";
-import { jungle } from "./jungle.js";
+import { animalNames, jungle } from "./jungle.js";
 import { gestures, react } from "./gestures.js";
 import { piece, landscape } from "./art.js";
 import { stop, search, classic, value } from "./engine.js";
@@ -879,6 +879,9 @@ $("#style").onclick = () =>
               '<button class="demo" type="button">' +
               piece({ type, color: i % 2 ? "b" : "w" }, prefs.pieces) +
               names[type] +
+              (prefs.pieces === "monkeys"
+                ? "<span>" + animalNames[type] + "</span>"
+                : "") +
               "</button>",
           )
           .join(""));

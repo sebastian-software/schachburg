@@ -6,7 +6,7 @@ Schach für Computer und Smartphone mit Professor Hugo, fünf interaktiven Übun
 
 ## Affenbande, Fußball und erste Strategie
 
-Über das Zahnrad oder die Farbpalette öffnest du „Brett und Figuren“. Mit „Affenbande“ geht es in den Dschungel. Die Affen tragen eine Krone als König oder einen Blütenkranz als Dame. Kleine Äffchen sind die Bauern, Elefanten die Türme, Hasen die Springer und Tukane die Läufer.
+Über das Zahnrad oder die Farbpalette öffnest du „Brett und Figuren“. Mit „Affenbande“ geht es in den Dschungel. Der Gorilla mit der goldenen Krone ist der König. Die Dame trägt einen Blütenkranz. Kleine Schimpansen sind die Bauern, Elefanten die Türme, Hasen die Springer und Orang-Utans mit einem schrägen Blatt die Läufer. Die Farben von Himmel, Menüs und Schachschule passen sich dem gewählten Brett an.
 
 Tippe in der Vorschau auf eine Figur, um ihre Geste anzusehen. Die Tiere und die Stadionelf reagieren beim Auswählen und Ziehen. In Ruhe bewegt sich gelegentlich eine einzelne Figur.
 

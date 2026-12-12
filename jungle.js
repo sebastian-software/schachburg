@@ -1,5 +1,13 @@
 // SVG parts share a 100 × 100 view box. The groups are also the joints used
 // by the small gestures in gestures.js.
+export const animalNames = {
+  p: "Schimpanse",
+  r: "Elefant",
+  n: "Hase",
+  b: "Orang-Utan",
+  q: "Affenchefin",
+  k: "Gorilla",
+};
 function eyes(x, y, d) {
   return `<g class="eyes" stroke="none">${[x - d, x + d].map((cx) => `<ellipse cx="${cx}" cy="${y}" rx="5.6" ry="7" fill="#211935"/><circle cx="${cx - 1.6}" cy="${y - 2.7}" r="2" fill="white"/>`).join("")}</g>`;
 }
@@ -21,7 +29,7 @@ function monkey(t) {
  ${eyes(50, 56, 14)}
  <path stroke="#281832" stroke-width="3.6" fill="none" d="M48 64H52M40 71Q50 81 60 71"/>
  <path stroke="#f78379" stroke-width="5" d="M28 66H34M66 66H72"/>
- ${t === "k" ? crown : t === "q" ? `<path fill="#56dd85" d="M28 33Q17 6 36 7L48 25Q54 4 73 4L65 32Z"/>${flower(32, 29, 0.72)}${flower(71, 29, 0.72)}${flower(52, 21, 0.92)}` : ""}
+ ${t === "q" ? `<path fill="#56dd85" d="M28 33Q17 6 36 7L48 25Q54 4 73 4L65 32Z"/>${flower(32, 29, 0.72)}${flower(71, 29, 0.72)}${flower(52, 21, 0.92)}` : ""}
  </g></g>`;
 }
 function elephant() {
@@ -48,16 +56,40 @@ function hare() {
  <path fill="none" stroke="#442138" stroke-width="2.6" d="M41 78Q46 83 50 76Q54 83 59 78"/>
  </g>`;
 }
-function toucan() {
-  return `<g class="head">
- <path d="M26 82Q5 47 26 25L19 15L37 19L34 8Q69 11 71 42Q90 57 74 85Z"/>
- <path fill="var(--face)" stroke-width="3" d="M52 83Q19 50 40 31Q59 17 69 44L66 74Z"/>
- <g class="beak">
- <path fill="#ffb42c" d="M53 39Q95 31 96 69L83 62L55 60Z"/>
- <path fill="#fc6235" stroke-width="3" d="M55 60L83 62L66 71L54 68Z"/>
- <path fill="#201933" d="M86 46Q96 51 96 69L83 62Z"/></g>
- <g class="eyes" stroke="none"><circle cx="45" cy="40" r="6.7" fill="#211935"/><circle cx="43" cy="37" r="2" fill="white"/></g>
- <path class="wing" stroke-width="3.5" d="M33 53Q19 43 7 76Q33 78 39 61"/>
+function gorilla() {
+  return `<g class="gorilla">
+ <path d="M5 83Q1 50 30 47H70Q99 50 95 83L77 90H23Z"/>
+ <g class="head">
+ <path d="M15 61Q7 46 21 43Q24 21 50 21T79 43Q93 46 85 61L89 74L77 71Q70 89 50 89T23 71L11 74Z"/>
+ <path fill="var(--silver)" stroke-width="3" d="M50 42C16 26 15 64 32 67L68 67C85 64 84 26 50 42Z"/>
+ ${eyes(50, 53, 13)}
+ <path stroke-width="4" d="M29 40L44 45M71 40L56 45"/>
+ <path fill="var(--silver)" stroke-width="3.3" d="M27 72Q24 58 50 57Q76 58 73 72Q72 88 50 88T27 72Z"/>
+ <path fill="#211935" stroke="none" d="M36 63Q36 55 50 55T64 63Q64 68 50 70T36 63Z"/>
+ <path stroke="#9299a8" stroke-width="3" d="M42 62L46 65M58 62L54 65"/>
+ <path fill="none" stroke-width="3.6" d="M40 75Q50 81 60 75"/>
+ ${crown}
+ </g>
+ ${[false, true]
+   .map(
+     (
+       mirror,
+     ) => `<g transform="${mirror ? "translate(100 0) scale(-1 1)" : "translate(0 0)"}"><g class="${mirror ? "rightFist" : "leftFist"}">
+ <path d="M6 80Q3 67 15 68Q30 66 29 82Q27 91 15 90Q6 89 6 80Z"/>
+ <path stroke-width="2.6" d="M13 78V85M20 78V85"/></g></g>`,
+   )
+   .join("")}
+ </g>`;
+}
+function orangutan() {
+  return `<g class="head orangutan">
+ <path d="M50 92L29 85L12 87L15 72L5 75L10 51Q10 25 36 23L28 12L49 17L61 9L62 23Q90 26 90 51L95 75L85 72L88 87L71 85Z"/>
+ <path stroke-width="3" fill="var(--ginger)" d="M50 31C15 16 6 53 24 76L22 62L34 82L50 90L66 82L78 62L76 76C94 53 85 16 50 31Z"/>
+ <path fill="var(--face)" stroke-width="3" d="M50 43C27 26 19 53 34 62Q27 82 50 82T66 62C81 53 73 26 50 43Z"/>
+ ${eyes(50, 53, 11)}
+ <path fill="none" stroke-width="3.5" d="M46 63L47 64M54 63L53 64M42 71Q50 76 58 71"/>
+ <g class="leaf"><path fill="#88dc46" stroke-width="3.7" d="M45 31Q51 4 81 6Q76 34 45 31Z"/>
+ <path stroke="#165339" stroke-width="3" d="M43 32L69 15"/></g>
  </g>`;
 }
 export function animal(t, c) {
@@ -67,8 +99,10 @@ export function animal(t, c) {
       : t === "n"
         ? hare()
         : t === "b"
-          ? toucan()
-          : monkey(t);
+          ? orangutan()
+          : t === "k"
+            ? gorilla()
+            : monkey(t);
   return `<svg class="piece animal ${c}" data-role="${t}" viewBox="0 0 100 100" aria-hidden="true">
  <g stroke="var(--outline)" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round" fill="url(#${c})">
  <path d="${t === "p" ? "M28 79H72L79 92H21Z" : "M21 77H79L87 94H13Z"}"/>
@@ -89,7 +123,7 @@ export function jungle() {
   let layers = "";
   for (let i = 0; i < 3; i++) {
     const y = 390 + i * 108,
-      col = ["#468e89", "#21645f", "#104448"][i];
+      col = ["#63984c", "#286535", "#104328"][i];
     layers += `<path fill="${col}" d="M0 ${y}Q110 ${y + 38} 208 ${y + 150}T535 ${y + 165}T945 ${y + 190}T1440 ${y + 45}V900H0Z"/>`;
     for (let j = 0; j < 12; j++) {
       const x = j * 22;
@@ -97,11 +131,11 @@ export function jungle() {
     }
   }
   const border = `<g>
- <path d="M-50 910Q102 575 -10 280Q154 557 72 910" fill="#103f40"/>
- ${fronds(-7, 290, 38, 1.5, "#155450")}${fronds(50, 932, -104, 2.4, "#0a343c")}${fronds(-33, 837, -60, 1.85, "#176459")}${fronds(-13, 920, -24, 1.87, "#0d4540")}
- <path fill="none" stroke="#104139" stroke-width="7" d="M10 0Q35 358 114 0M51 0Q100 217 238 0M40 0Q0 198 88 269"/>
- ${fronds(-24, 18, 53, 1.7, "#0c373b")}${fronds(82, -33, 65, 1.4, "#105045")}
- ${[90, 128, 168, 205, 252].map((y, i) => `<use href="#blade" transform="translate(${y * 0.002 * y - 0.42 * y + 64} ${y}) scale(${i % 2 ? 0.34 : -0.35} .42) rotate(-44)" fill="#2a9265"/>`).join("")}
+ <path d="M-50 910Q102 575 -10 280Q154 557 72 910" fill="#0c371d"/>
+ ${fronds(-7, 290, 38, 1.5, "#25602f")}${fronds(50, 932, -104, 2.4, "#072d1c")}${fronds(-33, 837, -60, 1.85, "#206239")}${fronds(-13, 920, -24, 1.87, "#0d4021")}
+ <path fill="none" stroke="#103e20" stroke-width="7" d="M10 0Q35 358 114 0M51 0Q100 217 238 0M40 0Q0 198 88 269"/>
+ ${fronds(-24, 18, 53, 1.7, "#0d3a20")}${fronds(82, -33, 65, 1.4, "#195024")}
+ ${[90, 128, 168, 205, 252].map((y, i) => `<use href="#blade" transform="translate(${y * 0.002 * y - 0.42 * y + 64} ${y}) scale(${i % 2 ? 0.34 : -0.35} .42) rotate(-44)" fill="#55a53a"/>`).join("")}
  ${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<circle class="firefly" style="animation-delay:-${i * 0.83}s" cx="${25 + ((i * 59) % 157)}" cy="${470 + 40 * i}" r="3" fill="#ffed86"/>`).join("")}
  </g>`;
   return `<svg id="grove" viewBox="0 0 1440 900" preserveAspectRatio="none"><defs>${leaf}</defs><circle cx="1300" cy="320" r="82" fill="#fff6b8"/>${layers}${border}<g transform="translate(1440) scale(-1 1)">${border}</g></svg>`;

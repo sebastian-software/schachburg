@@ -75,13 +75,27 @@ for (const mobile of [false, true]) {
     assert.equal(await p.locator("#board .animal").count(), 31);
     await click("#new");
     await click("#start");
+    assert.equal(await p.locator("#board .gorilla").count(), 2);
+    assert.equal(await p.locator("#board .orangutan").count(), 4);
     await shot("jungle");
     await click("#style");
+    assert.match(await p.innerText("#sample"), /Gorilla/);
     await shot("animals");
+    const skies = new Set();
+    for (const theme of ["wood", "lake", "moss", "stadium", "jungle"]) {
+      await p.selectOption("#theme", theme);
+      skies.add(
+        await p
+          .locator("#night")
+          .evaluate((el) => getComputedStyle(el).backgroundImage),
+      );
+    }
+    assert.equal(skies.size, 5);
     for (const [type, part] of [
       ["r", "trunk"],
       ["n", "ears"],
-      ["b", "wing"],
+      ["b", "leaf"],
+      ["k", "leftFist"],
       ["k", "crown"],
       ["p", "eyes"],
       ["q", "flower"],
