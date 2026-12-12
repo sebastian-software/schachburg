@@ -945,7 +945,7 @@ $("#arena").onclick = (e) => {
 $("#style").onclick = () =>
   modal(
     "Brett und Figuren",
-    '<div id="looks"><button id="matchDay"><span>⚽</span>Anpfiff</button><button id="monkeys"><span>🐵</span>Affenbande</button><button id="friends"><span>♞</span>Burgfreunde</button></div><div id="sample"></div><small id="tryGesture">Tippe eine Figur an, um sie in Bewegung zu sehen.</small>' +
+    '<div id="looks"><button id="matchDay"><span>⚽</span>Anpfiff</button><button id="monkeys"><span>🐵</span>Affenbande</button><button id="friends"><span>♞</span>Burgfreunde</button><button id="festival"><span>🌈</span>Farbenfest</button></div><div id="sample"></div><small id="tryGesture">Tippe eine Figur an, um sie in Bewegung zu sehen.</small>' +
       select(
         "theme",
         "Brett",
@@ -965,6 +965,7 @@ $("#style").onclick = () =>
           team: "Fußball · Stadionelf",
           monkeys: "Tiere · Affenbande",
           pals: "Burgfreunde",
+          festival: "Farbenfest",
           ink: "Elfenbein und Tinte",
           berry: "Schnee und Brombeere",
           gold: "Gold und Ebenholz",
@@ -1000,6 +1001,7 @@ $("#style").onclick = () =>
       }
       $("#matchDay").onclick = () => preset("stadium", "team");
       $("#monkeys").onclick = () => preset("jungle", "monkeys");
+      $("#festival").onclick = () => preset("lake", "festival");
       $("#friends").onclick = () => preset("moss", "pals");
       $("#effects").onchange = (e) => {
         prefs.effects = e.target.checked;
@@ -1017,7 +1019,7 @@ $("#style").onclick = () =>
 $("#gear").onclick = () =>
   modal(
     "Einstellungen",
-    '<button id="designs">Brett und Figuren<br><small>🐵 Affenbande · ⚽ Anpfiff</small></button><button id="manage">Familienprofile</button>' +
+    '<button id="designs">Brett und Figuren<br><small>🐵 Affenbande · ⚽ Anpfiff · 🌈 Farbenfest</small></button><button id="manage">Familienprofile</button>' +
       '<section class="offline"><strong id="offlineState" role="status"></strong><button class="quiet" id="offlineRetry" type="button" hidden>Erneut laden</button><small id="appVersion"></small><small id="updateStatus" role="status"></small><button type="button" class="quiet" id="updateApp" hidden>Auf Updates prüfen</button></section>' +
       `<section class="mixer">
         <label><input id="volume" type="checkbox" ${prefs.sound ? "checked" : ""}> Ton an</label>

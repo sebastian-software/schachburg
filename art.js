@@ -1,6 +1,7 @@
+import { festival } from "./festival.js";
 import { animal } from "./jungle.js";
 const shapes = {
-  p: "M24 73Q25 66 32 64Q41 55 41 46C22 34 31 12 50 12S78 34 59 46Q59 55 68 64Q75 66 76 73Z",
+  p: "M29 73Q39 66 40 56A18 18 0 1 1 60 56Q61 66 71 73Z",
   r: "M24 73L32 62L34 38L24 31V11H36V21H44V11H56V21H64V11H76V31L66 38L68 62L76 73Z",
   n: "M21 73Q23 58 48 44L38 43L25 52Q14 53 13 40L30 19L30 6L46 14Q76 12 79 73Z",
   b: "M23 73Q36 66 39 53Q14 35 46 14A6 6 0 1 1 54 14Q86 35 61 53Q64 66 77 73Z",
@@ -9,18 +10,19 @@ const shapes = {
 };
 const details = {
   n: "M48 44Q56 38 55 32M51 23Q68 30 69 60M32 30L36 28",
-  p: "M39 47H61",
+  p: "M34 57H66",
   b: "M39 53H61M61 21L48 37",
   k: "M50 30V49M28 61H72",
   q: "M27 61H73",
   r: "M34 38H66M32 62H68",
 };
 export function piece({ type: t, color: c }, set) {
+  if (set === "festival") return festival(t, c);
   if (set === "monkeys") return animal(t, c);
   if (set === "team") return stadiumPiece(t, c);
   const face =
     set === "pals"
-      ? `<g transform="translate(${t === "n" ? 40 : 50} ${{ p: 30, r: 50, b: 39, k: 46, q: 52, n: 32 }[t]}) scale(${t === "n" ? 0.62 : t === "q" ? 0.75 : 1})" stroke="none">
+      ? `<g transform="translate(${t === "n" ? 40 : 50} ${{ p: 47, r: 50, b: 39, k: 46, q: 52, n: 32 }[t]}) scale(${t === "n" ? 0.62 : t === "q" ? 0.75 : 1})" stroke="none">
  <ellipse cx="-8" rx="6" ry="8" fill="#fff"/><ellipse cx="8" rx="6" ry="8" fill="#fff"/>
  <path fill="#142042" d="M-12 0a4 5 0 1 0 8 0a4 5 0 1 0-8 0 M4 0a4 5 0 1 0 8 0a4 5 0 1 0-8 0"/>
  <circle cx="-9" cy="-2" r="1.8" fill="white"/><circle cx="7" cy="-2" r="1.8" fill="white"/>
@@ -28,6 +30,20 @@ export function piece({ type: t, color: c }, set) {
  <path stroke="#ef7c91" stroke-width="3.7" d="M-14 7h3m22 0h3"/></g>`
       : "";
 
+  if (set === "pals" && t === "p") {
+    const cap = c === "w" ? "#ff9742" : "#a489ff";
+    return `<svg class="piece ${c} squire" viewBox="0 0 100 100" aria-hidden="true">
+      <g fill="url(#${c})" stroke="var(--line)" stroke-width="4" stroke-linejoin="round">
+        <path d="M25 86Q23 70 40 62H60Q77 70 75 86Z"/>
+        <g class="figureTop">
+          <rect x="27" y="31" width="46" height="34" rx="16"/>${face}
+          <path fill="${cap}" d="M24 36Q20 21 41 21H61Q78 21 76 36Z"/>
+          <rect x="18" y="33" width="64" height="8" rx="4"/>
+          <path stroke="#fff5c3" d="M32 28H46"/>
+        </g>
+        <rect x="19" y="80" width="62" height="12" rx="6"/>
+      </g></svg>`;
+  }
   return `<svg class="piece ${c}" viewBox="0 0 100 100" aria-hidden="true"><g fill="url(#${c})" stroke="var(--line)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
 <g class="${t === "n" ? "horse" : "figureTop"}"><path d="${shapes[t]}"/>${t === "q" ? '<circle cx="13" cy="24" r="6"/><circle cx="87" cy="24" r="6"/><circle cx="50" cy="14" r="6"/>' : ""}
 <path fill="none" stroke="var(--detail)" d="${set === "pals" && t === "n" ? "M51 23Q68 30 69 60" : details[t]}"/>${face}</g>
