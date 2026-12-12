@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Schachburg</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div id="night" aria-hidden="true"></div>
+    <header>
+      <h1>
+        <svg viewBox="0 0 46 48">
+          <path
+            fill="currentColor"
+            d="M4 3h8v8h7V3h8v8h7V3h8v15l-6 6 3 14H7l3-14-6-6zM4 41h38v5H4z"
+          />
+          <path fill="#17264a" d="M19 38V28a4 4 0 0 1 8 0v10" /></svg
+        >Schachburg
+      </h1>
+      <nav>
+        <button id="school" data-icon="GraduationCap" title="Schachschule">
+          <span>Schachschule</span>
+        </button>
+        <button id="sound" title="Ton"></button
+        ><button
+          id="style"
+          title="Brett und Figuren"
+          data-icon="Palette"
+        ></button
+        ><button id="gear" title="Einstellungen" data-icon="Settings"></button>
+      </nav>
+    </header>
+    <main>
+      <section id="arena">
+        <div class="player" id="top"></div>
+        <div id="frame">
+          <div id="board" role="group" aria-label="Schachbrett"></div>
+        </div>
+        <div class="player" id="bottom"></div>
+      </section>
+      <aside>
+        <section id="coach" class="panel">
+          <div class="row">
+            <h2>Professor Hugo</h2>
+            <button role="switch" aria-label="Tutor" id="tutor"></button>
+          </div>
+          <div id="lesson">
+            <img src="/hugo.svg" alt="" />
+            <p id="advice" aria-live="polite"></p>
+          </div>
+          <button id="hint" data-icon="Lightbulb">Tipp zeigen</button>
+        </section>
+        <section class="panel" id="log">
+          <div class="row">
+            <h2 data-icon="ScrollText">Zugverlauf</h2>
+            <span id="count"></span>
+          </div>
+          <div id="moves"></div>
+          <div class="controls">
+            <button id="undo" data-icon="Undo2">Zurück</button
+            ><button id="flip" data-icon="RefreshCw">Drehen</button>
+          </div>
+        </section>
+        <button id="new" data-icon="Swords">Neue Partie</button>
+      </aside>
+      <aside id="study"></aside>
+    </main>
+    <dialog>
+      <form method="dialog">
+        <button title="Schließen" data-icon="X"></button>
+      </form>
+      <h2 id="title"></h2>
+      <div id="options"></div>
+    </dialog>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

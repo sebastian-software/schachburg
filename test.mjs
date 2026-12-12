@@ -1,0 +1,91 @@
+import { chromium, webkit } from "playwright";
+import assert from "node:assert/strict";
+for (const mobile of [false, true]) {
+  const browser = await (mobile ? webkit : chromium).launch({
+    executablePath: mobile ? process.env.WEBKIT : process.env.CHROME,
+  });
+  try {
+    const p = await browser.newPage({
+      viewport: mobile
+        ? { width: 390, height: 844 }
+        : { width: 1440, height: 900 },
+      isMobile: mobile,
+      hasTouch: mobile,
+    });
+    p.setDefaultTimeout(5000);
+    p.on("pageerror", console.error);
+    p.on("console", (m) => {
+      if (m.type() === "error") console.error(m.text());
+    });
+    await p.goto(process.env.GAME_URL || "http://127.0.0.1:4173/");
+    await p.waitForTimeout(500);
+    await p.screenshot({
+      path: mobile ? "/tmp/mobile.png" : "/tmp/desktop.png",
+    });
+    const click = (s) => p.click(s);
+    const move = async (s) => {
+      for (const t of s.split(" ")) await click('[data-s="' + t + '"]');
+    };
+    assert.equal(await p.locator("#board button").count(), 64);
+    await click("#hint");
+    await p.waitForSelector(".suggest");
+    console.log(await p.innerText("#advice"));
+    if (mobile) await move("e2 e4");
+    else await p.dragAndDrop("[data-s=e2]", "[data-s=e4]");
+    await p.waitForSelector("#moves span:nth-child(3)");
+    await p.reload();
+    await p.waitForSelector("#moves span:nth-child(3)");
+    await click("#undo");
+    await click("#new");
+    await p.selectOption("#mode", "sf");
+    await p.selectOption("#side", "b");
+    await click("#start");
+    await p.waitForSelector("#moves span");
+    assert.match(await p.innerText("#top"), /Stockfish/);
+    await click("#new");
+    await p.selectOption("#mode", "two");
+    await click("#start");
+    await move("f2 f3 e7 e5 g2 g4 d8 h4");
+    await p.waitForSelector("dialog[open]");
+    assert.match(await p.innerText("dialog"), /Schachmatt/);
+    await click("#reviewGame");
+    await p.waitForSelector("#pick");
+    console.log(await p.innerText("#study"));
+    assert.match(await p.locator("#pick option:checked").innerText(), /g2/);
+    await click('[data-branch="consequence"]');
+    await click("#forward");
+    assert.match(await p.innerText(".speech"), /Matt/);
+    await p.screenshot({
+      path: mobile ? "/tmp/reviewSmall.png" : "/tmp/review.png",
+    });
+    await click('[data-branch="line"]');
+    await click("#clue");
+    await p.waitForSelector(".arrows");
+    await click("#forward");
+    console.log(await p.innerText(".speech"));
+    await click("#switch");
+    assert.match(await p.innerText("#switch"), /Schwarz/);
+    await click("#classes");
+    await p.selectOption("#pick", "2");
+    await move("d5 b4");
+    assert.match(await p.innerText(".speech"), /b4/);
+    await move("d5 c7");
+    await p.waitForSelector(".arrows");
+    await p.screenshot({
+      path: mobile ? "/tmp/forkSmall.png" : "/tmp/fork.png",
+    });
+    await click("#forward");
+    await move("c7 a8");
+    assert.match(await p.innerText(".speech"), /Turm gewonnen/);
+    await click("#leave");
+    assert.match(await p.innerText("#advice"), /Schachmatt/);
+    await p.reload();
+    await click("#school");
+    await p.waitForSelector("#pick");
+    await click("#classes");
+    assert.match(await p.innerText("#study strong"), /1 \/ 5/);
+    console.log(mobile ? "mobile OK" : "desktop OK");
+  } finally {
+    await browser.close();
+  }
+}

@@ -1,0 +1,326 @@
+import { Chess } from "chess.js";
+import {
+  lessons,
+  analyse,
+  review,
+  explain,
+  label,
+  colors,
+  contrast,
+} from "./analysis.js";
+
+const $ = (s) => document.querySelector(s);
+const button = (id, text, disabled = false) =>
+  '<button id="' +
+  id +
+  '" ' +
+  (disabled ? "disabled" : "") +
+  ">" +
+  text +
+  "</button>";
+const square = (s, flip) => {
+  const x = s.charCodeAt(0) - 97,
+    y = 8 - Number(s[1]);
+  return flip ? [7.5 - x, 7.5 - y] : [x + 0.5, y + 0.5];
+};
+function arrows(lines, flip) {
+  if (!lines.length) return;
+  const svg = lines
+    .map((pair, i) => {
+      const [x, y] = square(pair.slice(0, 2), flip),
+        [a, b] = square(pair.slice(2, 4), flip);
+      const angle = (Math.atan2(b - y, a - x) * 180) / Math.PI;
+      const len = Math.hypot(a - x, b - y) - 0.21;
+      return `<g transform="translate(${x} ${y}) rotate(${angle})" fill="${i ? "#ffba33" : "#18d5c6"}" stroke="#142342" stroke-width=".035" stroke-linejoin="round"><path d="M.23 -.072H${len - 0.33}V-.18L${len} 0L${len - 0.33} .18V.072H.23Z"/></g>`;
+    })
+    .join("");
+  $("#board").insertAdjacentHTML(
+    "beforeend",
+    '<svg aria-hidden="true" class="arrows" viewBox="0 0 8 8">' +
+      svg +
+      "</svg>",
+  );
+}
+
+export function school({ moves, side, reviewNow, refresh, exit, sound }) {
+  let items = lessons,
+    index = 0,
+    mode = "line",
+    step = 0,
+    position,
+    feedback = "",
+    show = false,
+    cancel,
+    results,
+    loading = false;
+  const panel = $("#study");
+  const study = {
+    start,
+    close,
+    choose,
+    paint,
+    get practice() {
+      return items === lessons && !loading;
+    },
+    get board() {
+      return position;
+    },
+    get canMove() {
+      return (
+        !loading &&
+        (step === 0 || (step === 2 && items[index].line.length > 2)) &&
+        mode === "line"
+      );
+    },
+  };
+  let solved = new Set();
+  try {
+    solved = new Set(
+      JSON.parse(localStorage.getItem("schachburg-solved") || "[]"),
+    );
+  } catch {}
+  function start() {
+    document.body.classList.add("learning");
+    if (reviewNow) loadReview();
+    else select(0);
+  }
+  function close() {
+    cancel?.();
+    document.body.classList.remove("learning");
+    exit();
+  }
+  function loadReview() {
+    loading = true;
+    position = new Chess(moves.at(-1).after);
+    refresh();
+    const ready = (data) => {
+      results = data;
+      items = review(moves, data, side);
+      loading = false;
+      select(
+        items.reduce(
+          (best, item, i) => (item.loss > items[best].loss ? i : best),
+          0,
+        ),
+      );
+    };
+    if (results) return ready(results);
+    cancel = analyse(
+      moves,
+      (i, n) => {
+        $("#progress").textContent = "Stellung " + (i + 1) + " von " + n;
+        $("#meter").value = i / n;
+      },
+      ready,
+      () => {
+        panel.innerHTML =
+          '<section class="panel"><h2>Analyse pausiert</h2><p>Ich konnte Stockfish nicht starten. Deine Partie ist gespeichert.</p>' +
+          button("retry", "Erneut versuchen") +
+          button("classes", "Zu den Übungen") +
+          "</section>";
+        $("#retry").onclick = loadReview;
+        $("#classes").onclick = classes;
+      },
+    );
+  }
+  function classes() {
+    cancel?.();
+    loading = false;
+    items = lessons;
+    select(0);
+  }
+  function select(i, branch = "line", n = 0) {
+    index = i;
+    mode = branch;
+    step = n;
+    feedback = "";
+    show = false;
+    position = new Chess(items[i].fen);
+    for (const lan of items[i][branch].slice(0, n)) position.move(lan);
+    refresh();
+  }
+  function choose(lan) {
+    const item = items[index];
+    if (lan === item.line[step]) {
+      if (items === lessons && !show && step === 0) {
+        solved.add(index);
+        try {
+          localStorage.setItem(
+            "schachburg-solved",
+            JSON.stringify([...solved]),
+          );
+        } catch {}
+      }
+      sound(true);
+      select(index, "line", step + 1);
+      feedback =
+        items === lessons ? "Gut gefunden! " : "Das ist auch meine Idee! ";
+      refresh();
+    } else {
+      const test = new Chess(position.fen());
+      const m = test.move(lan);
+      const reply =
+        test.moves({ verbose: true }).find((r) => r.san.includes("#")) ||
+        test.moves({ verbose: true }).find((r) => r.to === m.to && r.captured);
+      feedback = m.san.endsWith("#")
+        ? "Auch das ist Matt! Schau dir jetzt meine Lösung an."
+        : reply
+          ? "Nach " +
+            label(m) +
+            " kann " +
+            colors[test.turn()] +
+            " mit " +
+            label(reply) +
+            (reply.san.includes("#") ? " mattsetzen." : " zurückschlagen.")
+          : "Du hast " +
+            label(m) +
+            " probiert. " +
+            (step === 2
+              ? "Schau auf " + item.line[2].slice(0, 2) + "."
+              : item.hint);
+      refresh();
+    }
+  }
+  function paint(flip, selected) {
+    const back = button("leave", "Zur Partie");
+    $("#top").innerHTML =
+      '<span class="schoolName">Hugos Schachschule</span>' + back;
+    $("#leave").onclick = close;
+    if (loading) {
+      $("#bottom").textContent = "Partieanalyse";
+      panel.innerHTML =
+        '<section class="panel"><h2>Hugo prüft deine Züge</h2><img class="waiting" alt="" src="/hugo.svg"><p id="progress">Stockfish startet …</p><progress id="meter" max="1" value="0"></progress>' +
+        button("classes", "Lieber üben") +
+        "</section>";
+      $("#classes").onclick = classes;
+      return;
+    }
+    const item = items[index],
+      practice = items === lessons,
+      seq = item[mode];
+    const m = position.history({ verbose: true }).at(-1);
+    const note =
+      (!practice && step === 1 ? contrast(item, mode) : null) ||
+      (m ? explain(position, m) : null);
+    let text = step
+      ? item.notes?.[step - 1] || note.text
+      : mode === "line"
+        ? item.ask
+        : "Spiele die Variante Schritt für Schritt ab.";
+    if (feedback && (!step || step === 2)) text = "";
+    if (show)
+      text =
+        label(position.moves({ verbose: true }).find((m) => m.lan === seq[0])) +
+        ". " +
+        (step === 2
+          ? "Schau auf " + item.line[2].slice(0, 2) + "."
+          : item.hint);
+    const lines = show
+      ? [seq[0]]
+      : step
+        ? item.arrows?.[step - 1] || note.arrows
+        : [];
+    if (step === 2 && study.canMove && !feedback)
+      text += " Finde den nächsten Zug!";
+    if (step && !lines.length && !practice) lines.push(m.lan);
+    if (!selected) arrows(lines, practice ? false : flip);
+    const title = practice
+      ? "Übung " + (index + 1) + " von " + items.length
+      : mode === "actual"
+        ? "Gespielt"
+        : mode === "consequence"
+          ? "Mögliche Antwort"
+          : "Hugos Idee";
+    $("#bottom").innerHTML =
+      "<span>" +
+      title +
+      "</span><span>" +
+      (m
+        ? colors[m.color] + " · " + label(m)
+        : colors[position.turn()] + " am Zug") +
+      "</span>";
+    const choices = items
+      .map(
+        (it, i) =>
+          '<option value="' +
+          i +
+          '" ' +
+          (index === i ? "selected" : "") +
+          ">" +
+          (practice
+            ? (solved.has(i) ? "★ " : "") + (i + 1) + ". "
+            : it.loss >= 100
+              ? "◆ "
+              : "") +
+          it.title +
+          "</option>",
+      )
+      .join("");
+    const final = step === seq.length;
+    panel.innerHTML = `
+ <section class="panel teaching">
+ <div class="row"><h2>${practice ? "Übungen" : "Partieanalyse"}</h2>${practice ? "<strong>★ " + solved.size + " / " + items.length + "</strong>" : '<button id="switch">' + colors[side] + " ⇄</button>"}</div>
+ <select aria-label="${practice ? "Übung" : "Partiezug"}" id="pick">${choices}</select>
+ <div class="speech"><img src="/hugo.svg" alt="Hugo"><p aria-live="polite"></p></div>
+ ${!step && mode === "line" ? '<div class="pair">' + button("clue", show ? "Pfeil ausblenden" : "Hinweis") + button("forward", "Zug zeigen") + "</div>" : '<div class="pair">' + button("prev", "‹ Zurück", !step) + button("forward", final ? "Nochmal" : step ? "Weiter ›" : "Abspielen") + "</div>"}
+ </section>
+ <section class="panel path">
+ ${
+   practice
+     ? "<h2>" + item.title + "</h2>"
+     : '<div class="branches">' +
+       [
+         ["actual", "Partie"],
+         ["consequence", "Antwort"],
+         ["line", "Hugos Idee"],
+       ]
+         .map(
+           ([key, title]) =>
+             '<button data-branch="' +
+             key +
+             '" aria-pressed="' +
+             (mode === key) +
+             '">' +
+             title +
+             "</button>",
+         )
+         .join("") +
+       "</div>"
+ }
+ <p>${practice ? "Spiele den ersten Zug auf dem Brett. Für eine selbst gefundene Lösung bekommst du einen Stern." : mode === "actual" ? "So habt ihr in der Partie gespielt." : mode === "consequence" ? "So könnte die andere Seite auf den gespielten Zug reagieren." : item.same ? "Dein Zug und Hugos Vorschlag stimmen überein." : item.loss >= 100 ? "◆ Hier sieht Stockfish eine Chance, deine Stellung zu verbessern." : "Vergleiche die beiden Pläne. Auch andere Züge können gut sein."}</p>
+ <div class="pair">${button("earlier", "‹ Vorherige" + (practice ? "" : "r Zug"), index === 0)}${button("later", practice ? "Nächste ›" : "Nächster Zug ›", index === items.length - 1)}</div>
+ </section>
+ ${practice ? (moves.length ? button("review", "Partie besprechen") : "") : button("classes", "Zu den Übungen")}`;
+    $(".speech p").textContent = feedback + text;
+    $("#pick").onchange = (e) => select(+e.target.value);
+    $("#earlier").onclick = () => select(index - 1);
+    $("#later").onclick = () => select(index + 1);
+    $("#forward").onclick = () => select(index, mode, final ? 0 : step + 1);
+    if ($("#prev")) $("#prev").onclick = () => select(index, mode, step - 1);
+    if ($("#clue"))
+      $("#clue").onclick = () => {
+        show = !show;
+        feedback = "";
+        refresh();
+      };
+    if ($("#classes")) $("#classes").onclick = classes;
+    if ($("#review")) $("#review").onclick = loadReview;
+    if ($("#switch"))
+      $("#switch").onclick = () => {
+        side = side === "w" ? "b" : "w";
+        loadReview();
+      };
+    panel
+      .querySelectorAll("[data-branch]")
+      .forEach(
+        (b) =>
+          (b.onclick = () =>
+            select(
+              index,
+              b.dataset.branch,
+              b.dataset.branch === "line" ? 0 : 1,
+            )),
+      );
+  }
+  return study;
+}
