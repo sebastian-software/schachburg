@@ -275,8 +275,14 @@ main {
   box-shadow: 0 0 0 3px #653820;
   isolation: isolate;
   touch-action: manipulation;
-  user-select: none;
+}
+/* Safari can target the square, its coordinate label or the inline SVG. */
+:is(#board, #sample),
+:is(#board, #sample) * {
+  -webkit-touch-callout: none;
   -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 #board button {
   position: relative;
@@ -643,9 +649,6 @@ output {
 }
 #board .dark small {
   color: #fff3dc;
-}
-#board .piece {
-  user-select: none;
 }
 .side1 {
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);

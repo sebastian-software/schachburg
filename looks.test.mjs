@@ -27,6 +27,32 @@ for (const mobile of [false, true]) {
       p.screenshot({ path: "/tmp/" + n + (mobile ? "m" : "d") + ".png" });
     await p.waitForSelector("#board button");
     console.log("shader fallback", await p.getAttribute("#sky", "class"));
+    const checkLongPress = async (selector, guarded = true) => {
+      const result = await p
+        .locator(selector)
+        .first()
+        .evaluate((el) => {
+          const style = getComputedStyle(el);
+          return {
+            blocked: ["contextmenu", "selectstart", "dragstart"].map(
+              (type) =>
+                !el.dispatchEvent(
+                  new Event(type, { bubbles: true, cancelable: true }),
+                ),
+            ),
+            selection: style.userSelect || style.webkitUserSelect,
+            callout: style.getPropertyValue("-webkit-touch-callout"),
+          };
+        });
+      assert.deepEqual(result.blocked, [guarded, guarded, guarded]);
+      if (guarded) {
+        assert.equal(result.selection, "none");
+        if (result.callout) assert.equal(result.callout, "none");
+      }
+    };
+    await checkLongPress("[data-s=e2]");
+    await checkLongPress("#board small");
+    await checkLongPress("#advice", false);
     await shot("castle");
     await click("#gear");
     await shot("settings");
@@ -39,6 +65,7 @@ for (const mobile of [false, true]) {
       (await p.locator("#sample .demo").allTextContents()).map((s) => s.trim()),
       ["Bauer", "Turm", "Springer", "Läufer", "Dame", "König"],
     );
+    await checkLongPress("#sample .piece");
     await shot("squad");
     const animating = async (selector) =>
       p
@@ -65,7 +92,13 @@ for (const mobile of [false, true]) {
     await click("#new");
     await p.selectOption("#mode", "two");
     await click("#start");
-    await move("e2 e4 d7 d5 e4 d5");
+    await checkLongPress("[data-s=e2] .piece");
+    if (mobile) {
+      await p.tap("[data-s=e2]");
+      await p.tap("[data-s=e4]");
+    } else await p.dragAndDrop("[data-s=e2]", "[data-s=e4]");
+    await p.waitForSelector("[data-s=e4] .piece");
+    await move("d7 d5 e4 d5");
     await p.waitForTimeout(235);
     await shot("kick");
     await click("#style");

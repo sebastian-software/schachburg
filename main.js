@@ -604,6 +604,12 @@ function choose(s) {
   selected = selected !== s && game.get(s)?.color === game.turn() ? s : null;
   draw();
 }
+// Leave touch and pointer events intact for taps, dragging and scrolling.
+function guardPieces(container) {
+  for (const event of ["contextmenu", "selectstart", "dragstart"])
+    container.addEventListener(event, (e) => e.preventDefault());
+}
+guardPieces(board);
 let drag;
 board.onpointerdown = (e) => {
   const from = e.target.closest("[data-s]")?.dataset.s;
@@ -883,6 +889,7 @@ $("#style").onclick = () =>
           )
           .join(""));
       sample();
+      guardPieces($("#sample"));
       $("#sample").onclick = (e) =>
         react(e.target.closest(".demo")?.querySelector(".piece"));
       function preset(theme, pieces) {
