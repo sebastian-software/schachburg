@@ -170,7 +170,7 @@ export function instruments(ctx) {
   return { music, scene, celebrate, note };
 }
 
-export function gameAudio() {
+export function gameAudio(onState) {
   let ctx,
     synth,
     master,
@@ -178,34 +178,53 @@ export function gameAudio() {
     theme,
     enabled = false;
   const tracks = {};
+  let settings,
+    ownsSession = false;
+  function wantsMusic() {
+    return enabled && settings.music > 0 && !document.hidden;
+  }
+  // Request media playback only for opted-in music. Leave ordinary game
+  // sounds alone so moving a piece doesn't interrupt other media on iOS.
+  function playback(active) {
+    if (active === ownsSession) return;
+    try {
+      const session = navigator.audioSession;
+      if (!session) return;
+      session.type = active ? "playback" : "auto";
+      ownsSession = active;
+    } catch {
+      // The Audio Session API is optional.
+    }
+  }
   function unlock() {
-    if (!enabled || document.hidden || !window.AudioContext) return;
-    if (!ctx) {
+    if (!enabled || document.hidden) return;
+    if (!window.AudioContext) return onState("unavailable");
+    playback(wantsMusic());
+    if (!ctx || ctx.state === "closed") {
       try {
         ctx = new AudioContext();
         synth = instruments(ctx);
         master = ctx.createGain();
         master.connect(ctx.destination);
+        ctx.onstatechange = update;
       } catch {
-        return;
+        playback(false);
+        return onState("unavailable");
       }
     }
-    if (ctx.state !== "running") ctx.resume().catch(() => {});
+    if (ctx.state !== "running") ctx.resume().catch(update);
     update();
   }
-  for (const event of ["pointerup", "keydown", "click"])
-    document.addEventListener(
-      event,
-      () => {
-        if (
-          enabled &&
-          (settings.music || settings.scene) &&
-          (!ctx || ctx.state !== "running")
-        )
-          unlock();
-      },
-      true,
-    );
+  function retry() {
+    if (
+      enabled &&
+      (settings.music || settings.scene) &&
+      ctx?.state !== "running"
+    )
+      unlock();
+  }
+  for (const event of ["touchend", "pointerup", "keydown", "click"])
+    document.addEventListener(event, retry, { capture: true, passive: true });
   function schedule() {
     const beat = 60 / beats[theme],
       now = ctx.currentTime;
@@ -223,10 +242,11 @@ export function gameAudio() {
     setTimeout(() => out.disconnect(), 130);
     delete tracks[name];
   }
-  let settings;
   function update() {
+    onState(ctx?.state);
     if (!master) return;
-    const audible = enabled && !document.hidden;
+    const audible = enabled && !document.hidden && ctx.state === "running";
+    playback(wantsMusic() && (audible || ctx.state === "suspended"));
     master.gain.setTargetAtTime(audible ? 1 : 0, ctx.currentTime, 0.009);
     for (const name of ["music", "scene"]) {
       const level = audible ? settings[name] : 0;
@@ -251,8 +271,27 @@ export function gameAudio() {
       timer = setInterval(schedule, 200);
     }
   }
-  document.addEventListener("visibilitychange", update);
+  function restore() {
+    if (!document.hidden && ctx) retry();
+    update();
+  }
+  document.addEventListener("visibilitychange", restore);
+  window.addEventListener("pageshow", restore);
   return {
+    restartMusic() {
+      // iOS can report a running context after losing its audio output.
+      // An explicit retry rebuilds the graph inside the user's tap.
+      if (ctx) {
+        clearInterval(timer);
+        for (const name of Object.keys(tracks)) remove(name);
+        ctx.onstatechange = null;
+        master?.disconnect();
+        ctx.close().catch(() => {});
+        master = ctx = null;
+        playback(false);
+      }
+      unlock();
+    },
     sync(prefs, gesture = false) {
       settings = prefs;
       enabled = prefs.sound;

@@ -117,7 +117,22 @@ function openSchool(reviewNow = false) {
   window.scrollTo(0, 0);
 }
 $("#school").onclick = () => openSchool(!!end());
-const audio = gameAudio(),
+function musicStatus(state) {
+  const button = $("#startMusic");
+  if (!button) return;
+  const running = prefs.music > 0 && state === "running";
+  button.textContent = running ? "Musik neu starten" : "Musik starten";
+  $("#musicStatus").textContent = !prefs.sound
+    ? "Ton ist ausgeschaltet."
+    : state === "unavailable"
+      ? "Audio ist hier nicht verfügbar."
+      : !prefs.music
+        ? ""
+        : running
+          ? "Kein Ton? Prüfe die Medienlautstärke."
+          : "Musik pausiert. Tippe auf „Musik starten“.";
+}
+const audio = gameAudio(musicStatus),
   tone = audio.tone;
 const game = new Chess();
 let prefs, training, result, guestElo, recent, reviewed;
@@ -922,6 +937,8 @@ $("#gear").onclick = () =>
         <label><input id="volume" type="checkbox" ${prefs.sound ? "checked" : ""}> Ton an</label>
         <fieldset id="tracks" ${prefs.sound ? "" : "disabled"}>
         <label>Retro-Musik <output for="music"></output><input id="music" type="range" min="0" max="100" step="5" value="${prefs.music}"></label>
+        <button id="startMusic" type="button">Musik starten</button>
+        <small id="musicStatus" role="status"></small>
         <label>Umgebung <output for="scene"></output><input id="scene" type="range" min="0" max="100" step="5" value="${prefs.scene}"></label>
         <small>Wald, Affenrufe oder Stadion, passend zum Brett.</small>
         <label><input id="cheers" type="checkbox" ${prefs.cheers ? "checked" : ""}> Trommelwirbel und Applaus</label>
@@ -956,6 +973,14 @@ $("#gear").onclick = () =>
         };
         slider.onchange = save;
       }
+      $("#startMusic").onclick = () => {
+        if (!prefs.music) {
+          $("#music").value = "50";
+          $("#music").oninput();
+          save();
+        } else audio.restartMusic();
+      };
+      audio.sync(prefs);
       $("#cheers").onchange = (e) => {
         prefs.cheers = e.target.checked;
         save();

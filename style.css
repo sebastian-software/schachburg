@@ -1550,3 +1550,9 @@ body[data-theme="lake"] :is(.hill, #sky) {
   color: #ffffffce;
   margin-top: 3px;
 }
+#options #startMusic {
+  width: 100%;
+  min-height: 40px;
+  margin: 4px 0 6px;
+  font-size: 1.05rem;
+}

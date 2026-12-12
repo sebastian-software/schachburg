@@ -6,7 +6,9 @@ Schach für Computer und Smartphone mit Professor Hugo, fünf interaktiven Übun
 
 ## Musik und Geräusche
 
-Im Zahnrad-Menü kannst du Retro-Musik und Umgebung unabhängig voneinander aufdrehen. Der Dschungel hat Affenrufe, das Stadion eine Fankurve. Trommelwirbel und Applaus kannst du für das Schlagen der gegnerischen Dame und für Schachmatt einschalten. Gegen den Computer werden nur deine Erfolge gefeiert. Der Lautsprecher schaltet alles zusammen stumm.
+Im Zahnrad-Menü startet „Musik starten“ die Musik bei 50 Prozent, falls sie aus war. Mit „Musik neu starten“ kannst du die Audioausgabe nach einer Unterbrechung neu aufbauen. Bei unterstützten Browsern verwendet das Spiel für eingeschaltete Musik den Medienmodus. Dadurch kann Musik aus anderen Apps pausieren.
+
+Du kannst Retro-Musik und Umgebung unabhängig voneinander aufdrehen. Der Dschungel hat Affenrufe, das Stadion eine Fankurve. Trommelwirbel und Applaus kannst du für das Schlagen der gegnerischen Dame und für Schachmatt einschalten. Gegen den Computer werden nur deine Erfolge gefeiert. Der Lautsprecher schaltet alles zusammen stumm.
 
 Alle drei Extras sind zunächst aus. Die Auswahl bleibt pro Profil in diesem Browser gespeichert. Beim nächsten Besuch startet der Klang nach der ersten Interaktion und verstummt bei ausgeblendetem Tab. Web Audio erzeugt die Musik und Geräusche lokal ohne Audiodownloads.
 

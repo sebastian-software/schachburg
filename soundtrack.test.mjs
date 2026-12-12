@@ -15,6 +15,15 @@ for (const mobile of [false, true]) {
     p.setDefaultTimeout(6000);
     await p.addInitScript(() => {
       window.noises = 0;
+      Object.defineProperty(navigator, "audioSession", {
+        value: { type: "auto" },
+      });
+      const resume = AudioContext.prototype.resume;
+      AudioContext.prototype.resume = function () {
+        if (window.blocked)
+          return Promise.reject(new Error("Gesture required"));
+        return resume.call(this);
+      };
       const start = AudioBufferSourceNode.prototype.start;
       AudioBufferSourceNode.prototype.start = function (...args) {
         window.noises++;
@@ -23,6 +32,7 @@ for (const mobile of [false, true]) {
       const connect = AudioNode.prototype.connect;
       AudioNode.prototype.connect = function (node, ...args) {
         if (node === this.context.destination) {
+          window.context = this.context;
           const meter = this.context.createAnalyser();
           const mute = this.context.createGain();
           mute.gain.value = 0;
@@ -45,6 +55,28 @@ for (const mobile of [false, true]) {
     await p.click("#gear");
     assert.equal(await p.inputValue("#music"), "0");
     assert.equal(await p.evaluate(() => !!window.level), false);
+    await (mobile ? p.tap("#startMusic") : p.click("#startMusic"));
+    await p.waitForFunction(() => window.level?.() > 0.001);
+    assert.equal(await p.inputValue("#music"), "50");
+    assert.equal(
+      await p.evaluate(() => navigator.audioSession.type),
+      "playback",
+    );
+    await p.evaluate(async () => {
+      window.blocked = true;
+      await window.context.suspend();
+    });
+    await p.waitForFunction(() =>
+      document.querySelector("#musicStatus").textContent.includes("pausiert"),
+    );
+    await p.evaluate(() => {
+      window.blocked = false;
+      window.previous = window.context;
+    });
+    await (mobile ? p.tap("#startMusic") : p.click("#startMusic"));
+    await p.waitForFunction(
+      () => window.context !== window.previous && window.level() > 0.001,
+    );
     await p.fill("#music", "45");
     await p.waitForFunction(() => window.level?.() > 0.001);
     await p.fill("#scene", "60");
@@ -54,6 +86,7 @@ for (const mobile of [false, true]) {
     await p.uncheck("#volume");
     await p.waitForFunction(() => window.level() < 0.00001);
     assert.equal(await p.isDisabled("#music"), true);
+    assert.equal(await p.evaluate(() => navigator.audioSession.type), "auto");
     await p.check("#volume");
     await p.waitForFunction(() => window.level() > 0.001);
     for (const hidden of [true, false]) {
@@ -69,6 +102,7 @@ for (const mobile of [false, true]) {
           hidden ? window.level() < 0.00001 : window.level() > 0.001,
         hidden,
       );
+      if (hidden) await p.evaluate(() => window.context.suspend());
     }
     await p.reload();
     await p.click("#gear");
@@ -76,6 +110,7 @@ for (const mobile of [false, true]) {
     assert.equal(await p.inputValue("#scene"), "60");
     assert.equal(await p.isChecked("#cheers"), true);
     await p.fill("#music", "0");
+    assert.equal(await p.evaluate(() => navigator.audioSession.type), "auto");
     await p.fill("#scene", "0");
     await p.waitForFunction(() => window.level?.() < 0.00001);
     await p.click("form button");
