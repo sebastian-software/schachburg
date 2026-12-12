@@ -1,0 +1,19 @@
+{
+  "name": "schachburg-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.ts",
+    "test": "node --test api.test.ts",
+    "check": "tsc --noEmit --target es2023 --module nodenext --allowJs --allowImportingTsExtensions --strict --skipLibCheck --types node server.ts api.test.ts"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,468 @@
+import {
+  avatars,
+  change,
+  defaults,
+  fresh,
+  maxProfiles,
+  validProfile,
+} from "./backend/model.js";
+
+const $ = (s) => document.querySelector(s);
+const uid = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
+const key = "schachburg.family.v1";
+function read(k, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem(k)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+const initial = () => ({ profiles: [], active: null });
+const data = read(key, {
+  local: initial(),
+  cloud: null,
+  guest: { ...defaults, stars: [] },
+});
+const group = () => data.cloud || data.local;
+export const current = () =>
+  group().profiles.find((p) => p.id === group().active) || data.guest;
+export const gameKey = () => "schachburg.game." + (current().id || "guest");
+export const profilePrefs = () =>
+  Object.fromEntries(Object.keys(defaults).map((k) => [k, current()[k]]));
+let timer,
+  running,
+  status = "",
+  storageIssue = false;
+function store() {
+  try {
+    localStorage.setItem(key, JSON.stringify(data));
+  } catch {
+    storageIssue = true;
+  }
+}
+if (!read(key, null)) {
+  const old = read("schachburg", {});
+  for (const k of Object.keys(defaults))
+    data.guest[k] = old.prefs?.[k] ?? defaults[k];
+  data.guest.stars = read("schachburg-solved", []);
+  try {
+    if (old.moves)
+      localStorage.setItem(
+        gameKey(),
+        JSON.stringify({ ...old, training: true }),
+      );
+  } catch {}
+  store();
+}
+export function localGame() {
+  return read(gameKey(), {});
+}
+export function keepGame(state) {
+  try {
+    localStorage.setItem(gameKey(), JSON.stringify(state));
+  } catch {
+    storageIssue = true;
+  }
+}
+export function record(event) {
+  const g = group();
+  event.id = event.id ?? current().id;
+  change(g.profiles, event);
+  if (data.cloud) {
+    g.events.push({ ...event, seq: ++g.seq });
+    schedule();
+  }
+  store();
+}
+export function rememberPrefs(prefs) {
+  for (const k of Object.keys(defaults)) {
+    if (current()[k] === prefs[k]) continue;
+    if (current().id) record({ kind: "edit", key: k, value: prefs[k] });
+    else {
+      data.guest[k] = prefs[k];
+      store();
+    }
+  }
+}
+export function solve(lesson) {
+  if (current().stars.includes(lesson)) return;
+  if (current().id) record({ kind: "star", lesson });
+  else {
+    data.guest.stars.push(lesson);
+    store();
+  }
+}
+function schedule() {
+  clearTimeout(timer);
+  timer = setTimeout(() => sync(), 800);
+}
+function endpoint(value) {
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    throw Error("Bitte die vollständige HTTPS-Adresse eingeben.");
+  }
+  if (
+    (url.protocol !== "https:" &&
+      !(
+        url.protocol === "http:" &&
+        ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname)
+      )) ||
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash
+  )
+    throw Error("Bitte eine HTTPS-Serveradresse ohne Zugangsdaten eingeben.");
+  return url.href.replace(/\/+$/, "");
+}
+async function request(g, code, events) {
+  let res;
+  try {
+    res = await fetch(g.server + (code ? "/v1/connect" : "/v1/sync"), {
+      method: "POST",
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      redirect: "error",
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000),
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + (code || g.token),
+      },
+      body: JSON.stringify({ device: g.device, events }),
+    });
+  } catch {
+    throw Error("Server nicht erreichbar. Deine Änderungen bleiben lokal.");
+  }
+  if (!res.ok)
+    throw Error(
+      {
+        401: "Zugang ungültig. Bitte Code prüfen.",
+        403: "Diese Spieladresse ist am Server nicht zugelassen.",
+        429: "Zu viele Anfragen. Bitte später erneut versuchen.",
+        422: "Änderung abgelehnt. Ist die Familie voll?",
+      }[res.status] ||
+        "Abgleich fehlgeschlagen. Deine Änderungen bleiben lokal.",
+    );
+  const result = await res.json();
+  if (
+    !Array.isArray(result.profiles) ||
+    result.profiles.length > maxProfiles ||
+    !result.profiles.every(validProfile) ||
+    !Number.isSafeInteger(result.ack) ||
+    result.ack < 0 ||
+    result.ack > g.seq ||
+    !result.family ||
+    (code
+      ? !/^[-_a-zA-Z0-9]{43}$/.test(result.token)
+      : result.family !== g.family)
+  )
+    throw Error("Ungültige Serverantwort.");
+  return result;
+}
+let updateView = () => {};
+function sync() {
+  const g = data.cloud;
+  if (!g || running) return running;
+  clearTimeout(timer);
+  running = (async () => {
+    try {
+      do {
+        const events = g.events.slice(0, 10);
+        const result = await request(g, null, events);
+        if (data.cloud !== g) {
+          if (data.cloud?.events.length) schedule();
+          return;
+        }
+        if (result.ack < (events.at(-1)?.seq ?? 0))
+          throw Error("Änderung nicht bestätigt.");
+        const pending = g.events.filter((e) => e.seq > result.ack);
+        for (const event of pending) change(result.profiles, event);
+        g.profiles = result.profiles;
+        g.events = pending;
+        store();
+      } while (g.events.length);
+      status = "Abgeglichen";
+    } catch (e) {
+      status = e.message;
+    } finally {
+      running = null;
+      updateView();
+    }
+  })();
+  return running;
+}
+export function profiles({ modal, activate, apply }) {
+  const dialog = $("dialog");
+  function choose(id) {
+    group().active = id;
+    store();
+    dialog.close();
+    activate();
+  }
+  function menu() {
+    const g = group(),
+      p = current();
+    modal(
+      "Wer spielt?",
+      `<div id="family"></div>
+ <div class="profileActions"><button id="create" ${g.profiles.length >= maxProfiles ? "disabled" : ""}>＋ Neues Profil</button>${p.id ? '<button id="edit">Bearbeiten</button>' : ""}</div>
+ <small>Schachburg-Elo startet bei 1000. Gegen den Computer zählen beendete Partien ohne Zugtipp oder Rücknahme. Die Übungsstufen sind geschätzt.</small>
+ <button id="connection" class="quiet">${data.cloud ? "Familie verbunden · Verwalten" : "Familie verbinden"}</button>
+ <small id="state"></small>`,
+      () => {
+        const list = $("#family");
+        for (const item of [...g.profiles, data.guest]) {
+          const btn = document.createElement("button");
+          btn.className = "member";
+          btn.setAttribute("aria-pressed", String(item === p));
+          btn.innerHTML =
+            "<span></span><div><b></b><small></small></div><strong></strong>";
+          btn.querySelector("span").textContent = item.id
+            ? avatars[item.avatar]
+            : "👤";
+          btn.querySelector("b").textContent = item.name || "Gast";
+          btn.querySelector("small").textContent = item.id
+            ? item.wins +
+              (item.wins === 1 ? " Sieg · " : " Siege · ") +
+              item.draws +
+              " Remis · " +
+              item.losses +
+              (item.losses === 1 ? " Niederlage" : " Niederlagen")
+            : "Nur auf diesem Gerät";
+          btn.querySelector("strong").textContent =
+            (item.id ? item.elo + " Elo · " : "") + "★ " + item.stars.length;
+          btn.onclick = () => choose(item.id || null);
+          list.append(btn);
+        }
+        $("#state").textContent = storageIssue
+          ? "Speichern im Browser nicht möglich."
+          : data.cloud
+            ? message()
+            : "Lokal auf diesem Gerät";
+        $("#create").onclick = () => edit(null);
+        if ($("#edit")) $("#edit").onclick = () => edit(p);
+        $("#connection").onclick = connection;
+      },
+    );
+  }
+  function edit(p) {
+    let avatar = p?.avatar ?? group().profiles.length % avatars.length;
+    modal(
+      p ? "Profil bearbeiten" : "Neues Profil",
+      `<label>Spitzname<input id="nickname" maxlength="20" autocomplete="off" placeholder="z. B. Fuchs"></label>
+ <div id="avatars">${avatars.map((a, i) => '<button data-avatar="' + i + '">' + a + "</button>").join("")}</div>
+ ${!p && !current().id ? '<label><input id="guestProgress" type="checkbox"> Sterne und Einstellungen vom Gast übernehmen</label>' : ""}
+ <small id="notice">${data.cloud ? "Alle verbundenen Geräte sehen dieses Profil." : "Dieses Profil bleibt auf diesem Gerät."}</small><button id="saveProfile">Speichern</button><button class="quiet" id="cancelEdit">Zurück</button>`,
+      () => {
+        $("#nickname").value = p?.name || "";
+        const draw = () =>
+          document
+            .querySelectorAll("[data-avatar]")
+            .forEach((b) =>
+              b.setAttribute(
+                "aria-pressed",
+                String(+b.dataset.avatar === avatar),
+              ),
+            );
+        draw();
+        $("#avatars").onclick = (e) => {
+          if (e.target.dataset.avatar !== undefined) {
+            avatar = +e.target.dataset.avatar;
+            draw();
+          }
+        };
+        $("#cancelEdit").onclick = menu;
+        $("#saveProfile").onclick = () => {
+          const name = $("#nickname").value.trim();
+          if (
+            !validProfile(fresh(uid(), name, avatar)) ||
+            group().profiles.some(
+              (x) =>
+                x.id !== p?.id && x.name.toLowerCase() === name.toLowerCase(),
+            )
+          ) {
+            $("#notice").textContent = "Bitte einen anderen Spitznamen wählen.";
+            return;
+          }
+          if (p) {
+            for (const [key, value] of Object.entries({ name, avatar }))
+              if (value !== p[key])
+                record({ kind: "edit", key, value, id: p.id });
+            choose(p.id);
+          } else {
+            const profile = fresh(uid(), name, avatar);
+            if ($("#guestProgress")?.checked)
+              Object.assign(profile, profilePrefs(), {
+                stars: [...data.guest.stars],
+              });
+            record({ kind: "add", id: profile.id, profile });
+            choose(profile.id);
+          }
+        };
+      },
+    );
+  }
+  function message() {
+    return (
+      (running ? "Abgleich läuft …" : status || "Verbunden") +
+      (data.cloud?.events.length
+        ? " · " + data.cloud.events.length + " ausstehend"
+        : "")
+    );
+  }
+  function connection() {
+    if (data.cloud) {
+      const g = data.cloud;
+      modal(
+        "Familienserver",
+        `<small id="host"></small><p id="state"></p><button id="sync">Jetzt abgleichen</button>
+ ${data.local.profiles.length && g.profiles.length < maxProfiles ? '<button class="quiet" id="import">Lokales Profil kopieren</button>' : ""}
+ <button class="quiet" id="disconnect">Verbindung trennen</button><small>Danach sind wieder deine lokalen Profile sichtbar. Die Familie bleibt auf dem Server. Noch nicht übertragene Änderungen gehen beim Trennen verloren.</small><button class="quiet" id="back">Zu den Profilen</button>`,
+        () => {
+          $("#host").textContent = g.server;
+          $("#state").textContent = message();
+          $("#sync").onclick = async () => {
+            const btn = $("#sync");
+            btn.disabled = true;
+            await sync();
+            btn.disabled = false;
+          };
+          $("#back").onclick = menu;
+          if ($("#import"))
+            $("#import").onclick = () => {
+              modal(
+                "Profil kopieren",
+                '<label>Lokales Profil<select id="copyFrom"></select></label><small>Spitzname, Avatar, Statistik, Elo, Sterne und Einstellungen werden einmalig in die Familie kopiert. Das lokale Original bleibt erhalten. Die Partie bleibt hier.</small><button id="copy">In Familie kopieren</button><button class="quiet" id="back">Zurück</button>',
+                () => {
+                  const select = $("#copyFrom");
+                  for (const p of data.local.profiles)
+                    select.add(
+                      new Option(p.name + " · " + p.elo + " Elo", p.id),
+                    );
+                  select.onchange = () => {
+                    const local = data.local.profiles.find(
+                      (p) => p.id === select.value,
+                    );
+                    const exists = g.profiles.some(
+                      (x) => x.name.toLowerCase() === local.name.toLowerCase(),
+                    );
+                    $("#copy").disabled = exists;
+                    $("#copy").textContent = exists
+                      ? "Name bereits vergeben"
+                      : "In Familie kopieren";
+                  };
+                  select.onchange();
+                  $("#back").onclick = connection;
+                  $("#copy").onclick = () => {
+                    const local = data.local.profiles.find(
+                      (p) => p.id === select.value,
+                    );
+                    const profile = { ...local, id: uid() };
+                    record({ kind: "add", id: profile.id, profile });
+                    choose(profile.id);
+                  };
+                },
+              );
+            };
+          $("#disconnect").onclick = () => {
+            if (
+              g.events.length &&
+              !confirm("Nicht übertragene Änderungen wirklich verwerfen?")
+            )
+              return;
+            clearTimeout(timer);
+            data.cloud = null;
+            status = "";
+            store();
+            activate();
+            menu();
+          };
+        },
+      );
+      return;
+    }
+    modal(
+      "Familie verbinden",
+      `<label>Serveradresse<input type="url" autocomplete="off" id="server" placeholder="https://…"></label>
+ <label>Zugangscode<input type="password" id="code" autocomplete="off" spellcheck="false"></label>
+ <small>Nur mit einem vertrauten Server verbinden. Das Gerät behält den Familienzugang bis zum Trennen. Lokale Profile und Partien werden nicht hochgeladen.</small>
+ <p role="status" id="notice"></p>
+ <button id="connect">Verbinden</button><button class="quiet" id="back">Zurück</button>`,
+      () => {
+        $("#back").onclick = menu;
+        const btn = $("#connect");
+        btn.onclick = async () => {
+          btn.disabled = true;
+          try {
+            const code = $("#code").value.trim();
+            if (!code) throw Error("Bitte Zugangscode eingeben.");
+            const g = {
+              ...initial(),
+              server: endpoint($("#server").value.trim()),
+              device: uid(),
+              events: [],
+              seq: 0,
+            };
+            const response = await request(g, code, []);
+            if (!dialog.open || btn !== $("#connect")) return;
+            data.cloud = {
+              ...g,
+              profiles: response.profiles,
+              token: response.token,
+              family: response.family,
+              active: response.profiles[0]?.id || null,
+            };
+            status = "Abgeglichen";
+            store();
+            activate();
+            menu();
+          } catch (e) {
+            if (btn === $("#connect")) $("#notice").textContent = e.message;
+          } finally {
+            btn.disabled = false;
+          }
+        };
+      },
+    );
+  }
+  updateView = () => {
+    apply();
+    if (dialog.open && $("#family")) menu();
+    else if ($("#state") && data.cloud) $("#state").textContent = message();
+  };
+  $("#profiles").onclick = menu;
+  // Other tabs must not continue writing with a stale sequence or a revoked session.
+  window.addEventListener("storage", (event) => {
+    if (
+      event.key !== key ||
+      !event.newValue ||
+      event.newValue !== localStorage.getItem(key)
+    )
+      return;
+    const incoming = JSON.parse(event.newValue);
+    if (JSON.stringify(data) === event.newValue) return;
+    const previous = current().id;
+    const changedDevice = data.cloud?.device !== incoming.cloud?.device;
+    Object.assign(data, incoming);
+    if (changedDevice || current().id !== previous) {
+      dialog.close();
+      activate();
+    } else updateView();
+  });
+  window.addEventListener("online", sync);
+  let hidden = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      hidden = Date.now();
+      if (data.cloud?.events.length) sync();
+    } else if (Date.now() - hidden > 30000) sync();
+  });
+  sync();
+  return menu;
+}

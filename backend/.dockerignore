@@ -1,0 +1,5 @@
+*
+!package*.json
+!api.ts
+!server.ts
+!model.js

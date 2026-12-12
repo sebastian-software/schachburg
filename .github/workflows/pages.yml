@@ -24,6 +24,9 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: node --test analysis.test.js
+      - run: npm ci --prefix backend --ignore-scripts
+      - run: npm run check --prefix backend
+      - run: npm test --prefix backend
       - run: npm run build
       - uses: actions/upload-pages-artifact@v5
         with:

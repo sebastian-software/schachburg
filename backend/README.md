@@ -1,0 +1,56 @@
+# Familienserver für Schachburg
+
+Dieser optionale Node-24-Dienst verbindet die statische Schachburg mit PlanetScale **Postgres**. GitHub Pages hostet nur das Spiel. Es gibt keinen voreingestellten Server und keine öffentliche Registrierung. Ohne Verbindung werden keine Anfragen an diese API geschickt.
+
+## Inbetriebnahme
+
+1. Auf dem gewünschten Postgres-Branch [schema.sql](schema.sql) einmal mit einer Rolle für Schemaänderungen ausführen. Für die Anwendung genügt eine separate Rolle mit CONNECT, Schema-USAGE und SELECT, INSERT und UPDATE auf `schachburg_families`. Keine Admin-Zugangsdaten verwenden. Die Tabelle muss im Standard-Suchpfad der Rolle liegen.
+2. Im PlanetScale-Dashboard die Postgres-Verbindungs-URL für diese Rolle holen. Der [PgBouncer-Port 6432](https://planetscale.com/blog/scaling-postgres-connections-with-pgbouncer) eignet sich für den Pool. Die API verifiziert TLS immer, URL-Abfrageparameter werden ignoriert. Der Pool erlaubt bis zu drei Verbindungen pro Prozess.
+3. Pro Familie einen eigenen zufälligen Code erzeugen. Den Code nur innerhalb der Familie teilen. Das folgende Kommando erzeugt die komplette Variable für eine Familie mit der internen ID `familie1`.
+
+```sh
+node -e "console.log(JSON.stringify({familie1:require('node:crypto').randomBytes(24).toString('base64url')}))"
+```
+
+4. Die folgenden Werte als Laufzeitvariablen im Secret-Manager des Servers hinterlegen. Niemals ins Frontend, in Vite-Variablen oder in Git eintragen.
+
+| Variable | Wert |
+| --- | --- |
+| DATABASE_URL | Postgres-Verbindungs-URL mit Passwort |
+| FAMILY_CODES | Ausgabe aus Schritt 3, ein JSON-Objekt mit stabilen Familien-IDs als Schlüsseln und geheimen Codes als Werten |
+| ALLOWED_ORIGINS | Für die öffentliche Seite `https://sebastian-software.github.io`, ohne Pfad oder abschließenden Schrägstrich. Mehrere Origins mit Komma trennen. |
+| HOST, PORT | Standard für Node ist 127.0.0.1 und 8080. Im Container wird auf 0.0.0.0 gebunden. |
+
+5. Im Ordner backend mit Node 24 `npm ci --omit=dev --ignore-scripts` und `npm start` ausführen. Alternativ aus dem Repository-Stamm ein Container-Image bauen und mit den gesetzten Variablen starten.
+
+```sh
+docker build -t schachburg-api backend
+docker run --rm -p 127.0.0.1:8080:8080 -e DATABASE_URL -e FAMILY_CODES -e ALLOWED_ORIGINS schachburg-api
+```
+
+6. Einen HTTPS-Reverse-Proxy auf diesen lokalen Port richten. POST und OPTIONS für /v1/connect und /v1/sync ohne Weiterleitung erlauben. Authorization weitergeben, aber weder Header noch Body protokollieren. Am Proxy zusätzlich Anfragen pro IP begrenzen. Im Spiel unter **Profile → Familie verbinden** die öffentliche HTTPS-Basisadresse ohne /v1 und den Familiencode eingeben. Nur für Tests auf demselben Rechner ist auch HTTP auf localhost oder 127.0.0.1 erlaubt.
+
+## Betrieb und Datenschutz
+
+- Die Familien-ID bleibt auch bei Codewechsel gleich. Ein neuer Code für dieselbe ID und ein Neustart aller Instanzen widerrufen alle bisherigen Zugänge dieser Familie. Vorher ausstehende Änderungen übertragen. Ein falsch eingegebener Code wird vor der ersten SQL-Anfrage abgewiesen.
+- Beim Verbinden tauscht der Browser den Code gegen ein dauerhaftes Bearer-Token. Das Token ist so vertraulich wie der Code. Jeder mit dem Token kann alle Profile der Familie lesen und ändern. Trennen löscht die Verbindung und den Profilcache in diesem Browser, nicht die Daten auf dem Server. Lokale Partien bleiben auf dem Gerät. Auf geteilten Rechnern die Browserdaten bei Bedarf löschen.
+- Serveradresse, Token und lokaler Profilcache liegen im localStorage des Spielursprungs. Alle unter demselben Origin veröffentlichten Anwendungen können auf diesen Speicher zugreifen. Für getrennte Vertrauensbereiche das Spiel auf einer eigenen Domain hosten und ALLOWED_ORIGINS anpassen. CORS ersetzt keine Authentifizierung.
+- Nur Spitznamen verwenden. Eine Tabellenzeile enthält maximal zwölf Profile und Bestätigungszähler für bis zu 128 schreibende Geräteverbindungen. Kein Zugverlauf, keine FEN, keine Engine-Analyse. Bei Neuverbindung entsteht eine neue Geräte-ID. Zum endgültigen Löschen einer Familie den Zugang entfernen und die Zeile für ihre family_id administrativ löschen. Datenbank-Backups und lokale Kopien separat beachten.
+- Änderungen werden gebündelt. Die API bestätigt Sequenznummern und verwendet eine Revisionsprüfung bei gleichzeitigen Schreibzugriffen. Ergebnisse werden in Eingangsreihenfolge gewertet, Sterne vereinigt. Bei derselben Einstellung gewinnt der zuletzt verarbeitete Wert. Der Server vertraut den gemeldeten Spielergebnissen. Die Elo ist für privates Training gedacht.
+- Höchstens 8 KiB pro Anfrage, zehn Änderungen pro Paket, 30 authentifizierte Anfragen pro Familie und 300 POST-Anfragen insgesamt pro Minute und Prozess. Ein gültiger Abgleich liest die Familienzeile, Änderungen schreiben sie zusätzlich. Kein Polling. Diese Limits begrenzen Last und garantieren keine feste Rechnung. Datenbank- und Hosting-Kosten separat überwachen.
+
+## Tests ohne Cloud-Zugang
+
+Im Stammverzeichnis mit Node 24 ausführen. PGlite führt das SQL in einer temporären PostgreSQL-Umgebung aus.
+
+```sh
+npm ci
+npm ci --prefix backend
+npm run check --prefix backend
+npm test --prefix backend
+npm run build
+npx playwright install chromium webkit
+npm run preview -- --host 127.0.0.1 --port 4191 --strictPort
+```
+
+Im zweiten Terminal `node backend/family.test.mjs` ausführen. Der Test startet eine kurzlebige API mit zufälligem Code auf der Loopback-Adresse und prüft zwei getrennte Browser.

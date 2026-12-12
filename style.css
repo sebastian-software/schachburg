@@ -825,3 +825,160 @@ output {
     text-shadow: 0 1px 3px #111;
   }
 }
+#profiles {
+  width: auto;
+  padding: 0 12px;
+  color: #ffdd92;
+}
+#profiles span {
+  font-size: 1.28rem;
+}
+#profiles b {
+  max-width: 125px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#family {
+  display: grid;
+  gap: 8px;
+  max-height: 42svh;
+  overflow: auto;
+}
+#options .member,
+#options .quiet,
+#options #avatars button,
+#options #edit {
+  background: #304872;
+  box-shadow: none;
+  border: 1px solid #536ea0;
+  color: white;
+  font: 800 1rem Nunito;
+  min-height: 44px;
+}
+#options .member {
+  padding: 10px;
+  text-align: left;
+  justify-content: start;
+  gap: 9px;
+}
+.member div {
+  min-width: 0;
+}
+.member b {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.member small {
+  font-size: 0.76rem;
+  display: block;
+  font-weight: 700;
+}
+.member span {
+  font-size: 1.6rem;
+}
+.member strong {
+  margin-left: auto;
+  font-size: 0.81rem;
+  white-space: nowrap;
+  color: var(--gold);
+}
+#options .member[aria-pressed="true"],
+#options #avatars [aria-pressed="true"] {
+  border: 2px solid var(--gold);
+  background: #3a548d;
+}
+.profileActions {
+  display: flex;
+  gap: 8px;
+}
+#options .profileActions button {
+  flex: auto;
+  font-size: 1rem;
+}
+#options input:is([type="url"], [type="password"], #nickname) {
+  display: block;
+  font: inherit;
+  width: 100%;
+  margin-top: 5px;
+  border: 1px solid #637cac;
+  border-radius: 12px;
+  background: #14264b;
+  padding: 12px;
+}
+#avatars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+#options #avatars button {
+  font-size: 1.6rem;
+  min-height: 52px;
+}
+#notice:empty {
+  display: none;
+}
+#notice,
+#state,
+#host {
+  overflow-wrap: anywhere;
+  color: #ffde9a;
+}
+#options {
+  grid-template-columns: minmax(0, 1fr);
+}
+.player {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+}
+.player > * {
+  flex-shrink: 0;
+}
+@media (max-width: 900px) {
+  #profiles b {
+    display: none;
+  }
+  #profiles {
+    padding: 0;
+    width: 36px;
+  }
+  header {
+    gap: 4px;
+  }
+  nav {
+    gap: 5px;
+  }
+  h1 {
+    font-size: clamp(1.05rem, 5vw, 1.5rem);
+  }
+  h1 svg {
+    width: 24px;
+  }
+  .player {
+    font-size: 0.9rem;
+  }
+}
+@media (max-width: 380px) {
+  nav {
+    gap: 3px;
+  }
+  nav button,
+  #school,
+  #profiles {
+    width: 31px;
+    height: 34px;
+  }
+  h1 svg {
+    display: none;
+  }
+}
+.player .playerName {
+  min-width: 0;
+  flex-shrink: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

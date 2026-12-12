@@ -42,7 +42,16 @@ function arrows(lines, flip) {
   );
 }
 
-export function school({ moves, side, reviewNow, refresh, exit, sound }) {
+export function school({
+  stars,
+  solve,
+  moves,
+  side,
+  reviewNow,
+  refresh,
+  exit,
+  sound,
+}) {
   let items = lessons,
     index = 0,
     mode = "line",
@@ -73,21 +82,16 @@ export function school({ moves, side, reviewNow, refresh, exit, sound }) {
       );
     },
   };
-  let solved = new Set();
-  try {
-    solved = new Set(
-      JSON.parse(localStorage.getItem("schachburg-solved") || "[]"),
-    );
-  } catch {}
+  const solved = new Set(stars);
   function start() {
     document.body.classList.add("learning");
     if (reviewNow) loadReview();
     else select(0);
   }
-  function close() {
+  function close(silent = false) {
     cancel?.();
     document.body.classList.remove("learning");
-    exit();
+    if (silent !== true) exit();
   }
   function loadReview() {
     loading = true;
@@ -144,12 +148,7 @@ export function school({ moves, side, reviewNow, refresh, exit, sound }) {
     if (lan === item.line[step]) {
       if (items === lessons && !show && step === 0) {
         solved.add(index);
-        try {
-          localStorage.setItem(
-            "schachburg-solved",
-            JSON.stringify([...solved]),
-          );
-        } catch {}
+        solve(index);
       }
       sound(true);
       select(index, "line", step + 1);

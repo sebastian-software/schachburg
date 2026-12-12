@@ -1,0 +1,97 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { PGlite } from "@electric-sql/pglite";
+import { api } from "./api.ts";
+import { fresh, rating } from "./model.js";
+
+test("Elo updates", () => {
+  assert.equal(rating(1000, 1000, 1), 1016);
+  assert.equal(rating(1000, 1000, 0), 984);
+  assert.equal(rating(1000, 1000, 0.5), 1000);
+  assert.ok(rating(1000, 1600, 1) > 1016);
+});
+test("Postgres family isolation, validation, replay, concurrent updates and limits", async (t) => {
+  const db = new PGlite();
+  t.after(() => db.close());
+  await db.exec(await readFile(new URL("schema.sql", import.meta.url), "utf8"));
+  const code = randomBytes(24).toString("hex"),
+    other = randomBytes(24).toString("hex");
+  const origin = "https://example.org";
+  let queries = 0;
+  const server = api({
+    families: { a: code, b: other },
+    origins: [origin],
+    limit: 15,
+    query: async (sql, args) => {
+      queries++;
+      return db.query(sql, args);
+    },
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => {
+    server.close();
+  });
+  const address = server.address();
+  if (!address || typeof address === "string") throw Error();
+  const a = "a".repeat(32),
+    b = "b".repeat(32),
+    id = "c".repeat(32);
+  const call = async (
+    secret: string,
+    events: unknown[] = [],
+    device = a,
+    path = "sync",
+    site = origin,
+  ) => {
+    const r = await fetch("http://127.0.0.1:" + address.port + "/v1/" + path, {
+      method: "POST",
+      headers: {
+        Origin: site,
+        Authorization: "Bearer " + secret,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ events, device }),
+    });
+    return { status: r.status, ...((await r.json()) as any) };
+  };
+  assert.equal((await call(other)).status, 401);
+  assert.equal(
+    (await call(code, [], a, "connect", "https://invalid.example")).status,
+    403,
+  );
+  assert.equal(queries, 0);
+  const { token } = await call(code, [], a, "connect");
+  assert.ok(token && token !== code);
+  const profile = fresh(id, "Karo", 1);
+  assert.equal(
+    (await call(token, [{ kind: "add", id, profile, seq: 1 }])).ack,
+    1,
+  );
+  const win = [{ kind: "result", id, opponent: 1000, score: 1, seq: 2 }];
+  await Promise.all([
+    call(token, win),
+    call(token, [{ kind: "edit", id, key: "theme", value: "lake", seq: 1 }], b),
+  ]);
+  const saved = await call(token, win);
+  assert.equal(saved.profiles[0].theme, "lake");
+  assert.equal(saved.profiles[0].elo, 1016);
+  assert.equal(saved.profiles[0].wins, 1);
+  assert.equal((await call(other, [], a, "connect")).profiles.length, 0);
+  assert.equal(
+    (await call(token, [{ seq: 3, kind: "edit", id, key: "elo", value: 4000 }]))
+      .status,
+    422,
+  );
+  assert.equal(
+    (await call(token, [{ seq: 4, kind: "star", id, lesson: 2 }])).status,
+    409,
+  );
+  assert.equal(
+    (await call(token, [{ seq: 3, kind: "star", id, lesson: 4 }])).ack,
+    3,
+  );
+  for (let i = 0; i < 5; i++) await call(token);
+  assert.equal((await call(token)).status, 429);
+});

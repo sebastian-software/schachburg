@@ -4,11 +4,21 @@
 
 Schach für Computer und Smartphone mit Professor Hugo, fünf interaktiven Übungen und Partieanalyse. Die Engine rechnet direkt im Browser.
 
+## Familienprofile
+
+Oben über den Avatar ein Profil mit Spitznamen und Tierbild anlegen. Jedes Profil hat eigene Einstellungen, Sterne, Statistik und Schachburg-Elo. Als Gast kannst du sofort lokal spielen.
+
+**Auf mehreren Geräten** unter „Familie verbinden“ dieselbe API-Adresse und denselben Familiencode eingeben. Die [Anleitung für den optionalen Familienserver](backend/README.md) beschreibt den Betrieb mit PlanetScale Postgres. Es gibt keinen zentralen Standardserver. Bestehende lokale Profile bleiben getrennt. Über „Familie verbunden · Verwalten → Lokales Profil kopieren“ lässt sich ein Profil einmalig übernehmen. Danach auf den Geräten das Familienprofil auswählen.
+
+Die Schachburg überträgt Änderungen gebündelt und prüft den Stand beim Start, nach längerer Abwesenheit und bei erneuter Internetverbindung. Unter „Jetzt abgleichen“ kannst du den Stand sofort aktualisieren. Laufende Partien bleiben lokal. Nach dem Trennen stehen die ursprünglichen lokalen Profile wieder zur Verfügung.
+
+Die persönliche Elo startet bei 1000 und verwendet einen K-Faktor von 32. Für die klassischen Gegner nehmen wir 600 und 1000 als interne Vergleichswerte an, für Stockfish den gewählten Richtwert. Ein Sieg gegen einen gleich starken Gegner bringt 16 Punkte. Die Zahl ist eine Trainingsschätzung für Schachburg. Gastpartien, Spiele zu zweit, Partien mit angefordertem Zugtipp, Rücknahme oder Engine-Ausfall bleiben ungewertet. Allgemeine Hinweise von Hugo sind erlaubt. Nach einem gewerteten Ergebnis ist die Rücknahme gesperrt.
+
 ## Lokal spielen
 
 Nach dem Build auf dem Mac die Datei „Schachburg.command“ doppelklicken. Im Terminal stehen die lokalen Adressen. Auf dem iPhone im selben vertrauenswürdigen WLAN die Netzwerkadresse in Safari öffnen. Der Mac muss dabei wach bleiben. Zum Beenden im Terminal Ctrl+C drücken. Der Server stellt nur den Ordner dist im lokalen Netzwerk bereit.
 
-Die Partie und Einstellungen bleiben im jeweiligen Browser. Ein Wechsel zwischen Geräten synchronisiert die Partie nicht. Für zwei Spieler am selben Brett unter „Neue Partie“ den Modus „Zu zweit am Gerät“ wählen. Zum Ziehen Start und Ziel antippen oder die Figur ziehen. Der Schalter bei Professor Hugo blendet den Tutor aus.
+Ohne Familienserver bleiben alle Daten im jeweiligen Browser. Für zwei Spieler am selben Brett unter „Neue Partie“ den Modus „Zu zweit am Gerät“ wählen. Zum Ziehen Start und Ziel antippen oder die Figur ziehen. Der Schalter bei Professor Hugo blendet den Tutor aus.
 
 ## Spielstärke
 
@@ -26,7 +36,7 @@ Bei jedem Push auf main prüft GitHub Actions die Übungsstellungen, baut die Se
 
 ## Hugos Schachschule
 
-Über den Doktorhut öffnest du fünf Übungen. Du kannst direkt auf dem Brett ziehen oder die Lösung schrittweise ansehen. Nach der Antwort des Gegners kannst du auch den nächsten eigenen Zug ausprobieren. Sterne für selbst gespielte erste Züge bleiben im Browser. Eine laufende Partie pausiert während der Übungen.
+Über den Doktorhut öffnest du fünf Übungen. Du kannst direkt auf dem Brett ziehen oder die Lösung schrittweise ansehen. Nach der Antwort des Gegners kannst du auch den nächsten eigenen Zug ausprobieren. Sterne für selbst gespielte erste Züge werden im jeweiligen Profil gespeichert. Eine laufende Partie pausiert während der Übungen.
 
 Nach Matt oder Remis öffnet „Mit Hugo besprechen“ die Analyse. Solange die Partie noch nicht ersetzt wurde, öffnet der Doktorhut die Analyse auch nach einem Neuladen. Über den Farbschalter kannst du die andere Seite untersuchen. Im Auswahlmenü sind mit ◆ Züge markiert, bei denen die kurze Suche eine Verschlechterung von mindestens 100 Centipawns oder einen entsprechenden Wechsel der Mattbewertung sieht.
 

@@ -52,6 +52,17 @@ document.querySelectorAll("button[data-icon],h2[data-icon]").forEach((el) => {
   delete el.dataset.icon;
 });
 $("#night").innerHTML = landscape();
+import {
+  current,
+  localGame,
+  keepGame,
+  profilePrefs,
+  profiles,
+  rememberPrefs,
+  record,
+  solve,
+} from "./profiles.js";
+import { avatars } from "./backend/model.js";
 import { school } from "./school.js";
 import { names, colors } from "./analysis.js";
 let study;
@@ -61,6 +72,8 @@ function openSchool(reviewNow = false) {
   clear();
   drag = null;
   study = school({
+    stars: current().stars,
+    solve,
     moves: end() ? history() : [],
     side: prefs.human,
     reviewNow,
@@ -81,20 +94,26 @@ function openSchool(reviewNow = false) {
 }
 $("#school").onclick = () => openSchool(!!end());
 const game = new Chess();
-let prefs = {
-  level: "easy",
-  human: "w",
-  sound: true,
-  tutor: true,
-  theme: "wood",
-  pieces: "ink",
-  flip: false,
-};
-try {
-  const saved = JSON.parse(localStorage.schachburg);
-  Object.assign(prefs, saved.prefs);
-  for (const m of saved.moves) game.move(m);
-} catch {}
+let prefs, training, result;
+function restore() {
+  const saved = localGame();
+  prefs = {
+    level: "easy",
+    human: "w",
+    flip: false,
+    ...saved.prefs,
+    ...profilePrefs(),
+  };
+  game.reset();
+  try {
+    for (const move of saved.moves || []) game.move(move);
+  } catch {
+    game.reset();
+  }
+  training = !!saved.training;
+  result = saved.result || "";
+}
+restore();
 let selected,
   tip,
   busy = false,
@@ -111,9 +130,46 @@ const levelName = () =>
     prefs.level
   ] || prefs.level + " Elo";
 function save() {
-  try {
-    localStorage.schachburg = JSON.stringify({ prefs, moves: game.history() });
-  } catch {}
+  keepGame({
+    moves: game.history(),
+    prefs: { level: prefs.level, human: prefs.human, flip: prefs.flip },
+    training,
+    result,
+  });
+  rememberPrefs(prefs);
+}
+function finish() {
+  if (!current().id || friend() || result) return;
+  if (training) {
+    result = "Training · Elo unverändert";
+    return;
+  }
+  const score = game.isCheckmate()
+    ? game.turn() === prefs.human
+      ? 0
+      : 1
+    : 0.5;
+  const opponent =
+    { easy: 600, medium: 1000 }[prefs.level] || Number(prefs.level);
+  const before = current().elo;
+  record({ kind: "result", score, opponent });
+  const delta = current().elo - before;
+  result =
+    "Schachburg-Elo " +
+    current().elo +
+    " (" +
+    (delta > 0 ? "+" : "") +
+    delta +
+    ")";
+}
+function badge() {
+  const p = current();
+  $("#profiles span").textContent = p.id ? avatars[p.avatar] : "👤";
+  $("#profiles b").textContent = p.name || "Profile";
+  $("#profiles").setAttribute(
+    "aria-label",
+    "Familienprofile · " + (p.name || "Gast"),
+  );
 }
 function tone(high = false) {
   if (!prefs.sound || !window.AudioContext) return;
@@ -232,6 +288,7 @@ function draw() {
   $("#hint").lastChild.textContent = tip ? "Tipp ausblenden" : "Tipp zeigen";
 }
 function render() {
+  badge();
   save();
   document.body.dataset.theme = prefs.theme;
   document.body.dataset.pieces = prefs.pieces;
@@ -248,6 +305,17 @@ function render() {
       active = c === game.turn();
     $(id).innerHTML =
       `<span class="avatar ${bot ? "bot" : ""}"><i data-icon="${bot ? "Bot" : "UserRound"}"></i></span>${bot ? (+prefs.level ? "Stockfish" : "Computer") : friend() ? colors[c] : "Du"} ${bot ? '<button class="level">' + levelName() + '<i data-icon="ChevronDown"></i></button>' : friend() ? "" : '<span class="color">' + colors[c] + "</span>"}<span class="status">${active ? end() || (game.inCheck() ? "Schach! " : "") + (bot ? "Denkt nach …" : "Am Zug") : ""}</span>`;
+  }
+  if (current().id && !friend()) {
+    const row = $(
+      prefs.human === (prefs.flip ? "w" : "b") ? "#top" : "#bottom",
+    );
+    row.querySelector(".avatar").textContent = avatars[current().avatar];
+    const username = document.createElement("span");
+    username.className = "playerName";
+    username.textContent = current().name;
+    row.querySelector(".avatar").nextSibling.replaceWith(username);
+    row.querySelector(".color").textContent = current().elo + " Elo";
   }
   const list = game.history();
   $("#count").textContent =
@@ -268,13 +336,16 @@ function render() {
     : "<div>Noch keine Züge</div>";
   $("#moves").scrollTop = $("#moves").scrollHeight;
   $("#undo").disabled =
-    !list.length || (!friend() && prefs.human === "b" && list.length === 1);
+    (!!result && !training) ||
+    !list.length ||
+    (!friend() && prefs.human === "b" && list.length === 1);
   icons();
   draw();
 }
 const field = (s) => board.querySelector('[data-s="' + s + '"]');
 function play(lan) {
   const m = game.move(lan);
+  if (end()) finish();
   selected = tip = null;
   render();
   tone(m.captured || game.inCheck());
@@ -315,6 +386,7 @@ function play(lan) {
           "Partie beendet",
           "<p>" +
             end() +
+            (result ? "</p><p>" + result : "") +
             '</p><button id="reviewGame">Mit Hugo besprechen</button><button id="again">Neue Partie</button>',
           () => {
             $("#again").onclick = setup;
@@ -332,6 +404,7 @@ function respond() {
     const done = (m) => {
       busy = false;
       if (!m) {
+        training = true;
         prefs.level = "medium";
         warning =
           "Stockfish ist nicht verfügbar. Der klassische Gegner übernimmt.";
@@ -441,6 +514,7 @@ board.onclick = (e) => {
 };
 $("#undo").onclick = () => {
   clear();
+  training = true;
   game.undo();
   if (!player()) game.undo();
   render();
@@ -471,6 +545,8 @@ $("#hint").onclick = () => {
   draw();
   search(game, null, (lan) => {
     thinking = false;
+    training = true;
+    save();
     const best = lan || classic(game, "medium");
     const m = game.moves({ verbose: true }).find((m) => m.lan === best);
     const why = m.san.includes("#")
@@ -570,6 +646,8 @@ function setup() {
       $("#start").onclick = () => {
         clear();
         game.reset();
+        training = false;
+        result = "";
         prefs.level = mode.value === "sf" ? range.value : mode.value;
         prefs.human = friend()
           ? "w"
@@ -621,12 +699,13 @@ $("#style").onclick = () =>
 $("#gear").onclick = () =>
   modal(
     "Einstellungen",
-    select(
-      "volume",
-      "Spieltöne",
-      { on: "An", off: "Aus" },
-      prefs.sound ? "on" : "off",
-    ) +
+    '<button id="manage">Familienprofile</button>' +
+      select(
+        "volume",
+        "Spieltöne",
+        { on: "An", off: "Aus" },
+        prefs.sound ? "on" : "off",
+      ) +
       select(
         "help",
         "Professor Hugo",
@@ -635,9 +714,28 @@ $("#gear").onclick = () =>
       ) +
       '<p>Die Partie wird auf diesem Gerät gespeichert.</p><small>Schachregeln mit chess.js · <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js 19</a> · <a href="./Copying.txt">GPLv3</a> · <a href="./stockfish-source.tar.gz" download>Engine-Quellcode</a> · <a href="./nn-61e7af4bb97d.nnue" download>Netz</a> · <a href="./Licenses.txt">Lizenzen</a> · <a href="https://github.com/sebastian-software/schachburg">GitHub</a></small>',
     () => {
+      $("#manage").onclick = showProfiles;
       $("#volume").onchange = () => $("#sound").click();
       $("#help").onchange = () => $("#tutor").click();
     },
   );
+const showProfiles = profiles({
+  modal,
+  activate() {
+    clear();
+    drag = null;
+    if (study) {
+      study.close(true);
+      study = null;
+    }
+    restore();
+    render();
+    respond();
+  },
+  apply() {
+    Object.assign(prefs, profilePrefs());
+    if (!study && !drag) render();
+  },
+});
 render();
 respond();
