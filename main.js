@@ -20,6 +20,8 @@ import {
   ChevronDown,
 } from "lucide";
 import { Chess } from "chess.js";
+import { jungle } from "./jungle.js";
+import { gestures, react } from "./gestures.js";
 import { piece, landscape } from "./art.js";
 import { stop, search, classic, value } from "./engine.js";
 const $ = (s) => document.querySelector(s),
@@ -54,7 +56,9 @@ document.querySelectorAll("button[data-icon],h2[data-icon]").forEach((el) => {
   delete el.dataset.icon;
 });
 $("#night").innerHTML =
-  landscape() + '<canvas id="stands"></canvas><canvas id="sky"></canvas>';
+  landscape() +
+  jungle() +
+  '<canvas id="stands"></canvas><canvas id="sky"></canvas>';
 import { ambience, resetEffects, sparkle } from "./effects.js";
 import { mission, preview } from "./discover.js";
 
@@ -306,6 +310,8 @@ function draw() {
       return `<button data-s="${s}" aria-label="${s} ${p ? colors[p.color] + " " + names[p.type] : ""}" class="${cls}">${i % 8 ? "" : "<small>" + s[1] + "</small>"}${i < 56 ? "" : '<small class="file">' + s[0] + "</small>"}${p ? piece(p, prefs.pieces) : ""}</button>`;
     })
     .join("");
+  if (selected)
+    react(board.querySelector('[data-s="' + selected + '"] .piece'));
   if (study) return study.paint(prefs.flip, selected);
   $("#explore").setAttribute("aria-pressed", exploring());
   $("#decision").hidden = !plan;
@@ -436,6 +442,7 @@ function play(lan) {
         { duration: 300, easing: "ease-out" },
       );
     }
+    react(dest.querySelector(".piece"), 150);
     dest.style.zIndex = 3;
     dest.querySelector("svg").animate(
       [
@@ -777,7 +784,7 @@ $("#arena").onclick = (e) => {
 $("#style").onclick = () =>
   modal(
     "Brett und Figuren",
-    '<div id="looks"><button id="matchDay">⚽ Anpfiff</button><button id="friends">♞ Burgfreunde</button></div><div id="sample"></div>' +
+    '<div id="looks"><button id="matchDay"><span>⚽</span>Anpfiff</button><button id="monkeys"><span>🐵</span>Affenbande</button><button id="friends"><span>♞</span>Burgfreunde</button></div><div id="sample"></div><small id="tryGesture">Tippe eine Figur an, um sie in Bewegung zu sehen.</small>' +
       select(
         "theme",
         "Brett",
@@ -786,6 +793,7 @@ $("#style").onclick = () =>
           lake: "Bergsee",
           moss: "Waldmoos",
           stadium: "Flutlichtstadion",
+          jungle: "Dschungel",
         },
         prefs.theme,
       ) +
@@ -794,6 +802,7 @@ $("#style").onclick = () =>
         "Figuren",
         {
           team: "Fußball · Stadionelf",
+          monkeys: "Tiere · Affenbande",
           pals: "Burgfreunde",
           ink: "Elfenbein und Tinte",
           berry: "Schnee und Brombeere",
@@ -809,13 +818,15 @@ $("#style").onclick = () =>
         ($("#sample").innerHTML = ["p", "r", "n", "b", "q", "k"]
           .map(
             (type, i) =>
-              "<div>" +
+              '<button class="demo" type="button">' +
               piece({ type, color: i % 2 ? "b" : "w" }, prefs.pieces) +
               names[type] +
-              "</div>",
+              "</button>",
           )
           .join(""));
       sample();
+      $("#sample").onclick = (e) =>
+        react(e.target.closest(".demo")?.querySelector(".piece"));
       function preset(theme, pieces) {
         prefs.theme = theme;
         prefs.pieces = pieces;
@@ -823,6 +834,7 @@ $("#style").onclick = () =>
         dialog.close();
       }
       $("#matchDay").onclick = () => preset("stadium", "team");
+      $("#monkeys").onclick = () => preset("jungle", "monkeys");
       $("#friends").onclick = () => preset("moss", "pals");
       $("#effects").onchange = (e) => {
         prefs.effects = e.target.checked;
@@ -860,6 +872,18 @@ $("#gear").onclick = () =>
       $("#help").onchange = () => $("#tutor").click();
     },
   );
+gestures(
+  board,
+  () =>
+    !study &&
+    !plan &&
+    !drag &&
+    !selected &&
+    !busy &&
+    !thinking &&
+    !tip &&
+    !end(),
+);
 const showProfiles = profiles({
   modal,
   activate() {

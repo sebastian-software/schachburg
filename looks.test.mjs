@@ -34,10 +34,27 @@ for (const mobile of [false, true]) {
     await shot("stadium");
     await click("#style");
     assert.deepEqual(
-      (await p.locator("#sample div").allTextContents()).map((s) => s.trim()),
+      (await p.locator("#sample .demo").allTextContents()).map((s) => s.trim()),
       ["Bauer", "Turm", "Springer", "Läufer", "Dame", "König"],
     );
     await shot("squad");
+    const animating = async (selector) =>
+      p
+        .locator(selector)
+        .first()
+        .evaluate((el) => el.getAnimations().length > 0);
+    for (const [type, part] of [
+      ["r", "net"],
+      ["n", "horse"],
+      ["b", "boot"],
+      ["k", "playerPart"],
+    ]) {
+      await click("#sample [data-role=" + type + "]");
+      assert.ok(
+        await animating("#sample [data-role=" + type + "] ." + part),
+        part,
+      );
+    }
     await click("#doneStyle");
     await click("[data-s=f1]");
     assert.match(await p.innerText("#advice"), /Läufer/);
@@ -49,6 +66,44 @@ for (const mobile of [false, true]) {
     await move("e2 e4 d7 d5 e4 d5");
     await p.waitForTimeout(235);
     await shot("kick");
+    await click("#style");
+    await click("#monkeys");
+    await p.reload();
+    await p.waitForSelector("#board .animal");
+    assert.equal(await p.locator("#board .animal").count(), 31);
+    await click("#new");
+    await click("#start");
+    await shot("jungle");
+    await click("#style");
+    await shot("animals");
+    for (const [type, part] of [
+      ["r", "trunk"],
+      ["n", "ears"],
+      ["b", "wing"],
+      ["k", "crown"],
+      ["p", "eyes"],
+      ["q", "flower"],
+    ]) {
+      await click("#sample [data-role=" + type + "]");
+      assert.ok(
+        await animating("#sample [data-role=" + type + "] ." + part),
+        part,
+      );
+    }
+    await click("#doneStyle");
+    await p.waitForFunction(
+      () =>
+        document.querySelector("#board").getAnimations({ subtree: true })
+          .length > 0,
+    );
+    await move("e2");
+    assert.ok(await animating("[data-s=e2] .head"));
+    await move("e4");
+    assert.ok(await animating("[data-s=e4] .head"));
+    await p.emulateMedia({ reducedMotion: "reduce" });
+    await move("e7");
+    assert.equal(await animating("[data-s=e7] .head"), false);
+    await p.emulateMedia({ reducedMotion: "no-preference" });
     await click("#style");
     await click("#friends");
     await click("#new");
@@ -70,6 +125,9 @@ for (const mobile of [false, true]) {
     await click("#confirmMove");
     await click("#style");
     await p.uncheck("#effects");
+    await p.selectOption("#pieces", "monkeys");
+    await click("#sample [data-role=k]");
+    assert.equal(await animating("#sample .crown"), false);
     await click("#doneStyle");
     await p.reload();
     await p.waitForSelector("#board button");

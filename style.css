@@ -1179,7 +1179,7 @@ body:has(#coach.risk) .arrows g {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 5px;
 }
-#sample div {
+#options #sample .demo {
   width: 100%;
   aspect-ratio: auto;
   display: flex;
@@ -1196,7 +1196,7 @@ body:has(#coach.risk) .arrows g {
   height: 48px;
 }
 
-#sample div:nth-child(even) {
+#options #sample .demo:nth-child(even) {
   background: #233e62;
 }
 @media (min-width: 801px) and (prefers-reduced-motion: no-preference) {
@@ -1266,4 +1266,179 @@ body:has(#coach.risk) .arrows g {
 .kit.b {
   --stripe: #5ce8ff;
   --seam: #b2efff;
+}
+
+#grove {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+body[data-theme="jungle"] {
+  --light: #ffe9ad;
+  --dark: #62ac93;
+}
+body[data-theme="jungle"] #night {
+  background: linear-gradient(#093c4a, #348a88 20%, #ffc264 43%, #225857 75%);
+}
+body[data-theme="jungle"] #grove {
+  display: block;
+}
+body[data-theme="jungle"] :is(.hill, .moon),
+body[data-theme="jungle"] #night > svg:first-child circle {
+  display: none;
+}
+body[data-theme="jungle"] #sky {
+  opacity: 0.3;
+  mask-image: linear-gradient(black, transparent 45%);
+}
+body[data-theme="jungle"] #frame {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 8%,
+      #40271440 8.15%,
+      #f4c36888 8.4%,
+      transparent 8.7%
+    ),
+    linear-gradient(152deg, #e9af4c, #995622 75%, #c6883a);
+  box-shadow:
+    inset 0 3px #ffe292,
+    inset 0 -3px #633021,
+    0 6px #603625,
+    0 8px #2c211d,
+    0 15px 40px #01242180;
+}
+body[data-theme="jungle"] #board small {
+  color: #765228;
+}
+body[data-theme="jungle"] #board .dark small {
+  color: #133e39;
+}
+body[data-theme="jungle"] #coach {
+  background: linear-gradient(135deg, #207064, #134445);
+  border-color: #5f9e84;
+}
+body[data-theme="jungle"] :is(#log, #study .panel) {
+  background: linear-gradient(135deg, #10484b, #083341);
+  border-color: #408280;
+}
+body[data-theme="jungle"]
+  :is(
+    #assist button:not([aria-pressed="true"]),
+    .controls button,
+    nav button,
+    .level
+  ) {
+  background: #154c50;
+  border-color: #509183;
+}
+body[data-theme="jungle"] .player {
+  text-shadow:
+    0 2px 3px #002b31,
+    0 0 8px #003031;
+}
+#board .animal {
+  width: 93%;
+  height: 93%;
+  --outline: #2c1a27;
+}
+body[data-pieces="monkeys"] {
+  --w1: #fffdf0;
+  --w2: #fff1ce;
+  --w3: #ffb55a;
+  --b1: #675078;
+  --b2: #3e294c;
+  --b3: #221d38;
+}
+.animal {
+  --outline: #2c1a27;
+  --face: #ffd29b;
+}
+.animal.b {
+  --face: #e59968;
+  --detail: #e7ad98;
+}
+.animal.w {
+  --detail: #be7447;
+}
+.animal,
+.kit {
+  overflow: visible;
+}
+#options #looks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+#options #looks button {
+  padding: 7px 0;
+  font-size: 0.81rem;
+  line-height: 1.55;
+  border-radius: 12px;
+  white-space: normal;
+  flex-direction: column;
+  gap: 0;
+}
+#options #looks button span {
+  font-size: 1.4rem;
+  line-height: 1.25;
+}
+#options #looks #monkeys {
+  background: #85482d;
+  border-color: #d98947;
+}
+#options #sample .demo {
+  border-radius: 11px;
+  font: 800 0.85rem Nunito;
+  color: white;
+  box-shadow: none;
+  gap: 2px;
+}
+#options #sample .demo:hover {
+  outline: 2px solid #ffdc7e;
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body[data-fx="on"] .firefly {
+    animation: drift 5s ease-in-out infinite alternate;
+    filter: drop-shadow(0 0 7px #ffe834);
+  }
+  @keyframes drift {
+    0% {
+      opacity: 0.25;
+      transform: translate(0, 8px);
+    }
+    50% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0.38;
+      transform: translate(14px, -17px);
+    }
+  }
+}
+@media (max-width: 800px) {
+  body[data-theme="jungle"] #grove {
+    width: 145%;
+    left: -24%;
+  }
+  body[data-theme="jungle"] .player {
+    background: #062f37a6;
+    border-radius: 12px;
+    padding: 0 8px;
+  }
+}
+#tryGesture {
+  margin-top: -10px;
+  text-align: center;
+}
+body[data-fx="off"] #tryGesture {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #tryGesture {
+    display: none;
+  }
 }

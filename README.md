@@ -4,9 +4,13 @@
 
 Schach für Computer und Smartphone mit Professor Hugo, fünf interaktiven Übungen und Partieanalyse. Die Engine rechnet direkt im Browser.
 
-## Fußball und erste Strategie
+## Affenbande, Fußball und erste Strategie
 
-Über die Farbpalette öffnet sich „Brett und Figuren“. „Anpfiff“ kombiniert das Flutlichtstadion mit der Stadionelf. Die Bauern sind Bälle, die Türme Tore und die Springer Pferde. Der Fußballschuh läuft diagonal wie ein Läufer. Die Dame ist der Pokal, der König der Torwarthandschuh mit Kapitänsbinde. Die Palette zeigt alle sechs Figuren mit ihren Schachnamen. „Burgfreunde“ kombiniert das Moosbrett mit Figuren mit Gesichtern. Brett und Figuren lassen sich auch einzeln zusammenstellen.
+Über die Farbpalette öffnet sich „Brett und Figuren“. Mit „Affenbande“ geht es in den Dschungel. Die Affen tragen eine Krone als König oder einen Blütenkranz als Dame. Kleine Äffchen sind die Bauern, Elefanten die Türme, Hasen die Springer und Tukane die Läufer.
+
+Tippe in der Vorschau auf eine Figur, um ihre Geste anzusehen. Die Tiere und die Stadionelf reagieren beim Auswählen und Ziehen. In Ruhe bewegt sich gelegentlich eine einzelne Figur.
+
+„Anpfiff“ kombiniert das Flutlichtstadion mit der Stadionelf. Die Bauern sind Bälle, die Türme Tore und die Springer Pferde. Der Fußballschuh läuft diagonal wie ein Läufer. Die Dame ist der Pokal, der König der Torwarthandschuh mit Kapitänsbinde. Die Palette zeigt alle sechs Figuren mit ihren Schachnamen. „Burgfreunde“ kombiniert das Moosbrett mit Figuren mit Gesichtern. Brett und Figuren lassen sich auch einzeln zusammenstellen.
 
 Die Zuglupe bei Hugo oder unter „Neue Partie“ ist ein freiwilliges Training. Tippe auf eine Figur und ein Ziel. Hugo zeigt die mögliche Stellung, erklärt Angriffe und warnt vor unmittelbarem Matt. Mit „Ändern“ kannst du neu überlegen. Erst „Zug spielen“ führt den Zug aus. Hugo prüft kurze taktische Folgen und kann längere Kombinationen übersehen. Ab der ersten Vorschau bleibt die Partie auch nach Abschalten der Lupe ungewertet.
 

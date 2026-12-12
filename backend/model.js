@@ -1,5 +1,18 @@
 // Shared by the browser and the API. Only these fields cross the network.
-export const avatars = ["🦊", "🐼", "🐻", "🐯", "🦉", "🐸", "🐧", "🐱"];
+export const avatars = [
+  "🦊",
+  "🐼",
+  "🐻",
+  "🐯",
+  "🦉",
+  "🐸",
+  "🐧",
+  "🐱",
+  "🐵",
+  "🐘",
+  "🐰",
+  "🐦",
+];
 export const defaults = {
   effects: true,
   explore: false,
@@ -23,8 +36,9 @@ const fields = {
   avatar: (n) => integer(n, avatars.length - 1),
   effects: (v) => typeof v === "boolean",
   explore: (v) => typeof v === "boolean",
-  theme: (s) => ["wood", "lake", "moss", "stadium"].includes(s),
-  pieces: (s) => ["ink", "berry", "gold", "team", "pals"].includes(s),
+  theme: (s) => ["wood", "lake", "moss", "stadium", "jungle"].includes(s),
+  pieces: (s) =>
+    ["ink", "berry", "gold", "team", "pals", "monkeys"].includes(s),
   sound: (b) => typeof b === "boolean",
   tutor: (b) => typeof b === "boolean",
 };

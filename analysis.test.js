@@ -70,3 +70,13 @@ test("Bestehende Profile können beide Designs und die Zuglupe verwenden", () =>
   assert.ok(validProfile(p));
   assert.equal(p.pieces, "team");
 });
+test("Die Affenbande und der Affenavatar werden im Profil gespeichert", () => {
+  const profile = fresh("e".repeat(32), "Koko", 8);
+  for (const [key, value] of Object.entries({
+    theme: "jungle",
+    pieces: "monkeys",
+  }))
+    change([profile], { id: profile.id, kind: "edit", key, value });
+  assert.equal(profile.pieces, "monkeys");
+  assert.ok(validProfile(profile));
+});

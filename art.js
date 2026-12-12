@@ -1,3 +1,4 @@
+import { animal } from "./jungle.js";
 const shapes = {
   p: "M24 73Q25 66 32 64Q41 55 41 46C22 34 31 12 50 12S78 34 59 46Q59 55 68 64Q75 66 76 73Z",
   r: "M24 73L32 62L34 38L24 31V11H36V21H44V11H56V21H64V11H76V31L66 38L68 62L76 73Z",
@@ -15,6 +16,7 @@ const details = {
   r: "M34 38H66M32 62H68",
 };
 export function piece({ type: t, color: c }, set) {
+  if (set === "monkeys") return animal(t, c);
   if (set === "team") return stadiumPiece(t, c);
   const face =
     set === "pals"
@@ -27,8 +29,8 @@ export function piece({ type: t, color: c }, set) {
       : "";
 
   return `<svg class="piece ${c}" viewBox="0 0 100 100" aria-hidden="true"><g fill="url(#${c})" stroke="var(--line)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-<path d="${shapes[t]}"/>${t === "q" ? '<circle cx="13" cy="24" r="6"/><circle cx="87" cy="24" r="6"/><circle cx="50" cy="14" r="6"/>' : ""}
-<path fill="none" stroke="var(--detail)" d="${set === "pals" && t === "n" ? "M51 23Q68 30 69 60" : details[t]}"/>${face}
+<g class="${t === "n" ? "horse" : "figureTop"}"><path d="${shapes[t]}"/>${t === "q" ? '<circle cx="13" cy="24" r="6"/><circle cx="87" cy="24" r="6"/><circle cx="50" cy="14" r="6"/>' : ""}
+<path fill="none" stroke="var(--detail)" d="${set === "pals" && t === "n" ? "M51 23Q68 30 69 60" : details[t]}"/>${face}</g>
 <path d="M24 72H76Q79 72 79 78L85 85Q88 92 81 92H19Q12 92 15 85L21 78Q21 72 24 72Z"/>
 <path stroke="var(--detail)" stroke-width="3" d="M23 80H77"/></g></svg>`;
 }
@@ -89,23 +91,23 @@ export function football(color = "w") {
 // Both sides share an outline. Team colours cover the large surfaces so that
 // the pieces remain distinguishable on a small board.
 const squad = {
-  r: `<path d="M9 29L22 18H79L92 29V82L79 73H22L9 82Z"/>
+  r: `<g class="net"><path d="M9 29L22 18H79L92 29V82L79 73H22L9 82Z"/>
   <path fill="none" stroke="var(--seam)" stroke-width="3" d="M24 33V72M37 33V72M50 33V72M63 33V72M76 33V72M17 45H83M17 58H83"/>
-  <path d="M7 83V27H93V83H81V39H19V83Z"/>
+  </g><g class="shot" opacity="0"><g transform="translate(24 29) scale(.52)">${football("w")}</g></g><path d="M7 83V27H93V83H81V39H19V83Z"/>
   <path fill="none" stroke="var(--stripe)" stroke-width="5" d="M11 68H15M85 68H89M34 33H66"/>`,
-  n: `<path d="${shapes.n}"/>
+  n: `<g class="horse"><path d="${shapes.n}"/>
   <path fill="var(--stripe)" stroke-width="3" d="M47 15Q79 12 86 55L75 50L80 67L68 62Q65 26 47 15Z"/>
   <path fill="none" stroke="var(--seam)" d="M48 44Q56 38 55 32M32 30L36 28M19 41L22 41"/>
   <path fill="none" stroke="var(--stripe)" stroke-width="6" d="M31 19L50 20"/>
-  <path d="M21 71H78L86 87Q86 91 80 91H18Q13 91 14 86Z"/>
+  </g><path d="M21 71H78L86 87Q86 91 80 91H18Q13 91 14 86Z"/>
   <path stroke="var(--stripe)" stroke-width="5" d="M24 81H76"/>`,
-  b: `<g transform="rotate(-25 50 50)">
+  b: `<g class="boot"><g transform="rotate(-25 50 50)">
   <path fill="var(--stripe)" d="M13 63H86V78H75L73 70H58L56 79H46L44 70H28L26 78H16Z"/>
   <path d="M7 57Q8 47 24 46L39 42Q48 37 53 20L65 19Q66 33 78 29L89 24Q94 39 92 61L88 68H19Q5 67 7 57Z"/>
   <path stroke="var(--seam)" stroke-width="4" d="M46 35L57 40M39 42L50 47M52 27L62 32"/>
   <path fill="var(--stripe)" stroke="none" d="M54 57Q73 52 85 34L85 47Q73 58 54 57Z"/>
   <path fill="none" stroke-width="4" d="M8 57Q20 64 91 58"/>
-  </g>`,
+  </g></g>`,
   q: `<path fill="none" stroke-width="13" d="M28 22H9Q9 51 35 51M72 22H91Q91 51 65 51"/>
   <path fill="none" stroke="#ffcb4e" stroke-width="6" d="M28 22H9Q9 51 35 51M72 22H91Q91 51 65 51"/>
   <path d="M43 52H57V67L68 76H32L43 67Z"/>
@@ -124,5 +126,5 @@ function stadiumPiece(type, color) {
     type === "p"
       ? football(color)
       : `<g fill="url(#${color})" stroke="#091b39" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${squad[type]}</g>`;
-  return `<svg class="piece kit ${color}" viewBox="0 0 100 100" aria-hidden="true">${shape}</svg>`;
+  return `<svg class="piece kit ${color}" data-role="${type}" viewBox="0 0 100 100" aria-hidden="true"><g class="playerPart">${shape}</g></svg>`;
 }
