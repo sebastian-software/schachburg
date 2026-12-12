@@ -30,10 +30,19 @@ for (const mobile of [false, true]) {
     await shot("castle");
     await click("#style");
     await click("#matchDay");
-    assert.equal(await p.locator(".jersey").count(), 32);
+    assert.equal(await p.locator(".kit").count(), 32);
     await shot("stadium");
+    await click("#style");
+    assert.deepEqual(
+      (await p.locator("#sample div").allTextContents()).map((s) => s.trim()),
+      ["Bauer", "Turm", "Springer", "Läufer", "Dame", "König"],
+    );
+    await shot("squad");
+    await click("#doneStyle");
+    await click("[data-s=f1]");
+    assert.match(await p.innerText("#advice"), /Läufer/);
     await p.reload();
-    await p.waitForSelector(".jersey");
+    await p.waitForSelector(".kit");
     await click("#new");
     await p.selectOption("#mode", "two");
     await click("#start");

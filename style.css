@@ -1094,7 +1094,7 @@ body[data-pieces="pals"] {
   --b2: #60469a;
   --b3: #281e49;
 }
-#board .jersey {
+#board .kit {
   width: 93%;
   height: 93%;
 }
@@ -1175,21 +1175,29 @@ body:has(#coach.risk) .arrows g {
   background: #136155 !important;
 }
 #sample {
-  gap: 0;
-  border-radius: 13px;
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
 }
 #sample div {
-  width: 16.667%;
-  aspect-ratio: 1;
-  position: relative;
-  background: var(--light);
-}
-#sample div:nth-child(even) {
-  background: var(--dark);
+  width: 100%;
+  aspect-ratio: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px;
+  background: #152947;
+  border-radius: 10px;
+  font-size: 0.84rem;
 }
 #sample svg {
-  inset: 6%;
+  position: static;
+  width: 48px;
+  height: 48px;
+}
+
+#sample div:nth-child(even) {
+  background: #233e62;
 }
 @media (min-width: 801px) and (prefers-reduced-motion: no-preference) {
   body[data-fx="on"] #board .selected .piece {
@@ -1250,4 +1258,12 @@ body:has(#coach.risk) .arrows g {
   #training:not([hidden]) + #lesson {
     margin: 5px 0;
   }
+}
+.kit.w {
+  --stripe: #ed4248;
+  --seam: #153564;
+}
+.kit.b {
+  --stripe: #5ce8ff;
+  --seam: #b2efff;
 }

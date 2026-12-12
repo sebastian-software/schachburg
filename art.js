@@ -15,7 +15,7 @@ const details = {
   r: "M34 38H66M32 62H68",
 };
 export function piece({ type: t, color: c }, set) {
-  if (set === "team") return shirt(t, c);
+  if (set === "team") return stadiumPiece(t, c);
   const face =
     set === "pals"
       ? `<g transform="translate(${t === "n" ? 40 : 50} ${{ p: 30, r: 50, b: 39, k: 46, q: 52, n: 32 }[t]}) scale(${t === "n" ? 0.62 : t === "q" ? 0.75 : 1})" stroke="none">
@@ -85,19 +85,44 @@ export function football(color = "w") {
  <path fill="none" d="M50 24V35M35 46L25 39M75 39L65 46M41 62L34 71M59 62L66 71"/></g>
  <path fill="none" stroke="#fff9" stroke-linecap="round" d="M29 34Q33 27 40 25"/></g>`;
 }
-function shirt(t, c) {
-  const edge = c === "b" ? "#80ddff" : "#112b55";
-  const trim = c === "b" ? "#54d7ff" : "#ef4444";
-  return `<svg class="piece jersey ${c}" viewBox="0 0 100 100" aria-hidden="true">${
-    t === "p"
-      ? football(c)
-      : `
- <g stroke-linejoin="round" stroke-linecap="round">
- <path fill="url(#${c})" stroke="#0c1932" stroke-width="5" d="M35 9Q50 22 65 9L86 17L97 40L80 49L75 40L78 90Q50 95 22 90L25 40L20 49L3 40L14 17Z"/>
- <path stroke="${trim}" fill="none" stroke-width="6" d="M37 12Q50 33 63 12M9 35L19 40M91 35L81 40M26 84Q50 87 74 84"/>
- <path stroke="${trim}" fill="none" stroke-width="3" d="M17 21L31 16M83 21L69 16"/>
- <g transform="translate(21 26) scale(.58)" fill="${t === "k" || t === "q" ? "#ffcd49" : edge}" stroke="${c === "b" ? "#051730" : "#102456"}" stroke-width="5">
- <path d="${shapes[t]}"/><path d="M23 77H77L81 86H19Z"/>
- <path fill="none" stroke="${t === "k" || t === "q" ? "#603600" : c === "b" ? "#173170" : "white"}" d="${details[t]}"/></g></g>`
-  }</svg>`;
+
+// Both sides share an outline. Team colours cover the large surfaces so that
+// the pieces remain distinguishable on a small board.
+const squad = {
+  r: `<path d="M9 29L22 18H79L92 29V82L79 73H22L9 82Z"/>
+  <path fill="none" stroke="var(--seam)" stroke-width="3" d="M24 33V72M37 33V72M50 33V72M63 33V72M76 33V72M17 45H83M17 58H83"/>
+  <path d="M7 83V27H93V83H81V39H19V83Z"/>
+  <path fill="none" stroke="var(--stripe)" stroke-width="5" d="M11 68H15M85 68H89M34 33H66"/>`,
+  n: `<path d="${shapes.n}"/>
+  <path fill="var(--stripe)" stroke-width="3" d="M47 15Q79 12 86 55L75 50L80 67L68 62Q65 26 47 15Z"/>
+  <path fill="none" stroke="var(--seam)" d="M48 44Q56 38 55 32M32 30L36 28M19 41L22 41"/>
+  <path fill="none" stroke="var(--stripe)" stroke-width="6" d="M31 19L50 20"/>
+  <path d="M21 71H78L86 87Q86 91 80 91H18Q13 91 14 86Z"/>
+  <path stroke="var(--stripe)" stroke-width="5" d="M24 81H76"/>`,
+  b: `<g transform="rotate(-25 50 50)">
+  <path fill="var(--stripe)" d="M13 63H86V78H75L73 70H58L56 79H46L44 70H28L26 78H16Z"/>
+  <path d="M7 57Q8 47 24 46L39 42Q48 37 53 20L65 19Q66 33 78 29L89 24Q94 39 92 61L88 68H19Q5 67 7 57Z"/>
+  <path stroke="var(--seam)" stroke-width="4" d="M46 35L57 40M39 42L50 47M52 27L62 32"/>
+  <path fill="var(--stripe)" stroke="none" d="M54 57Q73 52 85 34L85 47Q73 58 54 57Z"/>
+  <path fill="none" stroke-width="4" d="M8 57Q20 64 91 58"/>
+  </g>`,
+  q: `<path fill="none" stroke-width="13" d="M28 22H9Q9 51 35 51M72 22H91Q91 51 65 51"/>
+  <path fill="none" stroke="#ffcb4e" stroke-width="6" d="M28 22H9Q9 51 35 51M72 22H91Q91 51 65 51"/>
+  <path d="M43 52H57V67L68 76H32L43 67Z"/>
+  <path d="M22 13H78C78 47 67 60 50 60S22 47 22 13Z"/>
+  <path fill="#ffc632" stroke-width="3" d="M50 22L55 32L66 33L58 41L60 51L50 46L40 51L42 41L34 33L45 32Z"/>
+  <path d="M19 10H81V18H19ZM26 75H74L80 90H20Z"/>
+  <path stroke="var(--stripe)" d="M37 82H63"/>`,
+  k: `<path d="M32 73L10 47Q5 37 15 34Q20 33 29 44L24 19Q23 8 35 11L40 30L39 12Q40 1 52 6L55 29L56 15Q57 5 69 11L69 34L72 23Q76 15 85 21L84 51Q84 61 74 75V88H32Z"/>
+  <path fill="none" stroke="var(--stripe)" stroke-width="6" d="M35 42Q52 36 76 41M38 52Q55 46 72 51"/>
+  <path fill="none" stroke="var(--seam)" stroke-width="3" d="M28 23L35 22M43 16L50 15M59 19H66M75 30H81"/>
+  <rect x="26" y="69" width="54" height="23" rx="5" fill="#ffca43"/>
+  <path fill="none" stroke-width="5" d="M59 76A7 7 0 1 0 59 85"/>`,
+};
+function stadiumPiece(type, color) {
+  const shape =
+    type === "p"
+      ? football(color)
+      : `<g fill="url(#${color})" stroke="#091b39" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${squad[type]}</g>`;
+  return `<svg class="piece kit ${color}" viewBox="0 0 100 100" aria-hidden="true">${shape}</svg>`;
 }

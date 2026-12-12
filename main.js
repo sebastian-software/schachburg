@@ -425,18 +425,16 @@ function play(lan) {
       const short = m.isKingsideCastle();
       const origin = field((short ? "h" : "a") + m.to[1]);
       const rook = field((short ? "f" : "d") + m.to[1]);
-      rook
-        .querySelector("svg")
-        .animate(
-          [
-            {
-              transform:
-                "translateX(" + (origin.offsetLeft - rook.offsetLeft) + "px)",
-            },
-            { transform: "none" },
-          ],
-          { duration: 300, easing: "ease-out" },
-        );
+      rook.querySelector("svg").animate(
+        [
+          {
+            transform:
+              "translateX(" + (origin.offsetLeft - rook.offsetLeft) + "px)",
+          },
+          { transform: "none" },
+        ],
+        { duration: 300, easing: "ease-out" },
+      );
     }
     dest.style.zIndex = 3;
     dest.querySelector("svg").animate(
@@ -795,7 +793,7 @@ $("#style").onclick = () =>
         "pieces",
         "Figuren",
         {
-          team: "Fußball · Trikots und Bälle",
+          team: "Fußball · Stadionelf",
           pals: "Burgfreunde",
           ink: "Elfenbein und Tinte",
           berry: "Schnee und Brombeere",
@@ -813,6 +811,7 @@ $("#style").onclick = () =>
             (type, i) =>
               "<div>" +
               piece({ type, color: i % 2 ? "b" : "w" }, prefs.pieces) +
+              names[type] +
               "</div>",
           )
           .join(""));

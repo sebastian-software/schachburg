@@ -6,7 +6,7 @@ Schach für Computer und Smartphone mit Professor Hugo, fünf interaktiven Übun
 
 ## Fußball und erste Strategie
 
-Über die Farbpalette öffnet sich „Brett und Figuren“. „Anpfiff“ kombiniert das Flutlichtstadion mit Bällen und Trikots. Die Brustsymbole zeigen die Schachfiguren. „Burgfreunde“ kombiniert das Moosbrett mit Figuren mit Gesichtern. Brett und Figuren lassen sich auch einzeln zusammenstellen.
+Über die Farbpalette öffnet sich „Brett und Figuren“. „Anpfiff“ kombiniert das Flutlichtstadion mit der Stadionelf. Die Bauern sind Bälle, die Türme Tore und die Springer Pferde. Der Fußballschuh läuft diagonal wie ein Läufer. Die Dame ist der Pokal, der König der Torwarthandschuh mit Kapitänsbinde. Die Palette zeigt alle sechs Figuren mit ihren Schachnamen. „Burgfreunde“ kombiniert das Moosbrett mit Figuren mit Gesichtern. Brett und Figuren lassen sich auch einzeln zusammenstellen.
 
 Die Zuglupe bei Hugo oder unter „Neue Partie“ ist ein freiwilliges Training. Tippe auf eine Figur und ein Ziel. Hugo zeigt die mögliche Stellung, erklärt Angriffe und warnt vor unmittelbarem Matt. Mit „Ändern“ kannst du neu überlegen. Erst „Zug spielen“ führt den Zug aus. Hugo prüft kurze taktische Folgen und kann längere Kombinationen übersehen. Ab der ersten Vorschau bleibt die Partie auch nach Abschalten der Lupe ungewertet.
 
