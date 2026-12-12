@@ -1556,3 +1556,16 @@ body[data-theme="lake"] :is(.hill, #sky) {
   margin: 4px 0 6px;
   font-size: 1.05rem;
 }
+.offline {
+  text-align: center;
+  color: #a6f5da;
+}
+#offlineRetry[hidden] {
+  display: none;
+}
+#options #offlineRetry {
+  margin: 8px auto 0;
+  font-size: 1rem;
+  min-height: 40px;
+  padding: 0 12px;
+}

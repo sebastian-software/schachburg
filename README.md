@@ -6,13 +6,17 @@ Schach für Computer und Smartphone mit Professor Hugo, fünf interaktiven Übun
 
 ## Auf dem iPhone
 
-Öffne die Schachburg in Safari. Wähle „Teilen“ → „Zu Home-Bildschirm hinzufügen“, aktiviere „Als Web-App öffnen“ und tippe auf „Hinzufügen“. Die App startet dann ohne die Browserleisten. Zum Laden brauchst du weiterhin eine Internetverbindung. Lokal gespeicherte Daten können in der Web-App und in Safari getrennt sein.
+Öffne die Schachburg in Safari. Wähle „Teilen“ → „Zu Home-Bildschirm hinzufügen“, aktiviere „Als Web-App öffnen“ und tippe auf „Hinzufügen“. Die App startet dann ohne die Browserleisten. Öffne die App einmal über das neue Symbol mit Internetverbindung. Warte unter dem Zahnrad auf „Offline bereit“. Lokal gespeicherte Daten können in der Web-App und in Safari getrennt sein.
+
+Beim ersten Start speichert die App rund 6 MB auf dem Gerät. Danach funktionieren Partien, Stockfish, Hugo, Schachschule, Analyse, Designs und Musik ohne Netz. Lokale Profile funktionieren weiter. Der optionale Familienabgleich und externe Links brauchen eine Verbindung. Wenn iOS Website-Daten entfernt oder das Paket unvollständig ist, die App online öffnen und bei Bedarf „Erneut laden“ antippen.
+
+Der Produktionsbuild erzeugt einen Service Worker mit Prüfsummen für die Spieldateien. Er läuft über HTTPS oder auf localhost. Updates werden erst nach vollständiger Installation und nach dem Schließen alter Spielfenster aktiv. Zum Testen nach `npm run build` mit Playwright `node offline.test.mjs` ausführen.
 
 Auf dem Telefon öffnet die Schriftrolle den Zugverlauf. Tippe auf Hugos Sprechblase, um seinen ganzen Hinweis und in der Schachschule auch die Erklärung der Variante zu lesen.
 
 ## Musik und Geräusche
 
-Unter dem Zahnrad startet „Musik starten“ die Melodie. Auf iPhones ist „Musik über Geräteplayer“ voreingestellt. Regle die Lautstärke mit den Tasten des Geräts. Erst beim Abspielen lädt der Browser die passende MP3-Datei (etwa 310–420 KiB). Die fünf Aufnahmen der eigenen Komposition lassen sich mit Playwright, Chromium und FFmpeg über `node render-music.mjs` neu erzeugen.
+Unter dem Zahnrad startet „Musik starten“ die Melodie. Auf iPhones ist „Musik über Geräteplayer“ voreingestellt. Regle die Lautstärke mit den Tasten des Geräts. Die MP3-Dateien sind im Offline-Paket enthalten. Die fünf Aufnahmen der eigenen Komposition lassen sich mit Playwright, Chromium und FFmpeg über `node render-music.mjs` neu erzeugen.
 
 Bei ausgeschaltetem Geräteplayer spielt Web Audio die Komposition direkt im Browser. „Musik neu starten“ baut die Audioausgabe neu auf. Der Medienmodus kann andere Musik auf dem Gerät pausieren.
 
