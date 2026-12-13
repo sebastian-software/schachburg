@@ -29,6 +29,15 @@ export function react(svg, delay = 0) {
       { transform: "none" },
     ]);
   const type = svg.dataset.role;
+  if (svg.classList.contains("magic")) {
+    if (type === "n") tilt(".horse", "58% 76%", [0,-14,9,-4,0]);
+    else if (type === "b") perform(".wings", "50% 62%", 660,
+      [1,.44,1,.48,1].map(s => ({ transform: "scaleX(" + s + ")" })));
+    else if (type === "q") tilt(".fin", "77% 63%", [0,-32,8,-21,0]);
+    else if (type === "k") tilt(".coronet", "50% 29%", [0,-15,14,-4,0]);
+    else jump(".figureTop", type === "p" ? 11 : 4, 570);
+    return;
+  }
   if (svg.classList.contains("animal")) {
     const eye = svg.querySelector(".eyes");
     if (eye) {
@@ -168,11 +177,11 @@ export function gestures(board, quiet) {
     if (
       !active() ||
       document.querySelector("dialog[open]") ||
-      !board.querySelector(".animal,.kit") ||
+      !board.querySelector(".animal,.kit,.magic") ||
       !quiet()
     )
       return;
-    const figures = [...board.querySelectorAll(".animal,.kit")].filter(
+    const figures = [...board.querySelectorAll(".animal,.kit,.magic")].filter(
       (p) => p !== previous,
     );
     if (!figures.length) return;

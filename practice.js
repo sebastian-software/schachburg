@@ -1,4 +1,5 @@
 import { Chess } from "chess.js";
+import { advanced } from "./advanced.js";
 import { lessons } from "./analysis.js";
 
 export const chapters = [
@@ -77,6 +78,7 @@ export const chapters = [
     line: ["c7c8n"], arrows: [["c8e7","c8a7"]],
     notes: ["Eine Unterverwandlung! Der Springer gibt Schach und greift zugleich den Turm an. Eine Dame könnte das hier nicht."],
   },
+  ...advanced,
 ];
 
 export function topics(saved) {
@@ -116,7 +118,16 @@ export function reviewTopic(items) {
   return "tactics";
 }
 
-export function recommend(recent, learned) {
+export function recommend(recent, learned, elo = 1000) {
+  if (elo > 1000) {
+    const focus = {
+      protect: "defender", tactics: "doubleCheck", mate: "smother",
+      defend: "anastasia", center: "opposition", castle: "smother",
+    };
+    const pending = advanced.filter(c => !learned.includes(c.key));
+    const weight = c => recent.filter(t => focus[t] === c.key).length;
+    if (pending.length) return pending.sort((a,b) => weight(b) - weight(a))[0];
+  }
   const counts = new Map();
   for (const key of recent) {
     if (key && !learned.includes(key)) counts.set(key, (counts.get(key) || 0) + 1);
@@ -135,20 +146,33 @@ const prompts = {
   tactics: "Welche zwei Figuren könntest du mit einem Zug angreifen?",
 };
 
-export function guide(modal, name, recent, learned, play) {
-  const next = recommend(recent, learned);
+export function guide(modal, name, recent, learned, elo, play) {
+  const next = recommend(recent, learned, elo);
   const count = recent.filter((key) => key === next.key).length;
   const why = count && prompts[next.key]
     ? "Das Thema passt zu " + count + " von " + recent.length + " deiner letzten Computerpartien. " + prompts[next.key]
     : learned.length === chapters.length
       ? "Du hast alle Kapitel geschafft. Lass uns eine Idee wiederholen."
-      : "Probiere den Zug selbst, bevor du dir die Lösung anschaust.";
+      : advanced.includes(next)
+        ? "Denk drei Halbzüge voraus. Was spielst du, wie antwortet Schwarz und wie geht dein Plan dann weiter?"
+        : "Probiere den Zug selbst, bevor du dir die Lösung anschaust.";
   const list = () => modal("Hugos Schach-Guide", `
     <div class="explanation"><img src="./hugo.svg" alt="Hugo"><p id="welcome"></p></div>
     <button id="suggested">Jetzt üben · ${next.title}</button>
     <div class="guideHead">Nachschlagen <span>${learned.length} / ${chapters.length} gelöst</span></div>
+    <div class="guideTabs"><button class="quiet" id="basics">Grundlagen</button><button class="quiet" id="advanced">Über 1000 Elo</button></div>
     <div class="guideList">${chapters.map((c,i) =>
       '<button class="quiet" data-chapter="'+i+'"><span>'+(learned.includes(c.key) ? "✓" : i+1)+'</span>'+c.title+'<b>›</b></button>').join("")}</div>`, () => {
+    function group(higher) {
+      document.querySelector("#basics").setAttribute("aria-pressed", !higher);
+      document.querySelector("#advanced").setAttribute("aria-pressed", higher);
+      document.querySelectorAll("[data-chapter]").forEach(b => {
+        b.hidden = advanced.includes(chapters[Number(b.dataset.chapter)]) !== higher;
+      });
+    }
+    document.querySelector("#basics").onclick = () => group(false);
+    document.querySelector("#advanced").onclick = () => group(true);
+    group(advanced.includes(next));
     document.querySelector("#welcome").textContent =
       (name ? "Hallo " + name + "! " : "Hallo! ") + why;
     document.querySelector("#suggested").onclick = () => play(chapters.indexOf(next));
@@ -159,7 +183,7 @@ export function guide(modal, name, recent, learned, play) {
           <button id="tryChapter">Auf dem Brett ausprobieren</button>
           <button class="quiet" id="contents">Zur Kapitelübersicht</button>`, () => {
           document.querySelector("#tryChapter").onclick = () => play(i);
-          document.querySelector("#contents").onclick = list;
+          document.querySelector("#contents").onclick = () => { list(); group(advanced.includes(c)); };
         });
       };
     });

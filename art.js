@@ -1,3 +1,4 @@
+import { magicPiece } from "./aurora.js";
 import { festival } from "./festival.js";
 import { animal } from "./jungle.js";
 const shapes = {
@@ -17,6 +18,7 @@ const details = {
   r: "M34 38H66M32 62H68",
 };
 export function piece({ type: t, color: c }, set) {
+  if (set === "magic") return magicPiece(t, c);
   if (set === "festival") return festival(t, c);
   if (set === "monkeys") return animal(t, c);
   if (set === "team") return stadiumPiece(t, c);

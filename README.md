@@ -46,6 +46,10 @@ Du kannst Retro-Musik und Umgebung unabhängig voneinander aufdrehen. Der Dschun
 
 Alle drei Extras sind zunächst aus. Die Auswahl bleibt pro Profil in diesem Browser gespeichert. Beim nächsten Besuch startet der Klang nach der ersten Interaktion und verstummt bei ausgeblendetem Tab. Spieltöne, Jubel und Umgebung entstehen lokal per Web Audio.
 
+## Glitzerreich
+
+Über die Farbpalette → **Glitzerreich** wählst du die Regenbogenlagune mit Sternchen als Bauern, Kristallburgen als Türmen, Einhörnern als Springern, Waldelfen als Läufern, Meerjungfrauen als Damen und Elfenkönigen. Die beiden Seiten tragen rosa und türkise Streifen. Im Figurenmenü kannst du ihre Gesten ausprobieren. Die Musik kommt vom Bergsee. Bei eigenem Familienserver vor der Auswahl auch die API aktualisieren.
+
 ## Affenbande, Fußball und erste Strategie
 
 Über das Zahnrad oder die Farbpalette öffnest du „Brett und Figuren“. Mit „Affenbande“ geht es in den Dschungel. Der Gorilla mit der goldenen Krone ist der König. Die Affenchefin trägt als Dame eine rosa Krone mit Blüte. Kleine Schimpansen sind die Bauern, Elefanten die Türme, Hasen die Springer und Schlangen die Läufer. Die Farben von Himmel, Menüs und Schachschule passen sich dem gewählten Brett an.
@@ -96,7 +100,7 @@ Bei jedem Push auf main prüft GitHub Actions die Übungsstellungen, baut die Se
 
 ## Hugos Schachschule
 
-Unter **Doktorhut → Schach-Guide** findest du zehn kurze Kapitel mit Beispielen zum Nachspielen. Nach einer Computerpartie kannst du den Guide auch direkt im Abschlussfenster öffnen. Hugo schlägt anhand der letzten fünf Computerpartien ein Thema vor. „Mit Hugo besprechen“ kann den Vorschlag mit Stockfish verfeinern. Die Empfehlungen sind Übungsideen, keine sicheren Fehlerdiagnosen. Für ein Häkchen alle weißen Züge eines Kapitels selbst spielen. Die schwarze Antwort mit „Weiter“ anzeigen.
+Unter **Doktorhut → Schach-Guide** findest du zehn Grundlagen und sechs Kapitel unter **Über 1000 Elo**. Alle Kapitel sind frei zugänglich. Oberhalb von 1000 eigener Schachburg-Elo empfiehlt Hugo bevorzugt noch offene Kombinationen und Endspiele. Spiele Weiß, zeige die schwarze Antwort mit „Weiter“ an und finde den zweiten weißen Zug. Nach einer Computerpartie kannst du den Guide auch direkt im Abschlussfenster öffnen. Hugo schlägt anhand der letzten fünf Computerpartien ein Thema vor. „Mit Hugo besprechen“ kann den Vorschlag mit Stockfish verfeinern. Die Empfehlungen sind Übungsideen, keine sicheren Fehlerdiagnosen. Für ein Häkchen alle weißen Züge eines Kapitels selbst spielen. Die schwarze Antwort mit „Weiter“ anzeigen.
 
 Pro Profil bleiben dafür nur Themenkürzel und gelöste Kapitel auf diesem Gerät. Alte lokale Trainingsstellungen werden beim nächsten Speichern des Profils durch Themenkürzel ersetzt. Die aktuelle Partie bleibt wie bisher bis zur nächsten Partie lokal verfügbar. Der Guide braucht keine Serververbindung.
 

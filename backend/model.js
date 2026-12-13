@@ -36,9 +36,9 @@ const fields = {
   avatar: (n) => integer(n, avatars.length - 1),
   effects: (v) => typeof v === "boolean",
   explore: (v) => typeof v === "boolean",
-  theme: (s) => ["wood", "lake", "moss", "stadium", "jungle"].includes(s),
+  theme: (s) => ["wood", "lake", "moss", "stadium", "jungle", "aurora"].includes(s),
   pieces: (s) =>
-    ["ink", "berry", "gold", "team", "pals", "monkeys", "festival"].includes(s),
+    ["ink", "berry", "gold", "team", "pals", "monkeys", "festival", "magic"].includes(s),
   sound: (b) => typeof b === "boolean",
   tutor: (b) => typeof b === "boolean",
 };

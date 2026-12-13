@@ -358,7 +358,7 @@ export function gameAudio(onState) {
       unlock();
     },
     sync(prefs, gesture = false) {
-      settings = prefs;
+      settings = prefs.theme === "aurora" ? { ...prefs, theme: "lake" } : prefs;
       enabled = prefs.sound;
       if (gesture && enabled) unlock();
       else update();

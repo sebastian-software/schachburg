@@ -56,6 +56,13 @@ for (const mobile of [false, true]) {
     await shot("castle");
     await click("#style");
     await shot("teams");
+    await click("#aurora");
+    await p.reload();
+    await p.waitForSelector("#board .magic");
+    for (const side of ["w", "b"])
+      assert.equal(await p.locator("#board .magic." + side).count(), 16);
+    await click("#style");
+    assert.match(await p.innerText("#sample"), /Meerjungfrau/);
     await click("#festival");
     await shot("festival");
     assert.equal(await p.locator("#board .festival.w").count(), 16);
@@ -187,7 +194,7 @@ for (const mobile of [false, true]) {
     assert.match(await p.innerText("#sample"), /Schlange/);
     await shot("animals");
     const skies = new Set();
-    for (const theme of ["wood", "lake", "moss", "stadium", "jungle"]) {
+    for (const theme of ["wood", "lake", "moss", "stadium", "aurora", "jungle"]) {
       await p.selectOption("#theme", theme);
       skies.add(
         await p
@@ -195,7 +202,7 @@ for (const mobile of [false, true]) {
           .evaluate((el) => getComputedStyle(el).backgroundImage),
       );
     }
-    assert.equal(skies.size, 5);
+    assert.equal(skies.size, 6);
     for (const [type, part] of [
       ["r", "trunk"],
       ["n", "ears"],

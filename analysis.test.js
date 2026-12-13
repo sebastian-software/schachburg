@@ -137,3 +137,22 @@ for (const item of chapters) test("Guide · " + item.title, () => {
   if (item.key === "passant") assert.ok(!g.get("d5"));
   if (item.key === "pin") assert.equal(g.moves({square:"c6"}).length, 0);
 });
+
+test("Über 1000 Elo berücksichtigt Hugo bisherige Themen und gelöste Kapitel", () => {
+  assert.equal(recommend(["protect"], [], 1000).key, "protect");
+  assert.equal(recommend(["protect"], [], 1001).key, "defender");
+  assert.equal(recommend(["mate"], [], 1250).key, "smother");
+  assert.notEqual(recommend(["mate"], ["smother"], 1250).key, "smother");
+});
+test("Die neuen Mattaufgaben enden mit Matt, das Doppelschach hat zwei Angreifer", () => {
+  for (const c of chapters.filter(c => ["defender","smother","anastasia","doubleCheck"].includes(c.key))) {
+    const g = new Chess(c.fen);
+    g.move(c.line[0]);
+    if (c.key === "doubleCheck") assert.equal(g.attackers("e8","w").length, 2);
+    else {
+      g.move(c.line[1]);
+      g.move(c.line[2]);
+      assert.ok(g.isCheckmate());
+    }
+  }
+});

@@ -78,8 +78,7 @@ try {
   assert.doesNotMatch(await a.innerText("#family"), /Lokal/);
   await create(a, "Fuchs");
   await a.click("#style");
-  await a.selectOption("#theme", "lake");
-  await close(a);
+  await a.click("#aurora");
   await a.click("#school");
   await a.click("[data-s=e2]");
   await a.click("[data-s=e4]");
@@ -87,7 +86,8 @@ try {
   await sync(a);
   await connect(b);
   assert.match(await b.innerText("#family"), /Fuchs.*★ 1/s);
-  assert.equal(await b.getAttribute("body", "data-theme"), "lake");
+  assert.equal(await b.getAttribute("body", "data-theme"), "aurora");
+  assert.equal(await b.getAttribute("body", "data-pieces"), "magic");
   await create(b, "Tiger");
   await sync(b);
   await b.click("#profiles");

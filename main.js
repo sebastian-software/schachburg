@@ -35,6 +35,7 @@ import {
 } from "lucide";
 import { Chess } from "chess.js";
 import { chessClock, controls, clockText } from "./chess-clock.js";
+import { dreamSky, magicNames } from "./aurora.js";
 import { animalNames, jungle } from "./jungle.js";
 import { gestures, react } from "./gestures.js";
 import { piece, landscape } from "./art.js";
@@ -73,7 +74,7 @@ document.querySelectorAll("button[data-icon],h2[data-icon]").forEach((el) => {
 });
 $("#night").innerHTML =
   landscape() +
-  jungle() +
+  jungle() + dreamSky() +
   '<canvas id="stands"></canvas><canvas id="sky"></canvas>';
 import { ambience, resetEffects, sparkle } from "./effects.js";
 import { mission, preview } from "./discover.js";
@@ -102,7 +103,7 @@ function logTopic(key) {
   logged = true;
 }
 function openGuide() {
-  guide(modal, current().name, recent, learned, (i) => {
+  guide(modal, current().name, recent, learned, baseline(), (i) => {
     dialog.close();
     if (!study) openSchool(false, i);
     else study.chapter(i);
@@ -1257,7 +1258,7 @@ $("#arena").onclick = (e) => {
 $("#style").onclick = () =>
   modal(
     "Brett und Figuren",
-    '<div id="looks"><button id="matchDay"><span>⚽</span>Anpfiff</button><button id="monkeys"><span>🐵</span>Affenbande</button><button id="friends"><span>♞</span>Burgfreunde</button><button id="festival"><span>🌈</span>Farbenfest</button></div><div id="sample"></div><small id="tryGesture">Tippe eine Figur an, um sie in Bewegung zu sehen.</small>' +
+    '<div id="looks"><button id="aurora"><span>🦄</span>Glitzerreich ✦</button><button id="matchDay"><span>⚽</span>Anpfiff</button><button id="monkeys"><span>🐵</span>Affenbande</button><button id="friends"><span>♞</span>Burgfreunde</button><button id="festival"><span>🌈</span>Farbenfest</button></div><div id="sample"></div><small id="tryGesture">Tippe eine Figur an, um sie in Bewegung zu sehen.</small>' +
       select(
         "theme",
         "Brett",
@@ -1267,6 +1268,7 @@ $("#style").onclick = () =>
           moss: "Waldmoos",
           stadium: "Flutlichtstadion",
           jungle: "Dschungel",
+          aurora: "Regenbogenlagune",
         },
         prefs.theme,
       ) +
@@ -1278,6 +1280,7 @@ $("#style").onclick = () =>
           monkeys: "Tiere · Affenbande",
           pals: "Burgfreunde",
           festival: "Farbenfest",
+          magic: "Glitzerreich",
           ink: "Elfenbein und Tinte",
           berry: "Schnee und Brombeere",
           gold: "Gold und Ebenholz",
@@ -1295,7 +1298,7 @@ $("#style").onclick = () =>
               '<button class="demo" type="button">' +
               piece({ type, color: i % 2 ? "b" : "w" }, prefs.pieces) +
               names[type] +
-              (prefs.pieces === "monkeys"
+              (prefs.pieces === "magic" ? "<span>" + magicNames[type] + "</span>" : prefs.pieces === "monkeys"
                 ? "<span>" + animalNames[type] + "</span>"
                 : "") +
               "</button>",
@@ -1311,6 +1314,7 @@ $("#style").onclick = () =>
         render();
         dialog.close();
       }
+      $("#aurora").onclick = () => preset("aurora", "magic");
       $("#matchDay").onclick = () => preset("stadium", "team");
       $("#monkeys").onclick = () => preset("jungle", "monkeys");
       $("#festival").onclick = () => preset("lake", "festival");
@@ -1331,7 +1335,7 @@ $("#style").onclick = () =>
 $("#gear").onclick = () =>
   modal(
     "Einstellungen",
-    '<button id="designs">Brett und Figuren<br><small>🐵 Affenbande · ⚽ Anpfiff · 🌈 Farbenfest</small></button><button id="manage">Familienprofile</button>' +
+    '<button id="designs">Brett und Figuren<br><small>🦄 Glitzerreich · 🐵 Affenbande · ⚽ Anpfiff · 🌈 Farbenfest</small></button><button id="manage">Familienprofile</button>' +
       '<section class="offline"><strong id="offlineState" role="status"></strong><button class="quiet" id="offlineRetry" type="button" hidden>Erneut laden</button><small id="appVersion"></small><small id="updateStatus" role="status"></small><button type="button" class="quiet" id="updateApp" hidden>Auf Updates prüfen</button></section>' +
       `<section class="mixer">
         <label><input id="volume" type="checkbox" ${prefs.sound ? "checked" : ""}> Ton an</label>

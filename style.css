@@ -1802,3 +1802,66 @@ body[data-theme="lake"] :is(.hill, #sky) {
 .guidePage p, #welcome { line-height: 1.45; overflow-wrap: anywhere; }
 .guidePage h3 { margin: 1rem 0 .3rem; }
 #options #suggested { font-size: 1.1rem; padding: .6rem; }
+
+.guideTabs { display: flex; gap: .45rem; }
+#options .guideTabs button { flex: 1; font-size: .99rem; min-height: 42px; }
+#options .guideTabs [aria-pressed="true"] { background: var(--gold); color: #381934; }
+#options .guideList button[hidden] { display: none; }
+#options #looks #aurora {
+  grid-column: 1/-1;
+  background: linear-gradient(110deg,#4840ba,#ac2480 54%,#21569f);
+  border: 2px solid #ffbadf;
+  font-size: 1.07rem;
+  color: #fff;
+}
+body[data-theme="aurora"] {
+  --deep:#2c1956; --panel:#442577; --coach:#66378e; --control:#3d226d;
+  --action:#643494; --edge:#ae6cd2; --rim:#d996ed; --bot:#8a3885;
+  --veil:#211039bc; --light:#ffeced; --dark:#a38ad6;
+}
+body[data-pieces="magic"] {
+  --w1:#fff; --w2:#fffaf4; --w3:#ffb6d6;
+  --b1:#50549f; --b2:#262059; --b3:#160c3f;
+}
+.magic.w { --magic:#ff5299; --skin:#ffdaae; }
+.magic.b { --magic:#4cecf0; --skin:#d29a80; }
+#board .magic { width:95%; height:95%; overflow:visible; }
+#board .magic.b { filter:drop-shadow(0 1px 0 #77fdff) drop-shadow(0 3px 1px #35134c55); }
+body[data-theme="aurora"] #night {
+  background:radial-gradient(ellipse at 70% 68%,#64dcef,transparent 58%),
+    linear-gradient(#241354,#7448af 34%,#ff91c8 68%,#6335a6);
+  overflow:hidden;
+}
+#dreamSky,body[data-theme="aurora"] :is(.hill,.moon) { display:none; }
+body[data-theme="aurora"] #dreamSky { display:block; position:absolute; inset:0; }
+#dreamSky svg { position:absolute; filter:drop-shadow(0 0 5px #fff); }
+.prism {
+  position:absolute; inset:0;
+  background:radial-gradient(ellipse 66% 82% at 51% 99%,
+    transparent 78%,#ad74ff 79% 81%,#80d9ff 82% 84%,#80ffcf 85% 87%,
+    #fff498 88% 90%,#ffb070 91% 93%,#ff79bd 94% 96%,transparent 97%);
+  opacity:.8;
+}
+.foam {
+  position:absolute; inset:auto 0 0; height:40%;
+  background:radial-gradient(ellipse 17% 48% at 4% 90%,#ffe4fc 68%,transparent 70%),
+    radial-gradient(ellipse 18% 72% at 98% 82%,#f8e5ff 68%,transparent 70%),
+    radial-gradient(ellipse 24% 59% at 24% 100%,#ffccfc 68%,transparent 70%),
+    radial-gradient(ellipse 23% 64% at 80% 109%,#afdafa 68%,transparent 70%),
+    linear-gradient(transparent 50%,#dbb4fa);
+}
+body[data-theme="aurora"] #frame {
+  background: linear-gradient(130deg,#c74499,#7832a2 30%,#4439a0 60%,#157495);
+  box-shadow:inset 0 3px 1px #ffd0f6,inset 0 -3px #943fc2,0 5px #42165f,0 7px #281531,0 10px 32px #ff92ea77;
+}
+body[data-theme="aurora"] #board { box-shadow:0 0 0 3px #3c195f,0 0 12px #fbdbff; }
+body[data-theme="aurora"] .player { background:#271949df; padding-inline:8px; border-radius:14px; }
+@keyframes glint { 0%,100% { opacity:.24;transform:scale(.62) rotate(-18deg) } 48% { opacity:1;transform:scale(1.16) rotate(16deg) } }
+@media (prefers-reduced-motion:no-preference) {
+  body[data-fx="on"] #dreamSky svg { animation:glint 3.8s ease-in-out infinite; }
+  body[data-fx="on"][data-theme="aurora"] #board :is(.last,.selected)::before {
+    content:"✦"; position:absolute; top:1%; right:3%; z-index:3; color:#fff9b0;
+    font-size:clamp(12px,2.4cqw,26px); text-shadow:0 0 5px #ed23c7;
+    animation:glint 1.7s ease-in-out infinite; pointer-events:none;
+  }
+}
