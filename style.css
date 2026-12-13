@@ -1779,3 +1779,26 @@ body[data-theme="lake"] :is(.hill, #sky) {
   text-align: right;
   color: var(--gold);
 }
+
+.guideHead, .guideList button {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+}
+.guideHead {
+  justify-content: space-between;
+  font-weight: 800;
+}
+.guideHead span, .guidePage h3, .guideList span { color: var(--gold); }
+.guideList { display: grid; gap: .45rem; }
+#options .guideList button {
+  text-align: left;
+  min-height: 46px;
+  padding: .5rem .85rem;
+  font-size: 1.05rem;
+}
+.guideList span { width: 1.4rem; text-align: center; }
+.guideList b { margin-left: auto; }
+.guidePage p, #welcome { line-height: 1.45; overflow-wrap: anywhere; }
+.guidePage h3 { margin: 1rem 0 .3rem; }
+#options #suggested { font-size: 1.1rem; padding: .6rem; }

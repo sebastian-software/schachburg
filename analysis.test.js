@@ -82,7 +82,7 @@ test("Die Affenbande und der Affenavatar werden im Profil gespeichert", () => {
 });
 
 import { target, soften, variations } from "./strength.js";
-import { exercise, exercises } from "./practice.js";
+import { chapters, recommend, reviewTopic, topics, gameTopic } from "./practice.js";
 test("Adaptive Ziele halten die Grenzen der Spielstufen ein", () => {
   assert.deepEqual(
     ["relaxed", "equal", "challenge", "sf"].map((m) => target(m, 1000)),
@@ -113,17 +113,27 @@ test("Schwächere Stufen verzeihen häufiger Fehler", () => {
   }
   assert.equal(prev, 0);
 });
-test("Hugo merkt sich die Mattgefahr und verwirft ungültige Übungen", () => {
-  const fen = new Chess().fen();
-  const task = exercise([{ fen, loss: 90000, danger: true, line: ["e2e4"] }]);
-  assert.equal(exercise([{ loss: 40 }]), null);
-  const tasks = exercises([
-    task,
-    null,
-    task,
-    { topic: "mate", fen, line: ["a1h8"] },
-  ]);
-  assert.equal(tasks.length, 2);
-  assert.match(tasks[0].summary, /2 von 4/);
-  assert.equal(tasks[0].title, "König schützen");
+test("Guide keeps only topic keys and prioritizes unlearned patterns", () => {
+  const recent = topics([{ topic: "defend", fen: "discard", line: ["e2e4"] }, null, "protect", "protect", "invalid", "mate"]);
+  assert.deepEqual(recent, ["defend", null, "protect", "protect", null]);
+  assert.equal(recommend(recent, []).key, "protect");
+  assert.equal(recommend(recent, ["protect"]).key, "defend");
+  assert.equal(reviewTopic([{loss: 90000, danger: true}]), "defend");
+  assert.equal(reviewTopic([{loss: 40}]), null);
+  const g = new Chess();
+  for (const move of ["f3","e5","g4","Qh4#"]) g.move(move);
+  assert.equal(gameTopic(g.history({verbose:true}), "w"), "defend");
+  assert.notEqual(gameTopic(g.history({verbose:true}), "b"), "defend");
+});
+
+for (const item of chapters) test("Guide · " + item.title, () => {
+  const g = new Chess(item.fen);
+  assert.equal(item.line.length, item.notes.length);
+  for (const lan of item.line) {
+    assert.ok(!g.isGameOver());
+    assert.equal(g.move(lan).lan, lan);
+  }
+  if (item.key === "promotion") assert.ok(g.inCheck() && g.isAttacked("a7", "w"));
+  if (item.key === "passant") assert.ok(!g.get("d5"));
+  if (item.key === "pin") assert.equal(g.moves({square:"c6"}).length, 0);
 });

@@ -10,7 +10,7 @@ import { junior } from "./junior.js";
 import { narrator } from "./narrator.js";
 import { bindOffline } from "./offline.js";
 import { gameAudio } from "./soundtrack.js";
-import { exercise, exercises } from "./practice.js";
+import { chapters, guide, topics, gameTopic, reviewTopic } from "./practice.js";
 import "@fontsource/fredoka/latin-600.css";
 import "@fontsource/nunito/latin-700.css";
 import "@fontsource/nunito/latin-800.css";
@@ -97,21 +97,40 @@ let study, plan;
 const exploring = () => prefs.explore && prefs.tutor;
 
 const view = () => study?.board || plan?.board || game;
-function openSchool(reviewNow = false) {
+function logTopic(key) {
+  recent = [key, ...recent].slice(0, 5);
+  logged = true;
+}
+function openGuide() {
+  guide(modal, current().name, recent, learned, (i) => {
+    dialog.close();
+    if (!study) openSchool(false, i);
+    else study.chapter(i);
+  });
+}
+function openSchool(reviewNow = false, chapter) {
   pauseClock();
   dialog.close();
   clear();
   drag = null;
   study = school({
     stars: current().stars,
-    personal: exercises(recent),
+    personal: chapters,
+    openGuide,
+    mastered(key) {
+      if (!learned.includes(key)) {
+        learned.push(key);
+        save();
+      }
+    },
     remember(items) {
       if (!friend() && !reviewed) {
-        recent = [exercise(items), ...recent].slice(0, 5);
+        const key = reviewTopic(items);
+        if (!logged) logTopic(key || gameTopic(history(), prefs.human));
+        else if (key && (key !== "tactics" || !recent[0])) recent[0] = key;
         reviewed = true;
         save();
       }
-      return exercises(recent);
     },
     solve,
     moves: end() && game.history().length >= 2 ? history() : [],
@@ -129,7 +148,7 @@ function openSchool(reviewNow = false) {
       respond();
     },
   });
-  study.start();
+  study.start(chapter);
   window.scrollTo(0, 0);
 }
 $("#school").onclick = () => openSchool(!!end());
@@ -161,7 +180,7 @@ const audio = gameAudio(musicStatus),
   tone = audio.tone;
 const game = new Chess();
 let clock, ticker, deferredReply;
-let prefs, training, result, guestRating, recent, reviewed, journey, lastRead;
+let prefs, training, result, guestRating, recent, reviewed, logged, learned, journey, lastRead;
 const matchVoice = matchSpeech(voice);
 const playedComments = new Map();
 function speakComment(kind) {
@@ -282,7 +301,9 @@ function restore() {
   lastRead = null;
   const saved = localGame();
   journey = saved.journey ?? { stars: [], retry: [] };
-  recent = Array.isArray(saved.recent) ? saved.recent.slice(0, 5) : [];
+  recent = topics(saved.recent);
+  learned = chapters.filter((c) => Array.isArray(saved.learned) && saved.learned.includes(c.key)).map((c) => c.key);
+  logged = !!saved.logged;
   reviewed = !!saved.reviewed;
   guestRating = {
     elo: saved.guestElo ?? 1000,
@@ -342,6 +363,8 @@ function save() {
     journey,
     moves: game.history(),
     recent,
+    learned,
+    logged,
     reviewed,
     guestElo: guestRating.elo,
     guestHistory: guestRating.eloHistory,
@@ -367,6 +390,7 @@ function save() {
 }
 function finish() {
   if (friend() || result) return;
+  if (!logged) logTopic(gameTopic(history(), prefs.human));
   if (training) {
     result = "Training · Elo unverändert";
     return;
@@ -749,9 +773,11 @@ function gameOverDialog() {
       (game.history().length >= 2
         ? '<button id="reviewGame">Mit Hugo besprechen</button>'
         : "") +
-      '<button id="again">Neue Partie</button>',
+      '<button id="again">Neue Partie</button>' +
+      (friend() ? "" : '<button id="afterGuide" class="quiet">Hugos Schach-Guide</button>'),
     () => {
       $("#again").onclick = setup;
+      if ($("#afterGuide")) $("#afterGuide").onclick = openGuide;
       if ($("#reviewGame")) $("#reviewGame").onclick = () => openSchool(true);
     },
   );
@@ -969,6 +995,8 @@ board.onclick = (e) => {
 $("#undo").onclick = () => {
   clear();
   training = true;
+  if (logged) recent.shift();
+  logged = false;
   reviewed = false;
   result = "";
   game.undo();
@@ -1195,6 +1223,7 @@ function setup() {
         clear();
         game.reset();
         training = false;
+        logged = false;
         reviewed = false;
         result = "";
         prefs.mode = mode.value;

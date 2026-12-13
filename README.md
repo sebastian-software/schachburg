@@ -96,7 +96,9 @@ Bei jedem Push auf main prüft GitHub Actions die Übungsstellungen, baut die Se
 
 ## Hugos Schachschule
 
-Nach „Mit Hugo besprechen“ speichert die Schachschule für die letzten fünf besprochenen Computerpartien pro Profil lokal jeweils höchstens eine Übung. „Aus deinen Partien“ erscheint, sobald Hugo eine Stellung mit mindestens einem Bauernwert Bewertungsverlust gefunden hat. Die Übungen bleiben auf diesem Gerät und zählen keine Sterne.
+Unter **Doktorhut → Schach-Guide** findest du zehn kurze Kapitel mit Beispielen zum Nachspielen. Nach einer Computerpartie kannst du den Guide auch direkt im Abschlussfenster öffnen. Hugo schlägt anhand der letzten fünf Computerpartien ein Thema vor. „Mit Hugo besprechen“ kann den Vorschlag mit Stockfish verfeinern. Die Empfehlungen sind Übungsideen, keine sicheren Fehlerdiagnosen. Für ein Häkchen alle weißen Züge eines Kapitels selbst spielen. Die schwarze Antwort mit „Weiter“ anzeigen.
+
+Pro Profil bleiben dafür nur Themenkürzel und gelöste Kapitel auf diesem Gerät. Alte lokale Trainingsstellungen werden beim nächsten Speichern des Profils durch Themenkürzel ersetzt. Die aktuelle Partie bleibt wie bisher bis zur nächsten Partie lokal verfügbar. Der Guide braucht keine Serververbindung.
 
 Über den Doktorhut öffnest du fünf Übungen. Du kannst direkt auf dem Brett ziehen oder die Lösung schrittweise ansehen. Nach der Antwort des Gegners kannst du auch den nächsten eigenen Zug ausprobieren. Sterne für selbst gespielte erste Züge werden im jeweiligen Profil gespeichert. Eine laufende Partie pausiert während der Übungen.
 

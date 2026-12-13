@@ -1,72 +1,168 @@
 import { Chess } from "chess.js";
-const topics = {
-  defend: ["König schützen", "Wie kannst du die Mattgefahr abwenden?"],
-  mate: ["Matt finden", "Ein Matt ist möglich. Wie beginnt dein Angriff?"],
-  protect: [
-    "Figuren sichern",
-    "Dein damaliger Zug erlaubte einen Schlag ohne direkten Rückschlag. Was kannst du besser spielen?",
-  ],
-  tactics: [
-    "Chancen erkennen",
-    "Prüfe Schachgebote, Schlagzüge und Drohungen. Welche Idee findest du?",
-  ],
-};
+import { lessons } from "./analysis.js";
 
-export function exercise(items) {
-  const key = items.reduce(
-    (best, item) =>
-      item.loss >= 100 && (!best || item.loss > best.loss) ? item : best,
-    null,
-  );
-  if (!key) return null;
-  const { fen, line, consequence, danger, attack } = key;
-  let topic = "tactics";
-  if (danger) topic = "defend";
-  else if (attack) topic = "mate";
-  else if (consequence.length >= 2) {
-    const board = new Chess(fen);
-    const move = board.move(consequence[0]);
-    const reply = board.move(consequence[1]);
-    if (
-      !move.captured &&
-      reply.captured &&
-      reply.captured !== "p" &&
-      !board
-        .moves({ verbose: true })
-        .some((m) => m.captured && m.to === reply.to)
-    )
-      topic = "protect";
-  }
-  return { topic, fen, line: line.slice(0, 3) };
+export const chapters = [
+  {
+    key: "protect", title: "Figuren sichern",
+    rule: "Was greift der letzte Zug an? Suche zuerst die bedrohte Figur. Du kannst sie wegziehen, decken oder den Angreifer schlagen.",
+    example: "Der schwarze Turm auf A8 zielt auf deinen Läufer. Bring ihn auf die lange Diagonale A1–H8 und gib dabei Schach.",
+    fen: "r6k/8/8/B7/8/8/8/6K1 w - - 0 1",
+    ask: "Rette den Läufer auf A5 mit einem Schachgebot.",
+    hint: "Auf C3 steht dein Läufer sicher und sieht bis zum König.",
+    line: ["a5c3"], arrows: [["c3h8"]],
+    notes: ["Jetzt greift der Läufer den König an. Schwarz muss auf das Schach reagieren. So hast du beim Retten gleich Zeit gewonnen."],
+  },
+  {
+    ...lessons[0], key: "center",
+    rule: "D4, E4, D5 und E5 sind das Zentrum. Von dort erreichen deine Figuren schnell beide Seiten des Bretts.",
+    example: "Mit E2–E4 öffnest du Wege für Läufer und Dame. Antwortet Schwarz mit E7–E5, greift Springer G1–F3 den Bauern an. Diese drei Züge beginnen viele offene Partien.",
+  },
+  {
+    ...lessons[1], key: "castle", title: "Die Rochade",
+    rule: "Zieh den König zwei Felder zum Turm. Der Turm springt auf die andere Seite des Königs. Beide dürfen noch nie gezogen haben. Dazwischen muss alles frei sein.",
+    example: "Kurz geht der weiße König von E1 nach G1, lang nach C1. Er darf weder im Schach stehen noch über ein angegriffenes Feld ziehen oder dort landen. Der Turm darf angegriffen sein.",
+  },
+  {
+    key: "defend", title: "König schützen",
+    rule: "Prüfe bei Schach drei Auswege. Kannst du den Angreifer schlagen, die Angriffslinie blockieren oder mit dem König ausweichen? Gegen ein Springerschach hilft Dazwischenziehen nie.",
+    example: "Die schwarze Dame schaut von H4 über G3 und F2 auf E1. Ein Bauer kann die Linie unterbrechen und dabei die Dame angreifen.",
+    fen: "rnb1kbnr/pppp1ppp/8/4p3/7q/P4P2/1PPPP1PP/RNBQKBNR w KQkq - 1 3",
+    ask: "Schach! Welcher Bauer kann sich vor die Dame stellen und sie gleichzeitig angreifen?",
+    hint: "Schau auf den Bauern auf G2.",
+    line: ["g2g3"], arrows: [["g3h4"]],
+    notes: ["Auf G3 blockiert dein Bauer die Diagonale. Die Dame kann ihn zwar schlagen, aber dann schlägt dein Bauer von H2 zurück."],
+  },
+  {
+    ...lessons[2], key: "tactics",
+    rule: "Eine Figur greift zwei Ziele gleichzeitig an. Besonders stark ist eine Gabel mit Schach, weil der Gegner zuerst seinen König retten muss.",
+    example: "Suche zuerst die beiden Ziele. Hier stehen König und Turm auf E8 und A8. Von welchem Feld erreicht ein Springer beide?",
+  },
+  {
+    key: "pin", title: "Die Fesselung",
+    rule: "Steht eine Figur vor ihrem König in der Angriffslinie, darf sie den König nicht freigeben. Vor der Dame könnte sie wegziehen, aber das kann teuer werden.",
+    example: "Ein Läufer auf B5 schaut über C6 und D7 nach E8. Solange der schwarze König dort steht, darf der Springer auf C6 nicht wegspringen.",
+    fen: "4k3/8/2n5/8/8/8/5P2/4KB2 w - - 0 1",
+    ask: "Fessle den Springer auf C6 mit deinem Läufer an den König.",
+    hint: "Verlängere die Linie von E8 über C6 bis B5.",
+    line: ["f1b5"], arrows: [["b5c6","c6e8"]],
+    notes: ["Der Springer kann nicht ziehen. Sonst stünde sein König im Schach. Anders als beim Spieß steht hier der König hinten."],
+  },
+  {
+    ...lessons[3], key: "skewer",
+    rule: "Beim Spieß greifst du die wertvollere Figur vorne an. Weicht sie aus, kannst du die Figur dahinter schlagen.",
+    example: "Der König steht vor der Dame auf der siebten Reihe. Gib mit dem Turm von der Seite Schach und beobachte, welche Linie frei wird.",
+  },
+  {
+    ...lessons[4], key: "mate",
+    rule: "Beim Grundreihenmatt sperren die eigenen Figuren den König am Brettrand ein. Ein Turm oder eine Dame gibt von der Seite Schach.",
+    example: "Prüfe vor dem Angriff, ob der König fliehen kann oder eine Figur dazwischenziehen oder deinen Turm schlagen kann. Fehlen alle drei Auswege, ist es Matt.",
+  },
+  {
+    key: "passant", title: "En passant",
+    rule: "Ein gegnerischer Bauer zieht beim ersten Zug zwei Felder und landet direkt neben deinem Bauern. Nur im unmittelbar folgenden Zug darfst du ihn so schlagen, als wäre er nur ein Feld gezogen.",
+    example: "Schwarz hat gerade D7–D5 gespielt. Dein Bauer zieht von E5 nach D6. Der schwarze Bauer verschwindet von D5. Wie bei jedem Zug muss dein König sicher bleiben.",
+    fen: "6k1/8/8/3pP3/8/8/8/6K1 w - d6 0 2",
+    ask: "Schwarz zog gerade D7–D5. Wie schlägst du im Vorbeigehen?",
+    hint: "Auf D6 ist der schwarze Bauer vorbeigekommen.",
+    line: ["e5d6"], arrows: [["e5d6"]],
+    notes: ["Dein Bauer steht auf D6. Das leere Zielfeld ist die Besonderheit beim Schlagen en passant."],
+  },
+  {
+    key: "promotion", title: "Die Umwandlung",
+    rule: "Auf der letzten Reihe wird ein Bauer sofort zu Dame, Turm, Läufer oder Springer. Du darfst auch eine zweite Dame wählen.",
+    example: "Meistens ist die Dame am stärksten. Hier kann nur ein Springer von C8 aus gleichzeitig König und Turm angreifen.",
+    fen: "8/r1P1k3/8/8/8/8/8/6K1 w - - 0 1",
+    ask: "Verwandle den Bauern mit einer Gabel gegen König und Turm.",
+    hint: "Wähle auf C8 den Springer.",
+    line: ["c7c8n"], arrows: [["c8e7","c8a7"]],
+    notes: ["Eine Unterverwandlung! Der Springer gibt Schach und greift zugleich den Turm an. Eine Dame könnte das hier nicht."],
+  },
+];
+
+export function topics(saved) {
+  return Array.isArray(saved) ? saved.slice(0, 5).map((entry) => {
+    const key = entry?.topic ?? entry;
+    return chapters.some((c) => c.key === key) ? key : null;
+  }) : [];
 }
 
-export function exercises(recent) {
-  const tasks = [];
-  for (const item of recent) {
-    if (!item || !Object.hasOwn(topics, item.topic)) continue;
-    const { fen, topic, line } = item;
-    try {
-      const board = new Chess(fen);
-      if (!Array.isArray(line) || !line.length || line.length > 3) continue;
-      for (const lan of line) if (board.move(lan).lan !== lan) throw Error();
-      const [title, question] = topics[topic];
-      const count = recent.filter((t) => t?.topic === topic).length;
-      tasks.push({
-        title,
-        fen,
-        line,
-        ask: question,
-        hint: "Schau auf " + line[0].slice(0, 2) + ".",
-        summary:
-          "Schwerpunkt in " +
-          count +
-          " von " +
-          recent.length +
-          " besprochenen Partien. Probiere einen Zug auf dem Brett.",
-      });
-    } catch {
-      continue;
-    }
+// A training suggestion, never a verdict on a sacrifice.
+export function gameTopic(moves, side) {
+  const opponent = moves.filter((m) => m.color !== side);
+  if (opponent.at(-1)?.san.endsWith("#")) return "defend";
+  if (opponent.some((m) => m.captured && m.captured !== "p" &&
+    !new Chess(m.after).moves({ verbose: true }).some((r) => r.captured && r.to === m.to)))
+    return "protect";
+  const opening = moves.filter((m) => m.color === side).slice(0, 10);
+  if (opening.length >= 6 && !opening.slice(0, 6).some((m) => ["b","n"].includes(m.piece)))
+    return "center";
+  if (opening.length === 10 && !opening.some((m) => m.san.startsWith("O-O")))
+    return "castle";
+  return null;
+}
+
+export function reviewTopic(items) {
+  const key = items.reduce((best, item) =>
+    item.loss >= 100 && (!best || item.loss > best.loss) ? item : best, null);
+  if (!key) return null;
+  if (key.danger) return "defend";
+  if (key.attack) return "mate";
+  if (key.consequence?.length >= 2) {
+    const board = new Chess(key.fen);
+    const move = board.move(key.consequence[0]);
+    const reply = board.move(key.consequence[1]);
+    if (!move.captured && gameTopic([reply], move.color) === "protect") return "protect";
   }
-  return tasks;
+  return "tactics";
+}
+
+export function recommend(recent, learned) {
+  const counts = new Map();
+  for (const key of recent) {
+    if (key && !learned.includes(key)) counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  const favorite = [...counts].sort((a,b) => b[1] - a[1])[0];
+  const key = favorite?.[0] ?? chapters.find((c) => !learned.includes(c.key))?.key ?? recent.find(Boolean) ?? "protect";
+  return chapters.find((c) => c.key === key);
+}
+
+const prompts = {
+  protect: "Frag dich nach jedem gegnerischen Zug, welche deiner Figuren jetzt angegriffen ist.",
+  defend: "Bevor du ziehst, schau kurz nach, wo dein Gegner Schach geben könnte.",
+  castle: "Schau in der Eröffnung, wie du den Weg für die Rochade frei bekommst.",
+  center: "Versuch in den ersten Zügen, mit Springern und Läufern die Mitte anzugreifen.",
+  mate: "Prüfe bei jedem Schachgebot, wohin der König noch fliehen kann.",
+  tactics: "Welche zwei Figuren könntest du mit einem Zug angreifen?",
+};
+
+export function guide(modal, name, recent, learned, play) {
+  const next = recommend(recent, learned);
+  const count = recent.filter((key) => key === next.key).length;
+  const why = count && prompts[next.key]
+    ? "Das Thema passt zu " + count + " von " + recent.length + " deiner letzten Computerpartien. " + prompts[next.key]
+    : learned.length === chapters.length
+      ? "Du hast alle Kapitel geschafft. Lass uns eine Idee wiederholen."
+      : "Probiere den Zug selbst, bevor du dir die Lösung anschaust.";
+  const list = () => modal("Hugos Schach-Guide", `
+    <div class="explanation"><img src="./hugo.svg" alt="Hugo"><p id="welcome"></p></div>
+    <button id="suggested">Jetzt üben · ${next.title}</button>
+    <div class="guideHead">Nachschlagen <span>${learned.length} / ${chapters.length} gelöst</span></div>
+    <div class="guideList">${chapters.map((c,i) =>
+      '<button class="quiet" data-chapter="'+i+'"><span>'+(learned.includes(c.key) ? "✓" : i+1)+'</span>'+c.title+'<b>›</b></button>').join("")}</div>`, () => {
+    document.querySelector("#welcome").textContent =
+      (name ? "Hallo " + name + "! " : "Hallo! ") + why;
+    document.querySelector("#suggested").onclick = () => play(chapters.indexOf(next));
+    document.querySelectorAll("[data-chapter]").forEach((button) => {
+      button.onclick = () => {
+        const i = Number(button.dataset.chapter), c = chapters[i];
+        modal(c.title, `<div class="guidePage"><p>${c.rule}</p><h3>Am Brett</h3><p>${c.example}</p></div>
+          <button id="tryChapter">Auf dem Brett ausprobieren</button>
+          <button class="quiet" id="contents">Zur Kapitelübersicht</button>`, () => {
+          document.querySelector("#tryChapter").onclick = () => play(i);
+          document.querySelector("#contents").onclick = list;
+        });
+      };
+    });
+  });
+  list();
 }

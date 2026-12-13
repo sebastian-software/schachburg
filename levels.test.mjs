@@ -54,6 +54,8 @@ for (const mobile of [false, true]) {
     await p.reload();
     await p.click("#school");
     await p.click("#personal");
+    assert.match(await p.innerText("#suggested"), /König schützen/);
+    await p.click("#suggested");
     assert.match(await p.textContent("#pick option:checked"), /König schützen/);
     await p.click("#forward");
     await p.click("#leave");
@@ -62,9 +64,17 @@ for (const mobile of [false, true]) {
     await p.reload();
     await p.click("#school");
     await p.click("#personal");
-    await p.click(".speech .readMore");
-    assert.match(await p.innerText("#options"), /1 von 1/);
-    await p.click("form button");
+    assert.match(await p.innerText("#welcome"), /1 von 1/);
+    await p.click("#suggested");
+    await p.click("[data-s=g2]");
+    await p.click("[data-s=g3]");
+    await p.click("#personal");
+    assert.match(await p.innerText(".guideHead"), /1 \/ 10/);
+    await p.click('[data-chapter="8"]');
+    await p.click("#tryChapter");
+    await p.click("[data-s=e5]");
+    await p.click("[data-s=d6]");
+    assert.match(await p.innerText(".speech p"), /en passant/);
     await p.click("#leave");
     await p.evaluate(() => {
       localStorage["schachburg.game.guest"] = JSON.stringify({
