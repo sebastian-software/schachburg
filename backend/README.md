@@ -76,3 +76,7 @@ Alternativ zum Node-Dienst kann ein Standalone-Skript die beiden Routen bedienen
 2. Im Projektstamm `npm ci` und `npm run build:edge` ausführen. Die Datei `backend/dist/schachburg.js` enthält keine Zugangsdaten.
 3. Im Standalone-Skript die beiden [Secrets](https://bunny.net/docs/scripting/secrets) `DATABASE_URL` (direkte PlanetScale-Postgres-URI der eingeschränkten Rolle) und `FAMILY_CODES` (JSON ohne äußere Shell-Anführungszeichen) setzen. Den erzeugten Code im Editor bereitstellen. Die für diese Installation erlaubte Origin steht in `bunny.ts`.
 4. Die HTTPS-Basisadresse ohne Pfad im Familienmenü verwenden. Zugriffe auf die Datenbank entstehen erst nach erfolgreicher Authentifizierung. Die Anfragegrenzen gelten pro laufender Edge-Instanz, kein kontoweites Kostenlimit. Auch abgelehnte Anfragen können Bunny-Nutzung verursachen.
+
+### Veröffentlichung über GitHub Actions
+
+Der Workflow „Schachburg API on Bunny“ veröffentlicht Änderungen an Backend, Paketdateien oder Workflow auf `main`. Er lässt sich dort auch manuell starten. Der Build prüft die API und das fertige Skript. Ein separater Job lädt das geprüfte Bundle mit dem Organisationssecret `BUNNY_API_KEY` hoch und vermerkt den Commit bei der Veröffentlichung. Die beiden Laufzeit-Secrets bleiben bei Bunny. Schemaänderungen vor dem Deployment separat einspielen.
