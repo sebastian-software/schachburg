@@ -185,3 +185,26 @@ test("Die Merkbilder zeigen nur die beabsichtigten Figuren der eigenen Seite", (
     if (c.key === "shortHorns") assert.ok(board.isAttacked("f7", "w"));
   }
 });
+
+import { traps } from "./traps.js";
+test("Jede Abwehr verhindert das Matt der passenden Angriffsübung", () => {
+  const defenses = traps.filter(c => c.failure);
+  assert.equal(defenses.length, 3);
+  for (const defense of defenses) {
+    const attack = traps.find(c => c.key === defense.partner);
+    assert.equal(attack.partner, defense.key);
+    const safe = new Chess(defense.fen);
+    const missed = new Chess(defense.fen);
+    const attacker = new Chess(attack.fen);
+    assert.notEqual(safe.turn(), attacker.turn());
+    for (const move of defense.line) {
+      safe.move(move);
+      assert.ok(!safe.isGameOver());
+      assert.ok(!safe.moves().some(san => san.endsWith("#")));
+    }
+    for (const move of defense.failure.line) missed.move(move);
+    for (const move of attack.line) attacker.move(move);
+    assert.ok(attacker.isCheckmate());
+    assert.equal(missed.fen(), attacker.fen());
+  }
+});

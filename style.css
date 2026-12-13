@@ -1891,3 +1891,6 @@ body[data-theme="aurora"] .player { background:#271949df; padding-inline:8px; bo
 .patternBoard .shade { background: var(--dark); }
 .patternBoard .piece { filter: drop-shadow(0 1px 1px #35190654); }
 #board .patternGoal { box-shadow: inset 0 0 0 3px #167263, inset 0 0 0 5px #8fffea; }
+
+#options .guideTabs #traps { grid-column: 1 / -1; color: var(--gold); }
+#options .guideTabs #traps[aria-pressed="true"] { color: #381934; }

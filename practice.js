@@ -1,4 +1,5 @@
 import { Chess } from "chess.js";
+import { traps } from "./traps.js";
 import { patterns, diagram } from "./patterns.js";
 import { openings } from "./openings.js";
 import { advanced } from "./advanced.js";
@@ -83,6 +84,7 @@ export const chapters = [
   ...advanced,
   ...openings,
   ...patterns,
+  ...traps,
 ];
 
 export function topics(saved) {
@@ -150,7 +152,7 @@ const prompts = {
   tactics: "Welche zwei Figuren könntest du mit einem Zug angreifen?",
 };
 
-const section = c => c.pattern ? "patterns" : c.opening ? "openings" : advanced.includes(c) ? "advanced" : "basics";
+const section = c => c.trap ? "traps" : c.pattern ? "patterns" : c.opening ? "openings" : advanced.includes(c) ? "advanced" : "basics";
 const color = c => c.fen.split(" ")[1] === "b" ? "Schwarz" : "Weiß";
 export function guide(modal, name, recent, learned, elo, play, chapter) {
   const next = recommend(recent, learned, elo);
@@ -171,6 +173,7 @@ export function guide(modal, name, recent, learned, elo, play, chapter) {
       <button class="quiet" id="patterns">Merkbilder</button>
       <button class="quiet" id="openings">Eröffnungen</button>
       <button class="quiet" id="advanced">Über 1000 Elo</button>
+      <button class="quiet" id="traps">Eröffnungsfallen</button>
     </div>
     <div id="openingIntro" hidden>
       <p>Wer kontrolliert die Mitte? Welche Figur kann mitspielen? Wie kommt mein König in Sicherheit?</p>
@@ -178,18 +181,20 @@ export function guide(modal, name, recent, learned, elo, play, chapter) {
     </div>
     <div class="guideList">${chapters.map((c,i) =>
       '<button class="quiet" data-chapter="'+i+'"><span>'+(learned.includes(c.key) ? "✓" : c.icon ?? i+1)+'</span>'+c.title+
-      (c.opening || c.pattern ? '<small>'+color(c)+'</small>' : '')+'<b>›</b></button>').join("")}</div>`, () => {
+      (c.opening || c.pattern || c.trap ? '<small>'+color(c)+'</small>' : '')+'<b>›</b></button>').join("")}</div>`, () => {
     const tabs = document.querySelectorAll(".guideTabs button");
     function group(id) {
       tabs.forEach(b => b.setAttribute("aria-pressed", b.id === id));
       document.querySelector("#openingIntro").hidden = id !== "openings";
-      const tip = id === "openings"
+      const tip = id === "traps"
+        ? "Versuche zuerst die Abwehr. Dann wechsle die Seite und finde selbst das Matt."
+        : id === "openings"
         ? "Probiere Italienisch, Spanisch und Schottisch. Was ändert sich beim dritten weißen Zug?"
         : id === "patterns"
           ? "Fang mit den kurzen Hörnern an. Schau vor jedem Zug, ob dein Gegner etwas droht."
           : why;
       document.querySelector("#welcome").textContent = (name ? "Hallo " + name + "! " : "Hallo! ") + tip;
-      document.querySelector("#suggested").hidden = id === "openings" || id === "patterns";
+      document.querySelector("#suggested").hidden = id === "openings" || id === "patterns" || id === "traps";
       document.querySelectorAll("[data-chapter]").forEach(b => {
         b.hidden = section(chapters[Number(b.dataset.chapter)]) !== id;
       });
@@ -205,7 +210,7 @@ export function guide(modal, name, recent, learned, elo, play, chapter) {
             <p class="notation">${c.notation}</p>
             <small>S = Springer · L = Läufer · x = schlägt · O-O = kurze Rochade</small>
             <h3>Worauf du achten kannst</h3>` : "<h3>Am Brett</h3>"}<p>${c.example}</p></div>
-          <button id="tryChapter">Auf dem Brett ausprobieren</button>
+          <button id="tryChapter">${c.trap ? (c.failure ? "Abwehren" : "Angreifen") + " mit " + color(c) : "Auf dem Brett ausprobieren"}</button>
           <button class="quiet" id="contents">Zur Kapitelübersicht</button>`, () => {
           document.querySelector("#tryChapter").onclick = () => play(i);
           document.querySelector("#contents").onclick = () => { list(); group(section(c)); };

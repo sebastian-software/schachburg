@@ -87,7 +87,9 @@ export function school({
     get canMove() {
       return (
         !loading &&
-        (step % 2 === 0 && step < items[index].line.length && (step <= 2 || items[index].opening || items[index].pattern)) &&
+        step % 2 === 0 &&
+        step < items[index].line.length &&
+        (step <= 2 || items === personal) &&
         mode === "line"
       );
     },
@@ -150,6 +152,9 @@ export function school({
     items = lessons;
     select(0);
   }
+  function variation(item, branch) {
+    return branch === "failure" ? item.failure.line : item[branch];
+  }
   function select(i, branch = "line", n = 0) {
     if (!n) assisted = false;
     index = i;
@@ -158,7 +163,7 @@ export function school({
     feedback = "";
     show = false;
     position = new Chess(items[i].fen);
-    for (const lan of items[i][branch].slice(0, n)) position.move(lan);
+    for (const lan of variation(items[i], branch).slice(0, n)) position.move(lan);
     refresh();
   }
   function choose(lan) {
@@ -175,6 +180,8 @@ export function school({
       feedback =
         study.practice ? "Gut gefunden! " : "Das ist auch meine Idee! ";
       refresh();
+    } else if (step === 0 && lan === item.failure?.line[0]) {
+      select(index, "failure", 1);
     } else if (item.opening || item.pattern) {
       feedback = "Auch dieser Zug ist möglich. Für diese Variante suche einen Zug von " +
         item.line[step].slice(0, 2) + ".";
@@ -185,6 +192,12 @@ export function school({
       const reply =
         test.moves({ verbose: true }).find((r) => r.san.includes("#")) ||
         test.moves({ verbose: true }).find((r) => r.to === m.to && r.captured);
+      if (item.trap && !reply?.san.endsWith("#") && !m.san.endsWith("#")) {
+        feedback = "Für diese Variante probiere einen Zug von " +
+          item.line[step].slice(0, 2) + ".";
+        refresh();
+        return;
+      }
       feedback = m.san.endsWith("#")
         ? "Auch das ist Matt! Schau dir jetzt meine Lösung an."
         : reply
@@ -221,17 +234,20 @@ export function school({
     const item = items[index],
       custom = items === personal,
       practice = study.practice,
-      seq = item[mode];
+      failure = mode === "failure",
+      variationInfo = failure ? item.failure : item,
+      guided = item.opening || item.pattern || item.trap,
+      seq = variation(item, mode);
     const m = position.history({ verbose: true }).at(-1);
     const note =
       (!practice && step === 1 ? contrast(item, mode) : null) ||
       (m ? explain(position, m) : null);
     let text = step
-      ? item.notes?.[step - 1] || note.text
+      ? variationInfo.notes?.[step - 1] || note.text
       : mode === "line"
         ? item.ask
         : "Spiele die Variante Schritt für Schritt ab.";
-    if ((item.opening || item.pattern) && study.canMove && step) text = "Du bist dran. " + text;
+    if (guided && study.canMove && step) text = "Du bist dran. " + text;
     if (feedback && study.canMove) text = "";
     if (show)
       text =
@@ -243,16 +259,17 @@ export function school({
     const lines = show
       ? [seq[step]]
       : step
-        ? item.arrows?.[step - 1] || note.arrows
+        ? variationInfo.arrows?.[step - 1] || note.arrows
         : [];
-    if (!item.opening && !item.pattern && step === 2 && study.canMove && !feedback)
+    if (!guided && step === 2 && study.canMove && !feedback)
       text += " Finde den nächsten Zug!";
     if (step && !lines.length && !practice) lines.push(m.lan);
     if (!selected) arrows(lines, practice ? study.blackBelow : flip);
     if (item.pattern && step === item.line.length)
       for (const square of item.squares)
         $('#board [data-s="' + square + '"]').classList.add("patternGoal");
-    const title = item.opening || item.pattern
+    const title = failure ? "Falle · " + step + "/" + seq.length
+      : guided
       ? (study.blackBelow ? "Schwarz" : "Weiß") + " · " + step + "/" + seq.length
       : practice
       ? "Übung " + (index + 1) + " von " + items.length
@@ -287,12 +304,21 @@ export function school({
       )
       .join("");
     const final = step === seq.length;
+    const controls = !step && mode === "line"
+      ? button("clue", show ? "Ausblenden" : "Hinweis") +
+        (item.failure ? button("showTrap", "Falle zeigen") : "") +
+        button("forward", "Zug zeigen")
+      : button("prev", failure && step === 1 ? "Neu versuchen" : "‹ Zurück", !step) +
+        button("forward", final ? (failure ? "Abwehren" : "Nochmal")
+          : failure && step + 1 === seq.length ? "Matt zeigen"
+          : guided && study.canMove ? "Zug zeigen"
+          : step ? "Weiter ›" : "Abspielen");
     panel.innerHTML = `
  <section class="panel teaching">
  <div class="row"><h2>${custom ? "Schach-Guide" : practice ? "Übungen" : "Partieanalyse"}</h2>${custom ? "" : practice ? "<strong>★ " + solved.size + " / " + items.length + "</strong>" : '<button id="switch">' + colors[side] + " ⇄</button>"}</div>
  <select aria-label="${practice ? "Übung" : "Partiezug"}" id="pick">${choices}</select>
  <div class="speech"><img src="./hugo.svg" alt="Hugo"><p aria-live="polite"></p><button class="readMore" aria-label="Hugos Erklärung öffnen"></button></div>
- ${!step && mode === "line" ? '<div class="pair">' + button("clue", show ? "Pfeil ausblenden" : "Hinweis") + button("forward", "Zug zeigen") + "</div>" : '<div class="pair">' + button("prev", "‹ Zurück", !step) + button("forward", final ? "Nochmal" : (item.opening || item.pattern) && study.canMove ? "Zug zeigen" : step ? "Weiter ›" : "Abspielen") + "</div>"}
+ <div class="pair">${controls}</div>
  </section>
  <section class="panel path">
  ${
@@ -320,8 +346,8 @@ export function school({
  <p>${custom ? item.rule : practice ? "Spiele den ersten Zug auf dem Brett. Für eine selbst gefundene Lösung bekommst du einen Stern." : mode === "actual" ? "So habt ihr in der Partie gespielt." : mode === "consequence" ? "So könnte die andere Seite auf den gespielten Zug reagieren." : item.same ? "Dein Zug und Hugos Vorschlag stimmen überein." : item.loss >= 100 ? "◆ Hier sieht Stockfish eine Chance, deine Stellung zu verbessern." : "Vergleiche die beiden Pläne. Auch andere Züge können gut sein."}</p>
  <div class="pair">${button("earlier", "‹ Vorherige" + (practice ? "" : "r Zug"), index === 0)}${button("later", practice ? "Nächste ›" : "Nächster Zug ›", index === items.length - 1)}</div>
  </section>
- ${button("personal", custom && final && !assisted ? "✓ Zum Guide" : "Schach-Guide")}
- ${custom ? button("classes", "Zu den Übungen") : ""}
+ ${button("personal", custom && final && !assisted && !failure ? "✓ Zum Guide" : "Schach-Guide")}
+ ${item.trap ? button("otherSide", item.failure ? "Angreifen" : "Abwehren") : custom ? button("classes", "Zu den Übungen") : ""}
  ${practice ? (moves.length ? button("review", "Partie besprechen") : "") : button("classes", "Zu den Übungen")}`;
     explainSquares($(".speech p"), feedback + text, !selected && show);
     $("#pick").onchange = (e) => select(+e.target.value);
@@ -329,9 +355,14 @@ export function school({
     $("#later").onclick = () => select(index + 1);
     $("#forward").onclick = () => {
       if (study.canMove) assisted = true;
-      select(index, mode, final ? 0 : step + 1);
+      if (failure && final) select(index);
+      else select(index, mode, final ? 0 : step + 1);
     };
-    if ($("#prev")) $("#prev").onclick = () => select(index, mode, step - 1);
+    if ($("#prev")) $("#prev").onclick = () =>
+      failure && step === 1 ? select(index) : select(index, mode, step - 1);
+    if ($("#showTrap")) $("#showTrap").onclick = () => select(index, "failure", 1);
+    if ($("#otherSide")) $("#otherSide").onclick = () =>
+      chapter(personal.findIndex(c => c.key === item.partner));
     if ($("#clue"))
       $("#clue").onclick = () => {
         assisted = true;
@@ -339,7 +370,7 @@ export function school({
         feedback = "";
         refresh();
       };
-    $("#personal").onclick = () => openGuide(item.opening || item.pattern ? item : undefined);
+    $("#personal").onclick = () => openGuide(guided ? item : undefined);
     if ($("#classes")) $("#classes").onclick = classes;
     if ($("#review")) $("#review").onclick = loadReview;
     if ($("#switch"))

@@ -69,7 +69,7 @@ for (const mobile of [false, true]) {
     await p.click("[data-s=g2]");
     await p.click("[data-s=g3]");
     await p.click("#personal");
-    assert.match(await p.innerText(".guideHead"), /1 \/ 29/);
+    assert.match(await p.innerText(".guideHead"), /1 \/ 35/);
     await p.click('[data-chapter="8"]');
     await p.click("#tryChapter");
     await p.click("[data-s=e5]");

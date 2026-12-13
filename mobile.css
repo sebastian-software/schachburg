@@ -613,26 +613,28 @@
 /* WebKit samples a fixed, opaque edge for the installed app's status
    bar. The full-screen scenery behind the page is not a header. */
 @media (max-width: 800px) and (orientation: portrait) {
-  body:not(.learning) {
-    padding-top: calc(var(--top) + 52px);
+  body {
+    --toolbar: 52px;
+    padding-top: calc(var(--top) + var(--toolbar));
   }
-  header {
+  body.learning {
+    --toolbar: clamp(40px, 6.5dvh, 52px);
+    padding-top: calc(var(--top) + var(--toolbar));
+  }
+  header, body.learning #top {
     position: fixed;
     inset: 0 0 auto;
     z-index: 10;
     width: 100%;
-    height: calc(var(--top) + 52px);
+    margin: 0;
+    height: calc(var(--top) + var(--toolbar));
     padding: var(--top) calc((100% - var(--size)) / 2) 0;
-    background-color: #0c1937;
+    background: #0c1937;
+    border-radius: 0;
   }
-  /* Lessons have their own toolbar. Keep the status bar fill mounted. */
-  .learning header {
-    display: block;
-    height: var(--top);
-    padding: 0;
-  }
-  .learning header > * {
-    display: none;
+  body.learning .schoolName {
+    font-size: clamp(1rem, 5vw, 1.26rem);
+    white-space: nowrap;
   }
 }
 
