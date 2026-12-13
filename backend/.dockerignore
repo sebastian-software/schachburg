@@ -1,5 +1,6 @@
 *
 !package*.json
 !api.ts
+!handler.ts
 !server.ts
 !model.js

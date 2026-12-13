@@ -27,6 +27,7 @@ jobs:
       - run: npm ci --prefix backend --ignore-scripts
       - run: npm run check --prefix backend
       - run: npm test --prefix backend
+      - run: npm run build:edge && node --test backend/edge.test.mjs
       - run: npm run build
       - uses: actions/upload-pages-artifact@v5
         with:

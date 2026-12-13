@@ -67,3 +67,12 @@ npm run preview -- --host 127.0.0.1 --port 4191 --strictPort
 ```
 
 Im zweiten Terminal `node backend/family.test.mjs` ausführen. Der Test startet eine kurzlebige API mit zufälligem Code auf der Loopback-Adresse und prüft zwei getrennte Browser.
+
+## Bunny Edge Scripting
+
+Alternativ zum Node-Dienst kann ein Standalone-Skript die beiden Routen bedienen. Es verwendet denselben Code für die Zugriffskontrolle, die Wertung und den Abgleich. Der Datenbankadapter verwendet [PlanetScale Postgres über HTTP](https://planetscale.com/changelog/neon-serverless-driver-http-mode). Das Skript benötigt weder einen eigenen Datenbankpool noch Bunny Storage.
+
+1. Das dedizierte Schema `schachburg` wie oben einrichten. Eine eigene Rolle ohne globale Rechte erhält USAGE im Schema und SELECT, INSERT und UPDATE auf `schachburg.schachburg_families`.
+2. Im Projektstamm `npm ci` und `npm run build:edge` ausführen. Die Datei `backend/dist/schachburg.js` enthält keine Zugangsdaten.
+3. Im Standalone-Skript die beiden [Secrets](https://bunny.net/docs/scripting/secrets) `DATABASE_URL` (direkte PlanetScale-Postgres-URI der eingeschränkten Rolle) und `FAMILY_CODES` (JSON ohne äußere Shell-Anführungszeichen) setzen. Den erzeugten Code im Editor bereitstellen. Die für diese Installation erlaubte Origin steht in `bunny.ts`.
+4. Die HTTPS-Basisadresse ohne Pfad im Familienmenü verwenden. Zugriffe auf die Datenbank entstehen erst nach erfolgreicher Authentifizierung. Die Anfragegrenzen gelten pro laufender Edge-Instanz, kein kontoweites Kostenlimit. Auch abgelehnte Anfragen können Bunny-Nutzung verursachen.

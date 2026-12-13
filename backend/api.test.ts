@@ -182,3 +182,42 @@ test("Schema setup checks a separate runtime role without reading family data", 
     /targets differ/,
   );
 });
+
+test("Cold edge instances accept existing tokens and reject oversized requests before SQL", async () => {
+  const { handler } = await import("./handler.ts");
+  const { createHmac } = await import("node:crypto");
+  const secret = randomBytes(24).toString("base64url");
+  const token = createHmac("sha256", secret)
+    .update("schachburg-v1/test")
+    .digest("base64url");
+  const origin = "https://sebastian-software.github.io";
+  let calls = 0;
+  const sync = (body: string) =>
+    handler({
+      families: { test: secret },
+      origins: [origin],
+      isolated: true,
+      query: async (sql) => {
+        assert.match(sql, /FROM schachburg\.schachburg_families/);
+        calls++;
+        return { rows: [] };
+      },
+    })(
+      new Request("https://example.org/v1/sync", {
+        method: "POST",
+        headers: {
+          origin,
+          authorization: "Bearer " + token,
+          "content-type": "application/json",
+        },
+        body,
+      }),
+    );
+  assert.equal((await sync(" ".repeat(8193))).status, 413);
+  assert.equal(calls, 0);
+  assert.equal(
+    (await sync(JSON.stringify({ device: "b".repeat(32), events: [] }))).status,
+    200,
+  );
+  assert.equal(calls, 1);
+});

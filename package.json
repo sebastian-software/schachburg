@@ -10,6 +10,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "build:edge": "rolldown backend/bunny.ts --external @bunny.net/edgescript-sdk -f esm -o backend/dist/schachburg.js",
     "build": "vite build --base ./ && node build-offline.mjs",
     "preview": "vite preview"
   },
