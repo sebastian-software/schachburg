@@ -1,4 +1,6 @@
 import { Chess } from "chess.js";
+import { patterns, diagram } from "./patterns.js";
+import { openings } from "./openings.js";
 import { advanced } from "./advanced.js";
 import { lessons } from "./analysis.js";
 
@@ -79,6 +81,8 @@ export const chapters = [
     notes: ["Eine Unterverwandlung! Der Springer gibt Schach und greift zugleich den Turm an. Eine Dame könnte das hier nicht."],
   },
   ...advanced,
+  ...openings,
+  ...patterns,
 ];
 
 export function topics(saved) {
@@ -146,7 +150,9 @@ const prompts = {
   tactics: "Welche zwei Figuren könntest du mit einem Zug angreifen?",
 };
 
-export function guide(modal, name, recent, learned, elo, play) {
+const section = c => c.pattern ? "patterns" : c.opening ? "openings" : advanced.includes(c) ? "advanced" : "basics";
+const color = c => c.fen.split(" ")[1] === "b" ? "Schwarz" : "Weiß";
+export function guide(modal, name, recent, learned, elo, play, chapter) {
   const next = recommend(recent, learned, elo);
   const count = recent.filter((key) => key === next.key).length;
   const why = count && prompts[next.key]
@@ -160,30 +166,49 @@ export function guide(modal, name, recent, learned, elo, play) {
     <div class="explanation"><img src="./hugo.svg" alt="Hugo"><p id="welcome"></p></div>
     <button id="suggested">Jetzt üben · ${next.title}</button>
     <div class="guideHead">Nachschlagen <span>${learned.length} / ${chapters.length} gelöst</span></div>
-    <div class="guideTabs"><button class="quiet" id="basics">Grundlagen</button><button class="quiet" id="advanced">Über 1000 Elo</button></div>
+    <div class="guideTabs">
+      <button class="quiet" id="basics">Grundlagen</button>
+      <button class="quiet" id="patterns">Merkbilder</button>
+      <button class="quiet" id="openings">Eröffnungen</button>
+      <button class="quiet" id="advanced">Über 1000 Elo</button>
+    </div>
+    <div id="openingIntro" hidden>
+      <p>Wer kontrolliert die Mitte? Welche Figur kann mitspielen? Wie kommt mein König in Sicherheit?</p>
+
+    </div>
     <div class="guideList">${chapters.map((c,i) =>
-      '<button class="quiet" data-chapter="'+i+'"><span>'+(learned.includes(c.key) ? "✓" : i+1)+'</span>'+c.title+'<b>›</b></button>').join("")}</div>`, () => {
-    function group(higher) {
-      document.querySelector("#basics").setAttribute("aria-pressed", !higher);
-      document.querySelector("#advanced").setAttribute("aria-pressed", higher);
+      '<button class="quiet" data-chapter="'+i+'"><span>'+(learned.includes(c.key) ? "✓" : c.icon ?? i+1)+'</span>'+c.title+
+      (c.opening || c.pattern ? '<small>'+color(c)+'</small>' : '')+'<b>›</b></button>').join("")}</div>`, () => {
+    const tabs = document.querySelectorAll(".guideTabs button");
+    function group(id) {
+      tabs.forEach(b => b.setAttribute("aria-pressed", b.id === id));
+      document.querySelector("#openingIntro").hidden = id !== "openings";
+      const tip = id === "openings"
+        ? "Probiere Italienisch, Spanisch und Schottisch. Was ändert sich beim dritten weißen Zug?"
+        : id === "patterns"
+          ? "Fang mit den kurzen Hörnern an. Schau vor jedem Zug, ob dein Gegner etwas droht."
+          : why;
+      document.querySelector("#welcome").textContent = (name ? "Hallo " + name + "! " : "Hallo! ") + tip;
+      document.querySelector("#suggested").hidden = id === "openings" || id === "patterns";
       document.querySelectorAll("[data-chapter]").forEach(b => {
-        b.hidden = advanced.includes(chapters[Number(b.dataset.chapter)]) !== higher;
+        b.hidden = section(chapters[Number(b.dataset.chapter)]) !== id;
       });
     }
-    document.querySelector("#basics").onclick = () => group(false);
-    document.querySelector("#advanced").onclick = () => group(true);
-    group(advanced.includes(next));
-    document.querySelector("#welcome").textContent =
-      (name ? "Hallo " + name + "! " : "Hallo! ") + why;
+    tabs.forEach(b => b.onclick = () => group(b.id));
+    group(section(chapter ?? next));
+
     document.querySelector("#suggested").onclick = () => play(chapters.indexOf(next));
     document.querySelectorAll("[data-chapter]").forEach((button) => {
       button.onclick = () => {
         const i = Number(button.dataset.chapter), c = chapters[i];
-        modal(c.title, `<div class="guidePage"><p>${c.rule}</p><h3>Am Brett</h3><p>${c.example}</p></div>
+        modal(c.title, `<div class="guidePage"><p>${c.rule}</p>${c.pattern ? `<h3>Zielbild · ${color(c)}</h3>${diagram(c)}` : c.opening ? `<h3>Deine Seite · ${color(c)}</h3>
+            <p class="notation">${c.notation}</p>
+            <small>S = Springer · L = Läufer · x = schlägt · O-O = kurze Rochade</small>
+            <h3>Worauf du achten kannst</h3>` : "<h3>Am Brett</h3>"}<p>${c.example}</p></div>
           <button id="tryChapter">Auf dem Brett ausprobieren</button>
           <button class="quiet" id="contents">Zur Kapitelübersicht</button>`, () => {
           document.querySelector("#tryChapter").onclick = () => play(i);
-          document.querySelector("#contents").onclick = () => { list(); group(advanced.includes(c)); };
+          document.querySelector("#contents").onclick = () => { list(); group(section(c)); };
         });
       };
     });

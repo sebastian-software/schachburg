@@ -87,7 +87,7 @@ export function school({
     get canMove() {
       return (
         !loading &&
-        (step === 0 || (step === 2 && items[index].line.length > 2)) &&
+        (step % 2 === 0 && step < items[index].line.length && (step <= 2 || items[index].opening || items[index].pattern)) &&
         mode === "line"
       );
     },
@@ -175,6 +175,10 @@ export function school({
       feedback =
         study.practice ? "Gut gefunden! " : "Das ist auch meine Idee! ";
       refresh();
+    } else if (item.opening || item.pattern) {
+      feedback = "Auch dieser Zug ist möglich. Für diese Variante suche einen Zug von " +
+        item.line[step].slice(0, 2) + ".";
+      refresh();
     } else {
       const test = new Chess(position.fen());
       const m = test.move(lan);
@@ -227,24 +231,30 @@ export function school({
       : mode === "line"
         ? item.ask
         : "Spiele die Variante Schritt für Schritt ab.";
-    if (feedback && (!step || step === 2)) text = "";
+    if ((item.opening || item.pattern) && study.canMove && step) text = "Du bist dran. " + text;
+    if (feedback && study.canMove) text = "";
     if (show)
       text =
         label(position.moves({ verbose: true }).find((m) => m.lan === seq[step])) +
         ". " +
         (step === 2
           ? "Schau auf " + item.line[2].slice(0, 2) + "."
-          : item.hint);
+          : item.opening || item.pattern ? item.notes[0] : item.hint);
     const lines = show
       ? [seq[step]]
       : step
         ? item.arrows?.[step - 1] || note.arrows
         : [];
-    if (step === 2 && study.canMove && !feedback)
+    if (!item.opening && !item.pattern && step === 2 && study.canMove && !feedback)
       text += " Finde den nächsten Zug!";
     if (step && !lines.length && !practice) lines.push(m.lan);
     if (!selected) arrows(lines, practice ? study.blackBelow : flip);
-    const title = practice
+    if (item.pattern && step === item.line.length)
+      for (const square of item.squares)
+        $('#board [data-s="' + square + '"]').classList.add("patternGoal");
+    const title = item.opening || item.pattern
+      ? (study.blackBelow ? "Schwarz" : "Weiß") + " · " + step + "/" + seq.length
+      : practice
       ? "Übung " + (index + 1) + " von " + items.length
       : mode === "actual"
         ? "Gespielt"
@@ -282,7 +292,7 @@ export function school({
  <div class="row"><h2>${custom ? "Schach-Guide" : practice ? "Übungen" : "Partieanalyse"}</h2>${custom ? "" : practice ? "<strong>★ " + solved.size + " / " + items.length + "</strong>" : '<button id="switch">' + colors[side] + " ⇄</button>"}</div>
  <select aria-label="${practice ? "Übung" : "Partiezug"}" id="pick">${choices}</select>
  <div class="speech"><img src="./hugo.svg" alt="Hugo"><p aria-live="polite"></p><button class="readMore" aria-label="Hugos Erklärung öffnen"></button></div>
- ${!step && mode === "line" ? '<div class="pair">' + button("clue", show ? "Pfeil ausblenden" : "Hinweis") + button("forward", "Zug zeigen") + "</div>" : '<div class="pair">' + button("prev", "‹ Zurück", !step) + button("forward", final ? "Nochmal" : step ? "Weiter ›" : "Abspielen") + "</div>"}
+ ${!step && mode === "line" ? '<div class="pair">' + button("clue", show ? "Pfeil ausblenden" : "Hinweis") + button("forward", "Zug zeigen") + "</div>" : '<div class="pair">' + button("prev", "‹ Zurück", !step) + button("forward", final ? "Nochmal" : (item.opening || item.pattern) && study.canMove ? "Zug zeigen" : step ? "Weiter ›" : "Abspielen") + "</div>"}
  </section>
  <section class="panel path">
  ${
@@ -329,7 +339,7 @@ export function school({
         feedback = "";
         refresh();
       };
-    $("#personal").onclick = openGuide;
+    $("#personal").onclick = () => openGuide(item.opening || item.pattern ? item : undefined);
     if ($("#classes")) $("#classes").onclick = classes;
     if ($("#review")) $("#review").onclick = loadReview;
     if ($("#switch"))

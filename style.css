@@ -1803,8 +1803,8 @@ body[data-theme="lake"] :is(.hill, #sky) {
 .guidePage h3 { margin: 1rem 0 .3rem; }
 #options #suggested { font-size: 1.1rem; padding: .6rem; }
 
-.guideTabs { display: flex; gap: .45rem; }
-#options .guideTabs button { flex: 1; font-size: .99rem; min-height: 42px; }
+.guideTabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+#options .guideTabs button { min-height: 38px; font-size: .95rem; padding: 5px 2px; }
 #options .guideTabs [aria-pressed="true"] { background: var(--gold); color: #381934; }
 #options .guideList button[hidden] { display: none; }
 #options #looks #aurora {
@@ -1865,3 +1865,29 @@ body[data-theme="aurora"] .player { background:#271949df; padding-inline:8px; bo
     animation:glint 1.7s ease-in-out infinite; pointer-events:none;
   }
 }
+
+#suggested[hidden] { display: none; }
+#openingIntro { border-left: 3px solid var(--gold); padding-left: 12px; font-size: .96rem; }
+#openingIntro p { margin: 0; }
+#openingIntro p + p { margin-top: .55rem; }
+#options .guideList button:has(small) { gap: .45rem; font-size: 1rem; }
+.guideList small { margin-left: auto; font-size: .76rem; }
+.guideList small + b { margin-left: 0; }
+.notation { background: var(--deep,#142345); padding: 10px; border-radius: 10px; }
+.openingName { grid-column: 1/-1; color: var(--gold); font-size: .9rem; padding: 5px; }
+
+.patternBoard {
+  display: grid;
+  grid-template: repeat(8,1fr) / repeat(8,1fr);
+  width: min(100%, 240px);
+  aspect-ratio: 1;
+  margin: .5rem auto 1rem;
+  background: var(--light);
+  border: 3px solid var(--gold);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.patternBoard span { position: relative; display: grid; place-items: center; }
+.patternBoard .shade { background: var(--dark); }
+.patternBoard .piece { filter: drop-shadow(0 1px 1px #35190654); }
+#board .patternGoal { box-shadow: inset 0 0 0 3px #167263, inset 0 0 0 5px #8fffea; }

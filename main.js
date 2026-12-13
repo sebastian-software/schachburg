@@ -10,6 +10,7 @@ import { junior } from "./junior.js";
 import { narrator } from "./narrator.js";
 import { bindOffline } from "./offline.js";
 import { gameAudio } from "./soundtrack.js";
+import { identifyOpening } from "./openings.js";
 import { chapters, guide, topics, gameTopic, reviewTopic } from "./practice.js";
 import "@fontsource/fredoka/latin-600.css";
 import "@fontsource/nunito/latin-700.css";
@@ -102,12 +103,12 @@ function logTopic(key) {
   recent = [key, ...recent].slice(0, 5);
   logged = true;
 }
-function openGuide() {
+function openGuide(chapter) {
   guide(modal, current().name, recent, learned, baseline(), (i) => {
     dialog.close();
     if (!study) openSchool(false, i);
     else study.chapter(i);
-  });
+  }, chapter);
 }
 function openSchool(reviewNow = false, chapter) {
   pauseClock();
@@ -655,6 +656,13 @@ function render() {
         )
         .join("")
     : "<div>Noch keine Züge</div>";
+  const opening = identifyOpening(list);
+  if (opening) {
+    const name = document.createElement("strong");
+    name.className = "openingName";
+    name.textContent = opening.title;
+    $("#moves").prepend(name);
+  }
   showLatestMove();
   $("#undo").disabled =
     !!plan ||
@@ -778,7 +786,7 @@ function gameOverDialog() {
       (friend() ? "" : '<button id="afterGuide" class="quiet">Hugos Schach-Guide</button>'),
     () => {
       $("#again").onclick = setup;
-      if ($("#afterGuide")) $("#afterGuide").onclick = openGuide;
+      if ($("#afterGuide")) $("#afterGuide").onclick = () => openGuide();
       if ($("#reviewGame")) $("#reviewGame").onclick = () => openSchool(true);
     },
   );

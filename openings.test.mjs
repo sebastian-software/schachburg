@@ -1,0 +1,71 @@
+import { chromium, webkit } from "playwright";
+import assert from "node:assert/strict";
+
+for (const mobile of [true, false]) {
+  const browser = await (mobile ? webkit : chromium).launch({
+    executablePath: mobile ? process.env.WEBKIT : process.env.CHROME,
+  });
+  try {
+    const page = await browser.newPage({
+      isMobile: mobile, hasTouch: mobile,
+      viewport: mobile ? { width: 393, height: 659 } : { width: 1280, height: 720 },
+    });
+    page.setDefaultTimeout(5000);
+    const errors = [];
+    page.on("pageerror", e => errors.push(e));
+    const click = selector => page.click(selector);
+    const move = async lan => {
+      await click("[data-s=" + lan.slice(0, 2) + "]");
+      await click("[data-s=" + lan.slice(2) + "]");
+    };
+    await page.goto(process.env.GAME_URL || "http://127.0.0.1:4191/");
+    await click("#school");
+    await click("#personal");
+    await click("#patterns");
+    await page.screenshot({path: "/tmp/guide-patterns-" + mobile + ".png"});
+    await page.locator("[data-chapter]").filter({hasText:"kurze Hörner"}).click();
+    assert.equal(await page.locator(".patternBoard .piece").count(), 6);
+    await page.screenshot({path: "/tmp/guide-bull-" + mobile + ".png"});
+    await click("#tryChapter");
+    for (const [i, lan] of ["e2e4","d2d4","b1c3","g1f3","f1c4","c1f4"].entries()) {
+      if (i) await click("#forward");
+      await move(lan);
+    }
+    assert.equal(await page.locator("#board .patternGoal").count(), 6);
+    await page.screenshot({path: "/tmp/guide-goal-" + mobile + ".png"});
+    await click("#personal");
+    await click("#openings");
+    assert.equal(await page.locator("[data-chapter]:visible").count(), 8);
+    await page.screenshot({path: "/tmp/guide-openings-" + mobile + ".png"});
+    for (const [title, moves] of [
+      ["Italienische Partie", ["e2e4", "g1f3", "f1c4", "e1g1"]],
+      ["Sizilianische Verteidigung", ["c7c5", "d7d6", "c5d4"]],
+    ]) {
+      await page.locator("[data-chapter]").filter({hasText:title}).click();
+      await click("#tryChapter");
+      assert.equal(await page.locator("#board button").first().getAttribute("data-s"),
+        moves.length === 4 ? "a8" : "h1");
+      for (const [i, lan] of moves.entries()) {
+        if (i) await click("#forward");
+        await move(lan);
+        assert.match(await page.innerText(".speech p"), /Gut gefunden/);
+      }
+      await click("#personal");
+      assert.match(await page.locator("[data-chapter]").filter({hasText:title}).innerText(), /✓/);
+    }
+    await click("dialog form button");
+    await click("#leave");
+    await page.evaluate(() => {
+      localStorage["schachburg.game.guest"] = JSON.stringify({
+        prefs: { level: "two" }, moves: ["e4", "e5", "Nf3", "Nc6", "Bb5"],
+      });
+    });
+    await page.reload();
+    if (mobile) await click("#history");
+    assert.equal(await page.innerText(mobile ? ".historyList strong" : "#moves strong"), "Spanische Partie");
+    assert.deepEqual(errors, []);
+    console.log(mobile ? "WebKit OK" : "Chromium OK");
+  } finally {
+    await browser.close();
+  }
+}

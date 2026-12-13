@@ -156,3 +156,32 @@ test("Die neuen Mattaufgaben enden mit Matt, das Doppelschach hat zwei Angreifer
     }
   }
 });
+
+import { identifyOpening, openings } from "./openings.js";
+test("Eröffnungen erst erkennen, wenn die Zugfolge eindeutig ist", () => {
+  for (const chapter of openings) {
+    const prefix = chapter.signature;
+    assert.equal(identifyOpening(prefix.slice(0, -1)), undefined);
+    assert.equal(identifyOpening(prefix), chapter);
+    const position = new Chess(chapter.fen);
+    assert.equal(chapter.line.length % 2, 1);
+    const game = new Chess();
+    if (position.turn() === "b") game.move("e4");
+    for (const lan of chapter.line) game.move(lan);
+    assert.equal(identifyOpening(game.history()), chapter);
+  }
+  assert.equal(identifyOpening(["e4","e5","Nf3","Nc6","Nc3"]), undefined);
+});
+
+import { patterns } from "./patterns.js";
+test("Die Merkbilder zeigen nur die beabsichtigten Figuren der eigenen Seite", () => {
+  for (const [i, c] of patterns.entries()) {
+    const board = new Chess(c.fen);
+    const side = board.turn();
+    for (const move of c.line) board.move(move);
+    assert.ok(c.pieces.every(p => p.color === side));
+    assert.equal(c.pieces.map(p => p.type).join(""), ["ppnnbb","ppnnbb","pppp","pppp","ppppppbbnn"][i]);
+    if (c.key === "longHorns") assert.ok(board.isAttacked("d8", "w"));
+    if (c.key === "shortHorns") assert.ok(board.isAttacked("f7", "w"));
+  }
+});
