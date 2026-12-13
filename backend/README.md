@@ -17,6 +17,7 @@ node -e "console.log(JSON.stringify({familie1:require('node:crypto').randomBytes
 | Variable | Wert |
 | --- | --- |
 | DATABASE_URL | Postgres-Verbindungs-URL mit Passwort |
+| DATABASE_SCHEMA | Für ein eigenes Schema auf einem geteilten Cluster in Einrichtung und API auf `schachburg` setzen. Ohne Angabe bleibt der bisherige Standard-Suchpfad aktiv. |
 | FAMILY_CODES | Ausgabe aus Schritt 3, ein JSON-Objekt mit stabilen Familien-IDs als Schlüsseln und geheimen Codes als Werten |
 | ALLOWED_ORIGINS | Für die öffentliche Seite `https://sebastian-software.github.io`, ohne Pfad oder abschließenden Schrägstrich. Mehrere Origins mit Komma trennen. |
 | HOST, PORT | Standard für Node ist 127.0.0.1 und 8080. Im Container wird auf 0.0.0.0 gebunden. |

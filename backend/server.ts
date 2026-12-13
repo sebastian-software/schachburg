@@ -15,6 +15,7 @@ const pool = new pg.Pool({
 });
 pool.on("error", () => console.error("Database connection lost"));
 const server = api({
+  isolated: process.env.DATABASE_SCHEMA === "schachburg",
   families: JSON.parse(process.env.FAMILY_CODES ?? "{}"),
   origins: (process.env.ALLOWED_ORIGINS ?? "").split(",").map((s) => s.trim()),
   query: (sql, args) => pool.query(sql, args),

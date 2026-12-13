@@ -8,6 +8,7 @@ type Settings = {
   families: Record<string, string>;
   query: Query;
   limit?: number;
+  isolated?: boolean;
 };
 const hash = (code: string) => createHash("sha256").update(code).digest("hex");
 class Failure extends Error {
@@ -30,7 +31,16 @@ async function read(req: IncomingMessage) {
 }
 // All operations in a batch commit together. Revision checks guard parallel
 // writers; the per-device counter makes an uncertain HTTP retry idempotent.
-async function update(query: Query, family: string, body: any) {
+async function update(
+  query: Query,
+  family: string,
+  body: any,
+  isolated: boolean,
+) {
+  // Poolers may switch sessions. Never depend on a session-level search_path.
+  const table = isolated
+    ? "schachburg.schachburg_families"
+    : "schachburg_families";
   if (
     !body ||
     !validId(body.device) ||
@@ -42,10 +52,9 @@ async function update(query: Query, family: string, body: any) {
   for (let retry = 0; retry < 5; retry++) {
     const {
       rows: [row],
-    } = await query(
-      "SELECT revision,state FROM schachburg_families WHERE family_id=$1",
-      [family],
-    );
+    } = await query(`SELECT revision,state FROM ${table} WHERE family_id=$1`, [
+      family,
+    ]);
     const state = row?.state ?? { profiles: [], seen: {} };
     const old = state.seen[device] ?? 0;
     let ack = old;
@@ -66,11 +75,11 @@ async function update(query: Query, family: string, body: any) {
       state.seen[device] = ack;
       const result = row
         ? await query(
-            "UPDATE schachburg_families SET state=$2,revision=revision+1 WHERE family_id=$1 AND revision=$3 RETURNING revision",
+            `UPDATE ${table} SET state=$2,revision=revision+1 WHERE family_id=$1 AND revision=$3 RETURNING revision`,
             [family, JSON.stringify(state), row.revision],
           )
         : await query(
-            "INSERT INTO schachburg_families (family_id,state,revision) VALUES ($1,$2,1) ON CONFLICT DO NOTHING RETURNING revision",
+            `INSERT INTO ${table} (family_id,state,revision) VALUES ($1,$2,1) ON CONFLICT DO NOTHING RETURNING revision`,
             [family, JSON.stringify(state)],
           );
       if (!result.rows.length) continue;
@@ -79,7 +88,13 @@ async function update(query: Query, family: string, body: any) {
   }
   throw new Failure(409);
 }
-export function api({ origins, families, query, limit = 300 }: Settings) {
+export function api({
+  origins,
+  families,
+  query,
+  limit = 300,
+  isolated = false,
+}: Settings) {
   const codes = new Map<string, string>(),
     tokens = new Map<string, string>();
   for (const [family, code] of Object.entries(families)) {
@@ -153,7 +168,7 @@ export function api({ origins, families, query, limit = 300 }: Settings) {
         counts.set(family, n);
         const body = await read(req);
         if (connecting && body?.events?.length !== 0) throw new Failure(400);
-        const result = await update(query, family, body);
+        const result = await update(query, family, body, isolated);
         const token = connecting
           ? createHmac("sha256", families[family])
               .update("schachburg-v1/" + family)

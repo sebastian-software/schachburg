@@ -15,12 +15,15 @@ test("Elo updates", () => {
 test("Postgres family isolation, validation, replay, concurrent updates and limits", async (t) => {
   const db = new PGlite();
   t.after(() => db.close());
+  await db.exec("CREATE SCHEMA schachburg; SET search_path TO schachburg");
   await db.exec(await readFile(new URL("schema.sql", import.meta.url), "utf8"));
+  await db.exec("RESET search_path");
   const code = randomBytes(24).toString("hex"),
     other = randomBytes(24).toString("hex");
   const origin = "https://example.org";
   let queries = 0;
   const server = api({
+    isolated: true,
     families: { a: code, b: other },
     origins: [origin],
     limit: 15,
@@ -164,6 +167,12 @@ test("Schema setup checks a separate runtime role without reading family data", 
   );
   await setup(config, true, run);
   await setup(config, false, run);
+  const isolated = { ...config, DATABASE_SCHEMA: "schachburg" };
+  await assert.rejects(setup(isolated, true, run), /permission denied/);
+  await db.exec(
+    "RESET ROLE; GRANT USAGE ON SCHEMA schachburg TO chess_app; GRANT SELECT, INSERT, UPDATE ON schachburg.schachburg_families TO chess_app",
+  );
+  await setup(isolated, false, run);
   await assert.rejects(
     setup(
       { ...config, DATABASE_URL: "postgres://chess_app@other/chess" },

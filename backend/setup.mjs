@@ -29,17 +29,25 @@ export async function setup(config, init, run = connect) {
   if (app.hostname !== schema.hostname || app.pathname !== schema.pathname) {
     throw Error("Database targets differ");
   }
+  const isolated = config.DATABASE_SCHEMA === "schachburg";
+  const table = isolated
+    ? "schachburg.schachburg_families"
+    : "schachburg_families";
   if (init) {
     const sql = await readFile(new URL("schema.sql", import.meta.url), "utf8");
-    await run(schema.href, (client) => client.query(sql));
+    await run(schema.href, async (client) => {
+      if (isolated)
+        await client.query("CREATE SCHEMA IF NOT EXISTS schachburg");
+      await client.query(sql.replace("schachburg_families", table));
+    });
   }
   await run(app.href, async (client) => {
     await client.query(
-      "SELECT family_id, revision, state FROM schachburg_families LIMIT 0",
+      `SELECT family_id, revision, state FROM ${table} LIMIT 0`,
     );
     const { rows } = await client.query(`
-      SELECT has_table_privilege('schachburg_families','INSERT')
-         AND has_table_privilege('schachburg_families','UPDATE') AS writable`);
+      SELECT has_table_privilege('${table}','INSERT')
+         AND has_table_privilege('${table}','UPDATE') AS writable`);
     if (!rows[0].writable) throw Error("Missing INSERT or UPDATE privileges");
   });
 }
