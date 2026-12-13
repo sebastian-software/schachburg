@@ -25,7 +25,10 @@ for (const engine of [webkit, chromium]) {
       );
     }, game.history());
     for (const [width, height] of [
+      [1920, 1080],
       [1440, 900],
+      [1280, 800],
+      [1280, 460],
       [1366, 768],
       [1280, 720],
       [900, 710],
@@ -50,6 +53,19 @@ for (const engine of [webkit, chromium]) {
           () => document.documentElement.scrollHeight <= innerHeight,
         ),
       );
+      if (width >= 1120) {
+        const rect = (selector) => p.locator(selector).boundingBox();
+        const frame = await rect("#frame");
+        const menu = await rect("header");
+        const top = await rect("#top");
+        assert(frame.height >= height * 0.85);
+        assert(frame.y >= 0 && frame.y + frame.height <= height);
+        assert(menu.x + menu.width < frame.x);
+        assert(frame.x + frame.width < button.x);
+        assert(
+          top.y + top.height <= menu.y && menu.y + menu.height <= bottom.y,
+        );
+      }
       if (height > 700) {
         const list = p.locator("#moves");
         assert(
