@@ -1,3 +1,4 @@
+import { icon, patternIcon } from "./symbols.js";
 import { Chess } from "chess.js";
 import { traps } from "./traps.js";
 import { patterns, diagram } from "./patterns.js";
@@ -180,8 +181,8 @@ export function guide(modal, name, recent, learned, elo, play, chapter) {
 
     </div>
     <div class="guideList">${chapters.map((c,i) =>
-      '<button class="quiet" data-chapter="'+i+'"><span>'+(learned.includes(c.key) ? "✓" : c.icon ?? i+1)+'</span>'+c.title+
-      (c.opening || c.pattern || c.trap ? '<small>'+color(c)+'</small>' : '')+'<b>›</b></button>').join("")}</div>`, () => {
+      '<button class="quiet" data-chapter="'+i+'"><span>'+(learned.includes(c.key) ? icon("Check") : c.pattern ? patternIcon(c.key) : i+1)+'</span>'+c.title+
+      (c.opening || c.pattern || c.trap ? '<small>'+color(c)+'</small>' : '')+'<b>'+icon("ChevronRight")+'</b></button>').join("")}</div>`, () => {
     const tabs = document.querySelectorAll(".guideTabs button");
     function group(id) {
       tabs.forEach(b => b.setAttribute("aria-pressed", b.id === id));

@@ -42,6 +42,7 @@ async function device(mobile) {
       messages.push(req.postData());
   });
   await p.goto(url);
+  await p.click("#guest");
   await p.waitForSelector("#board button");
   return p;
 }
@@ -85,7 +86,7 @@ try {
   await a.click("#leave");
   await sync(a);
   await connect(b);
-  assert.match(await b.innerText("#family"), /Fuchs.*★ 1/s);
+  assert.match(await b.innerText("#family"), /Fuchs.*Elo · +1/s);
   assert.equal(await b.getAttribute("body", "data-theme"), "aurora");
   assert.equal(await b.getAttribute("body", "data-pieces"), "magic");
   await create(b, "Tiger");

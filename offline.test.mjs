@@ -103,6 +103,7 @@ for (const engine of [chromium, webkit]) {
     });
     let p = await ctx.newPage();
     await p.goto(url);
+    await p.click("#guest");
     await p.click("#gear");
     await p.waitForFunction(
       () =>
@@ -122,6 +123,7 @@ for (const engine of [chromium, webkit]) {
     if (!process.env.GAME_URL) {
       await p.click("form button");
       await p.click("#new");
+      await p.click("#guest");
       await p.selectOption("#mode", "two");
       await p.click("#start");
       await p.tap("[data-s=e2]");
@@ -147,6 +149,7 @@ for (const engine of [chromium, webkit]) {
       console.log("Offline update with saved game OK");
       await p.click("form button");
       await p.click("#new");
+      await p.click("#guest");
       await p.selectOption("#mode", "sf");
       await p.click("#start");
     }
@@ -155,6 +158,7 @@ for (const engine of [chromium, webkit]) {
     await p.close();
     p = await ctx.newPage();
     await p.goto(url);
+    await p.click("#guest");
     await p.waitForSelector("#board button");
     await p.click("#gear");
     await p.waitForFunction(
@@ -204,6 +208,7 @@ for (const engine of [chromium, webkit]) {
     await p.waitForSelector(".arrows");
     await p.click("#leave");
     await p.click("#new");
+    await p.click("#guest");
     await p.selectOption("#mode", "two");
     await p.click("#start");
     for (const square of "f2 f3 e7 e5 g2 g4 d8 h4".split(" "))

@@ -41,6 +41,7 @@ for (const engine of [webkit, chromium]) {
       await p.setViewportSize({ width, height });
       await p.goto(process.env.GAME_URL || "http://127.0.0.1:4192/");
       await p.waitForSelector("#board button");
+      if (await p.isVisible("#guest")) await p.click("#guest");
       await p.evaluate(() => document.fonts.ready);
       assert.equal(await p.locator("#moves span").count(), 80);
       const button = await p.locator("#new").boundingBox();
@@ -83,6 +84,7 @@ for (const engine of [webkit, chromium]) {
         await p.keyboard.press("Escape");
       }
       await p.click("#new");
+      await p.click("#guest");
       await p.waitForSelector("#start");
     }
   } finally {

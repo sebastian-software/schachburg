@@ -50,6 +50,7 @@ for (const mobile of [false, true]) {
       };
     });
     await p.goto(process.env.GAME_URL || "http://127.0.0.1:4191/");
+    await p.click("#guest");
     await p.click("#style");
     await p.click("#monkeys");
     await p.click("#gear");
@@ -116,6 +117,7 @@ for (const mobile of [false, true]) {
     await p.waitForFunction(() => window.level?.() < 0.00001);
     await p.click("form button");
     await p.click("#new");
+    await p.click("#guest");
     await p.selectOption("#mode", "two");
     await p.click("#start");
     const move = async (squares) => {

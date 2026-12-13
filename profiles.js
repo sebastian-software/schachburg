@@ -1,3 +1,4 @@
+import { animal, animalName, icon } from "./symbols.js";
 import {
   avatars,
   change,
@@ -219,7 +220,7 @@ export function profiles({ modal, activate, apply, showRating }) {
     modal(
       "Wer spielt?",
       `<div id="family"></div>
- <div class="profileActions"><button id="create" ${g.profiles.length >= maxProfiles ? "disabled" : ""}>＋ Neues Profil</button>${p.id ? '<button id="edit">Bearbeiten</button>' : ""}</div>
+ <div class="profileActions"><button id="create" ${g.profiles.length >= maxProfiles ? "disabled" : ""}>${icon("Plus")} Neues Profil</button>${p.id ? '<button id="edit">Bearbeiten</button>' : ""}</div>
  <button class="quiet" id="profileRating">Meine Elo ansehen</button>
  <button id="connection" class="quiet">${data.cloud ? "Familie verbunden · Verwalten" : "Familie verbinden"}</button>
  <small id="state"></small>`,
@@ -231,9 +232,7 @@ export function profiles({ modal, activate, apply, showRating }) {
           btn.setAttribute("aria-pressed", String(item === p));
           btn.innerHTML =
             "<span></span><div><b></b><small></small></div><strong></strong>";
-          btn.querySelector("span").textContent = item.id
-            ? avatars[item.avatar]
-            : "👤";
+          btn.querySelector("span").innerHTML = item.id ? animal(item.avatar) : icon("UserRound");
           btn.querySelector("b").textContent = item.name || "Gast";
           btn.querySelector("small").textContent = item.id
             ? item.wins +
@@ -243,8 +242,10 @@ export function profiles({ modal, activate, apply, showRating }) {
               item.losses +
               (item.losses === 1 ? " Niederlage" : " Niederlagen")
             : "Nur auf diesem Gerät";
-          btn.querySelector("strong").textContent =
-            (item.id ? item.elo + " Elo · " : "") + "★ " + item.stars.length;
+          const score = btn.querySelector("strong");
+          score.innerHTML = icon("Star");
+          if (item.id) score.prepend(item.elo + " Elo · ");
+          score.append(" " + item.stars.length);
           btn.onclick = () => choose(item.id || null);
           list.append(btn);
         }
@@ -260,12 +261,12 @@ export function profiles({ modal, activate, apply, showRating }) {
       },
     );
   }
-  function edit(p) {
+  function edit(p, saved, back = menu) {
     let avatar = p?.avatar ?? group().profiles.length % avatars.length;
     modal(
       p ? "Profil bearbeiten" : "Neues Profil",
       `<label>Spitzname<input id="nickname" maxlength="20" autocomplete="off" placeholder="z. B. Fuchs"></label>
- <div id="avatars">${avatars.map((a, i) => '<button data-avatar="' + i + '">' + a + "</button>").join("")}</div>
+ <div id="avatars">${avatars.map((a, i) => '<button data-avatar="' + i + '" aria-label="' + animalName(i) + '">' + animal(i) + "</button>").join("")}</div>
  ${!p && !current().id ? '<label><input id="guestProgress" type="checkbox"> Sterne und Einstellungen vom Gast übernehmen</label>' : ""}
  <small id="notice">${data.cloud ? "Alle verbundenen Geräte sehen dieses Profil." : "Dieses Profil bleibt auf diesem Gerät."}</small><button id="saveProfile">Speichern</button><button class="quiet" id="cancelEdit">Zurück</button>`,
       () => {
@@ -281,12 +282,13 @@ export function profiles({ modal, activate, apply, showRating }) {
             );
         draw();
         $("#avatars").onclick = (e) => {
-          if (e.target.dataset.avatar !== undefined) {
-            avatar = +e.target.dataset.avatar;
+          const button = e.target.closest("[data-avatar]");
+          if (button) {
+            avatar = +button.dataset.avatar;
             draw();
           }
         };
-        $("#cancelEdit").onclick = menu;
+        $("#cancelEdit").onclick = back;
         $("#saveProfile").onclick = () => {
           const name = $("#nickname").value.trim();
           if (
@@ -312,6 +314,7 @@ export function profiles({ modal, activate, apply, showRating }) {
               });
             record({ kind: "add", id: profile.id, profile });
             choose(profile.id);
+            saved?.();
           }
         };
       },
@@ -473,5 +476,10 @@ export function profiles({ modal, activate, apply, showRating }) {
     } else if (Date.now() - hidden > 30000) sync();
   });
   sync();
-  return menu;
+  return {
+    menu, choose,
+    players: () => [...group().profiles, data.guest],
+    canCreate: () => group().profiles.length < maxProfiles,
+    create: (saved, back) => edit(null, saved, back),
+  };
 }

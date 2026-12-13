@@ -13,6 +13,7 @@ for (const engine of [webkit, chromium]) {
     p.setDefaultTimeout(4000);
     const url = process.env.GAME_URL || "http://127.0.0.1:4191/";
     await p.goto(url);
+    await p.click("#guest");
     await p.waitForSelector("#board button");
     await p.evaluate(() => document.fonts.ready);
     const tap = (s) => p.tap(s);
@@ -92,6 +93,7 @@ for (const engine of [webkit, chromium]) {
     for (const id of ["new", "style", "profiles"]) {
       await tap("#" + id);
       await checkTargets(id);
+      if (id === "new") { await tap("#guest"); await checkTargets("setup"); }
       await tap("form button");
     }
     await tap("#history");

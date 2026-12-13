@@ -1,3 +1,5 @@
+import { welcome } from "./welcome.js";
+import { animal, icon } from "./symbols.js";
 import {
   reaction,
   thinkingPause,
@@ -17,6 +19,7 @@ import "@fontsource/nunito/latin-700.css";
 import "@fontsource/nunito/latin-800.css";
 import {
   createIcons,
+  Map as MapIcon,
   Palette,
   Settings,
   Volume2,
@@ -47,6 +50,7 @@ const icons = () =>
   createIcons({
     nameAttr: "data-icon",
     icons: {
+      Map: MapIcon,
       Palette,
       Settings,
       Volume2,
@@ -71,6 +75,7 @@ document.querySelectorAll("button[data-icon],h2[data-icon]").forEach((el) => {
   );
   delete el.dataset.icon;
 });
+$("#lesson .readMore").innerHTML = icon("ChevronRight");
 $("#night").innerHTML =
   landscape() +
   jungle() + dreamSky() +
@@ -201,7 +206,7 @@ const resetPause = thinkingPause(
     prefs.narrate &&
     prefs.tutor &&
     !study &&
-    !dialog.open &&
+    !dialog.open && !$("#welcome").open &&
     !document.hidden &&
     !drag &&
     !plan &&
@@ -243,7 +248,7 @@ function announceAdvice() {
   if (plan) {
     matchVoice.suggest(
       text,
-      () => !dialog.open && !drag && !document.hidden,
+      () => !dialog.open && !$("#welcome").open && !drag && !document.hidden,
       false,
     );
     return;
@@ -260,7 +265,7 @@ function announceAdvice() {
       : text;
   matchVoice.suggest(
     short,
-    () => !dialog.open && !drag && !document.hidden,
+    () => !dialog.open && !$("#welcome").open && !drag && !document.hidden,
     !game.inCheck(),
   );
 }
@@ -425,7 +430,7 @@ function finish() {
 }
 function badge() {
   const p = current();
-  $("#profiles span").textContent = p.id ? avatars[p.avatar] : "👤";
+  $("#profiles span").innerHTML = p.id ? animal(p.avatar) : icon("UserRound");
   $("#profiles b").textContent = p.name || "Profile";
   $("#profiles").setAttribute(
     "aria-label",
@@ -794,7 +799,7 @@ function gameOverDialog() {
       '<button id="again">Neue Partie</button>' +
       (friend() ? "" : '<button id="afterGuide" class="quiet">Hugos Schach-Guide</button>'),
     () => {
-      $("#again").onclick = setup;
+      $("#again").onclick = () => picker.newGame();
       if ($("#afterGuide")) $("#afterGuide").onclick = () => openGuide();
       if ($("#reviewGame")) $("#reviewGame").onclick = () => openSchool(true);
     },
@@ -835,16 +840,19 @@ function pauseClock() {
 }
 function syncClock() {
   clearInterval(ticker);
-  if (!clock) return;
-  $("#clockControl").textContent = clock.control.replace("+0", " min");
-  if (document.hidden || dialog.open || study || end()) {
-    pauseClock();
-    paintClock();
+  if (clock) $("#clockControl").textContent = clock.control.replace("+0", " min");
+  if (document.hidden || dialog.open || $("#welcome").open || study || end()) {
+    if (clock) {
+      pauseClock();
+      paintClock();
+    }
     return;
   }
-  clock.resume(game.turn());
-  ticker = setInterval(paintClock, 100);
-  paintClock();
+  if (clock) {
+    clock.resume(game.turn());
+    ticker = setInterval(paintClock, 100);
+    paintClock();
+  }
   if (deferredReply) {
     const run = deferredReply;
     deferredReply = null;
@@ -860,7 +868,7 @@ function respond() {
   busy = true;
   delay = setTimeout(() => {
     const done = (m) => {
-      if (clock && !clock.running) {
+      if ($("#welcome").open || (clock && !clock.running)) {
         deferredReply = () => done(m);
         return;
       }
@@ -1268,11 +1276,11 @@ function setup() {
     },
   );
 }
-$("#new").onclick = setup;
+$("#new").onclick = () => picker.newGame();
 $("#style").onclick = () =>
   modal(
     "Brett und Figuren",
-    '<div id="looks"><button id="aurora"><span>🦄</span>Glitzerreich ✦</button><button id="matchDay"><span>⚽</span>Anpfiff</button><button id="monkeys"><span>🐵</span>Affenbande</button><button id="friends"><span>♞</span>Burgfreunde</button><button id="festival"><span>🌈</span>Farbenfest</button></div><div id="sample"></div><small id="tryGesture">Tippe eine Figur an, um sie in Bewegung zu sehen.</small>' +
+    '<div id="looks"><button id="aurora">' + icon("Sparkles") + 'Glitzerreich</button><button id="matchDay">' + icon("Ball") + 'Anpfiff</button><button id="monkeys">' + animal(8) + 'Affenbande</button><button id="friends">' + icon("Castle") + 'Burgfreunde</button><button id="festival">' + icon("Rainbow") + 'Farbenfest</button></div><div id="sample"></div><small id="tryGesture">Tippe eine Figur an, um sie in Bewegung zu sehen.</small>' +
       select(
         "theme",
         "Brett",
@@ -1349,7 +1357,7 @@ $("#style").onclick = () =>
 $("#gear").onclick = () =>
   modal(
     "Einstellungen",
-    '<button id="designs">Brett und Figuren<br><small>🦄 Glitzerreich · 🐵 Affenbande · ⚽ Anpfiff · 🌈 Farbenfest</small></button><button id="manage">Familienprofile</button>' +
+    '<button id="designs">Brett und Figuren<br><small>Glitzerreich · Affenbande · Anpfiff · Farbenfest</small></button><button id="manage">Familienprofile</button>' +
       '<section class="offline"><strong id="offlineState" role="status"></strong><button class="quiet" id="offlineRetry" type="button" hidden>Erneut laden</button><small id="appVersion"></small><small id="updateStatus" role="status"></small><button type="button" class="quiet" id="updateApp" hidden>Auf Updates prüfen</button></section>' +
       `<section class="mixer">
         <label><input id="volume" type="checkbox" ${prefs.sound ? "checked" : ""}> Ton an</label>
@@ -1371,7 +1379,7 @@ $("#gear").onclick = () =>
     () => {
       bindOffline();
       $("#designs").onclick = () => $("#style").click();
-      $("#manage").onclick = showProfiles;
+      $("#manage").onclick = family.menu;
       $("#speechMode").onchange = (e) => {
         setSpeech(e.target.value);
         save();
@@ -1433,10 +1441,12 @@ gestures(
     !tip &&
     !end(),
 );
-const showProfiles = profiles({
+let picker;
+const family = profiles({
   modal,
   showRating,
   activate() {
+    picker?.refresh();
     clear();
     drag = null;
     if (study) {
@@ -1448,11 +1458,13 @@ const showProfiles = profiles({
     respond();
   },
   apply() {
+    picker?.refresh();
     Object.assign(prefs, profilePrefs(), { tutor: !clock });
     if (!exploring()) plan = null;
     if (!study && !drag) render();
   },
 });
+picker = welcome({ ...family, current, pause: pauseClock, resume: syncClock, setup });
 render();
 respond();
 

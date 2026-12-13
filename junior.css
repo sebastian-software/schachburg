@@ -1,12 +1,9 @@
 #kids {
   width: auto;
-  padding: 0 12px 0 6px;
+  padding: 0 12px;
   color: #fff2c2;
   background: linear-gradient(#735129, #583521);
   border-color: #f6bf55;
-}
-#kids img {
-  height: 36px;
 }
 .junior #top .schoolName {
   font-size: clamp(1.05rem, 3vw, 1.55rem);
@@ -143,9 +140,6 @@
     padding: 0;
     width: 44px;
   }
-  #kids img {
-    height: 32px;
-  }
   #kids span {
     display: none;
   }
@@ -217,3 +211,51 @@
     padding: 0;
   }
 }
+
+button .symbol { pointer-events: none; flex: none; vertical-align: middle; }
+#study button .symbol, .guideList button .symbol { width: 18px; height: 18px; }
+#study .juniorPanel button .symbol, #avatars button .symbol, #adventures button .symbol,
+.member .symbol { width: 28px; height: 28px; }
+#looks button .symbol { width: 21px; height: 21px; }
+#welcome::backdrop {
+  background: radial-gradient(ellipse at 50% 35%, var(--panel, #284783) 0%, var(--deep, #101c3b) 85%);
+}
+#welcome[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: 8px;
+  width: min(94%, 420px);
+  max-height: calc(100dvh - var(--top, 0px) - var(--bottom, 0px) - 24px);
+  padding: clamp(14px, 4vw, 24px);
+  overflow: auto;
+  border-radius: 28px;
+  box-shadow: 0 18px 60px #0004, inset 0 1px #ffffff20;
+}
+.greeting { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.greeting img { width: clamp(64px, 15dvh, 132px); filter: drop-shadow(0 6px 12px #080e2a55); }
+#welcomeTitle { outline: none; font-size: clamp(1.7rem, 5dvh, 2.2rem); }
+#welcome button[hidden] { display: none; }
+#players { overflow: auto; overscroll-behavior: contain; padding: 5px; margin-inline: -5px; }
+.playerChoice {
+  width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+  text-align: left; gap: 0 14px; padding: 10px 14px;
+  background: var(--control, #304a78); border: 1px solid var(--rim, #5675aa);
+  border-radius: 17px;
+}
+.playerChoice + .playerChoice { margin-top: 9px; }
+.playerChoice b { font: 600 1.3rem Fredoka; overflow-wrap: anywhere; }
+.playerChoice small { grid-column: 2; font-size: .9rem; color: #ffffffd9; }
+.playerChoice svg:first-child { grid-row: 1/3; width: 39px; height: 39px; color: var(--gold); }
+.playerChoice svg:last-child { grid-column: 3; grid-row: 1/3; }
+#guest { background: #06112a35; }
+#addPlayer, #cancelWelcome { min-height: 48px; border-radius: 15px; }
+#addPlayer { color: #332407; background: linear-gradient(#ffe69a, var(--gold)); }
+@media (max-height: 500px) {
+  .greeting { flex-direction: row; justify-content: center; }
+  .greeting img { width: 44px; }
+}
+
+.member strong .symbol, #route strong .symbol { width: 16px; height: 16px; }
+#route strong { display: flex; }
+#route strong .won svg { fill: currentColor; }

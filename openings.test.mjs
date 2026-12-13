@@ -19,6 +19,7 @@ for (const mobile of [true, false]) {
       await click("[data-s=" + lan.slice(2) + "]");
     };
     await page.goto(process.env.GAME_URL || "http://127.0.0.1:4191/");
+    await page.click("#guest");
     await click("#school");
     await click("#personal");
     await click("#patterns");
@@ -51,7 +52,7 @@ for (const mobile of [true, false]) {
         assert.match(await page.innerText(".speech p"), /Gut gefunden/);
       }
       await click("#personal");
-      assert.match(await page.locator("[data-chapter]").filter({hasText:title}).innerText(), /✓/);
+      assert.ok(await page.locator("[data-chapter]").filter({hasText:title}).locator("span svg").isVisible());
     }
     await click("dialog form button");
     await click("#leave");

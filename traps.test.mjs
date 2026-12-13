@@ -28,6 +28,7 @@ for (const engine of [webkit, chromium]) {
       if (engine === webkit) await p.screenshot({path:"/tmp/schach-" + name + ".png"});
     };
     await p.goto(process.env.GAME_URL || "http://127.0.0.1:4191/");
+    await p.click("#guest");
     await p.addStyleTag({content:":root.sim {--top:59px;--bottom:34px}"});
     await p.evaluate(() => document.documentElement.classList.add("sim"));
     await tap("#school");
@@ -72,12 +73,12 @@ for (const engine of [webkit, chromium]) {
       assert.equal(await p.locator("#board .check").count(),1);
       await tap("#forward");
       await play(c.line);
-      assert.match(await p.innerText("#personal"),/✓/);
+      assert.ok(await p.isVisible("#personal svg"));
       const first = await p.locator("#board button").first().getAttribute("data-s");
       await tap("#otherSide");
       assert.notEqual(await p.locator("#board button").first().getAttribute("data-s"),first);
       await play(attack.line);
-      assert.match(await p.innerText("#personal"),/✓/);
+      assert.ok(await p.isVisible("#personal svg"));
       await tap("#personal");
     }
     assert.match(await p.innerText(".guideHead"),/6 \/ 35/);

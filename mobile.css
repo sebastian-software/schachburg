@@ -231,9 +231,6 @@
     min-height: 0;
     padding: 0 3px;
   }
-  .readMore:after {
-    content: "›";
-  }
   #assist button,
   #decision button {
     min-height: 44px;
@@ -758,8 +755,6 @@
     border-radius: 13px;
   }
   header nav button svg, .controls button svg { width: 25px; height: 25px; }
-  header #profiles span { font-size: 1.48rem; }
-  header #kids img { height: 39px; }
   #arena .player:has(.myElo), .learning #top { min-height: 44px; }
   .myElo { min-height: 44px; border-radius: 14px; }
   #arena #leave, form button { min-width: 44px; min-height: 44px; }
@@ -802,9 +797,6 @@
     font-size: 0;
     align-self: center;
   }
-  #study #earlier::before, #study #later::before { font: 800 24px/1 Nunito; }
-  #study #earlier::before { content: "‹"; }
-  #study #later::before { content: "›"; }
   #study .speech { container-type: size; }
   #study .speech p { --lines: 2; }
   @container (min-height: 55px) {

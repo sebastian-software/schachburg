@@ -19,6 +19,7 @@ for (const engine of [webkit, chromium]) {
     const errors = [];
     p.on("pageerror", (err) => errors.push(err));
     await p.goto(process.env.GAME_URL || "http://127.0.0.1:4192/");
+    await p.click("#guest");
     await p.click(".myElo");
     assert.match(await p.innerText(".eloPanel"), /1000 Elo.*ersten/s);
     const restore = async (data) => {

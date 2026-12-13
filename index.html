@@ -24,7 +24,7 @@
           <span></span><b></b>
         </button>
         <button id="kids" title="Hugos Lernreise" aria-label="Hugos Lernreise">
-          <img src="./hugo.svg" alt="" /><span>Lernreise</span>
+          <i data-icon="Map"></i><span>Lernreise</span>
         </button>
         <button id="school" data-icon="GraduationCap" title="Schachschule" aria-label="Schachschule">
           <span>Schachschule</span>
@@ -114,6 +114,15 @@
       </form>
       <h2 id="title"></h2>
       <div id="options"></div>
+    </dialog>
+    <dialog id="welcome" aria-labelledby="welcomeTitle">
+      <div class="greeting">
+        <img src="./hugo.svg" alt="">
+        <h2 id="welcomeTitle" tabindex="-1" autofocus>Wer spielt?</h2>
+      </div>
+      <div id="players"></div>
+      <button id="addPlayer"></button>
+      <button id="cancelWelcome" hidden>Zurück zur Partie</button>
     </dialog>
     <script type="module" src="/main.js"></script>
   </body>

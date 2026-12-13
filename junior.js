@@ -1,3 +1,4 @@
+import { animal, icon as glyph } from "./symbols.js";
 import { ambience, resetEffects, sparkle } from "./effects.js";
 import { Chess } from "chess.js";
 import {
@@ -261,11 +262,13 @@ export function junior({
               '<button data-skill="' +
               k +
               '"><span>' +
-              icon +
+              glyph(["Eye","Footprints","Shield","Gift","Zap","Crown"][k]) +
               "</span>" +
               title +
               "<strong>" +
-              stars(progress, k) +
+              Array.from(stars(progress, k), star =>
+                '<span class="' + (star === "★" ? "won" : "") + '">' + glyph("Star") + "</span>",
+              ).join("") +
               "</strong></button>",
           )
           .join("") +
@@ -278,7 +281,7 @@ export function junior({
               '" title="' +
               title +
               '">' +
-              icon +
+              (k === 0 ? animal(8) : glyph(k === 1 ? "Ball" : "Banana")) +
               "</button>",
           )
           .join("") +
@@ -319,7 +322,7 @@ export function junior({
   function paint(flip, selected) {
     const points = progress.stars.length;
     $("#top").innerHTML =
-      '<span class="schoolName">Hugos Lernreise</span><button id="leave" aria-label="Zur Partie">✕</button>';
+      '<span class="schoolName">Hugos Lernreise</span><button id="leave" aria-label="Zur Partie">' + glyph("X") + '</button>';
     $("#leave").onclick = () => close();
     $("#bottom").innerHTML =
       "<span>" +
@@ -341,10 +344,10 @@ export function junior({
       }
     }
     panel.innerHTML = `<section class="panel juniorPanel">
-    <div class="row"><button id="map" aria-label="Lernreise und Abenteuer" ${locked ? "disabled" : ""}>🗺️</button><strong>${index < 30 ? stars(progress, Math.floor(index / 5)) : task.kind === "banana" ? "🍌".repeat(step + 1) : task.icon}</strong><button id="speak" aria-label="Hugos Stimme" aria-pressed="${prefs.kidsVoice && prefs.sound}">${prefs.kidsVoice && prefs.sound ? "🔊" : "🔇"}</button></div>
+    <div class="row"><button id="map" aria-label="Lernreise und Abenteuer" ${locked ? "disabled" : ""}>${glyph("Map")}</button><strong>${index < 30 ? stars(progress, Math.floor(index / 5)) : task.kind === "banana" ? "🍌".repeat(step + 1) : task.icon}</strong><button id="speak" aria-label="Hugos Stimme" aria-pressed="${prefs.kidsVoice && prefs.sound}">${prefs.kidsVoice && prefs.sound ? glyph("Volume2") : glyph("VolumeX")}</button></div>
     <button id="repeat" aria-label="Noch einmal hören"><img src="./hugo.svg" alt="Hugo"><span>${lines[key]}</span></button>
-    <div class="kidActions"><button id="helpKid" aria-label="${won ? "Noch einmal" : "Hinweis"}" ${locked ? "disabled" : ""}>${won ? "↻" : "💡"}</button>
-    <button id="continue" aria-label="Weiter" ${locked ? "disabled" : ""} class="${won ? "won" : ""}">➜</button></div></section>`;
+    <div class="kidActions"><button id="helpKid" aria-label="${won ? "Noch einmal" : "Hinweis"}" ${locked ? "disabled" : ""}>${won ? glyph("RotateCcw") : glyph("Lightbulb")}</button>
+    <button id="continue" aria-label="Weiter" ${locked ? "disabled" : ""} class="${won ? "won" : ""}">${glyph("ArrowRight")}</button></div></section>`;
     $("#repeat").onclick = () => {
       if (!prefs.sound || !prefs.kidsVoice) return $("#speak").click();
       say(key);

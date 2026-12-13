@@ -18,6 +18,7 @@ for (const mobile of [false, true]) {
       if (m.type() === "error") console.error(m.text());
     });
     await p.goto(process.env.GAME_URL || "http://127.0.0.1:4173/");
+    await p.click("#guest");
     await p.waitForTimeout(500);
     await p.screenshot({
       path: mobile ? "/tmp/mobile.png" : "/tmp/desktop.png",
@@ -54,12 +55,14 @@ for (const mobile of [false, true]) {
     await p.waitForSelector("#moves span:nth-child(3)", { state: "attached" });
     await click("#undo");
     await click("#new");
+    await p.click("#guest");
     await p.selectOption("#mode", "sf");
     await p.selectOption("#side", "b");
     await click("#start");
     await p.waitForSelector("#moves span", { state: "attached" });
     assert.match(await p.innerText("#top"), /Stockfish/);
     await click("#new");
+    await p.click("#guest");
     await p.selectOption("#mode", "two");
     await click("#start");
     await move("f2 f3 e7 e5 g2 g4 d8 h4");

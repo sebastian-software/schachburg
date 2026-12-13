@@ -24,7 +24,9 @@ for (const mobile of [false, true]) {
       };
     });
     await p.goto(process.env.GAME_URL || "http://127.0.0.1:4191/");
+    await p.click("#guest");
     await p.click("#new");
+    await p.click("#guest");
     for (const [mode, label] of [
       ["relaxed", "≈ 850"],
       ["equal", "≈ 1000"],
@@ -60,6 +62,7 @@ for (const mobile of [false, true]) {
     await p.click("#forward");
     await p.click("#leave");
     await p.click("#new");
+    await p.click("#guest");
     await p.click("#start");
     await p.reload();
     await p.click("#school");
@@ -86,6 +89,7 @@ for (const mobile of [false, true]) {
     await p.click("[data-s=d8]");
     await p.click("[data-s=h4]");
     await p.click("#again");
+    await p.click("#guest");
     assert.equal(await p.innerText("#strength output"), "≈ 859");
   } finally {
     await browser.close();

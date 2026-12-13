@@ -1,3 +1,4 @@
+import { icon } from "./symbols.js";
 import { coachText, explainSquares } from "./coaching.js";
 import { Chess } from "chess.js";
 import {
@@ -308,16 +309,16 @@ export function school({
       ? button("clue", show ? "Ausblenden" : "Hinweis") +
         (item.failure ? button("showTrap", "Falle zeigen") : "") +
         button("forward", "Zug zeigen")
-      : button("prev", failure && step === 1 ? "Neu versuchen" : "‹ Zurück", !step) +
+      : button("prev", failure && step === 1 ? "Neu versuchen" : icon("ChevronLeft") + "Zurück", !step) +
         button("forward", final ? (failure ? "Abwehren" : "Nochmal")
           : failure && step + 1 === seq.length ? "Matt zeigen"
           : guided && study.canMove ? "Zug zeigen"
-          : step ? "Weiter ›" : "Abspielen");
+          : step ? "Weiter" + icon("ChevronRight") : "Abspielen");
     panel.innerHTML = `
  <section class="panel teaching">
- <div class="row"><h2>${custom ? "Schach-Guide" : practice ? "Übungen" : "Partieanalyse"}</h2>${custom ? "" : practice ? "<strong>★ " + solved.size + " / " + items.length + "</strong>" : '<button id="switch">' + colors[side] + " ⇄</button>"}</div>
+ <div class="row"><h2>${custom ? "Schach-Guide" : practice ? "Übungen" : "Partieanalyse"}</h2>${custom ? "" : practice ? "<strong>★ " + solved.size + " / " + items.length + "</strong>" : '<button id="switch">' + colors[side] + icon("ArrowLeftRight") + "</button>"}</div>
  <select aria-label="${practice ? "Übung" : "Partiezug"}" id="pick">${choices}</select>
- <div class="speech"><img src="./hugo.svg" alt="Hugo"><p aria-live="polite"></p><button class="readMore" aria-label="Hugos Erklärung öffnen"></button></div>
+ <div class="speech"><img src="./hugo.svg" alt="Hugo"><p aria-live="polite"></p><button class="readMore" aria-label="Hugos Erklärung öffnen">${icon("ChevronRight")}</button></div>
  <div class="pair">${controls}</div>
  </section>
  <section class="panel path">
@@ -344,9 +345,9 @@ export function school({
        "</div>"
  }
  <p>${custom ? item.rule : practice ? "Spiele den ersten Zug auf dem Brett. Für eine selbst gefundene Lösung bekommst du einen Stern." : mode === "actual" ? "So habt ihr in der Partie gespielt." : mode === "consequence" ? "So könnte die andere Seite auf den gespielten Zug reagieren." : item.same ? "Dein Zug und Hugos Vorschlag stimmen überein." : item.loss >= 100 ? "◆ Hier sieht Stockfish eine Chance, deine Stellung zu verbessern." : "Vergleiche die beiden Pläne. Auch andere Züge können gut sein."}</p>
- <div class="pair">${button("earlier", "‹ Vorherige" + (practice ? "" : "r Zug"), index === 0)}${button("later", practice ? "Nächste ›" : "Nächster Zug ›", index === items.length - 1)}</div>
+ <div class="pair">${button("earlier", icon("ChevronLeft") + "Vorherige" + (practice ? "" : "r Zug"), index === 0)}${button("later", (practice ? "Nächste" : "Nächster Zug") + icon("ChevronRight"), index === items.length - 1)}</div>
  </section>
- ${button("personal", custom && final && !assisted && !failure ? "✓ Zum Guide" : "Schach-Guide")}
+ ${button("personal", custom && final && !assisted && !failure ? icon("Check") + "Zum Guide" : "Schach-Guide")}
  ${item.trap ? button("otherSide", item.failure ? "Angreifen" : "Abwehren") : custom ? button("classes", "Zu den Übungen") : ""}
  ${practice ? (moves.length ? button("review", "Partie besprechen") : "") : button("classes", "Zu den Übungen")}`;
     explainSquares($(".speech p"), feedback + text, !selected && show);
