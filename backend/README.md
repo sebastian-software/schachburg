@@ -30,6 +30,16 @@ docker run --rm -p 127.0.0.1:8080:8080 -e DATABASE_URL -e FAMILY_CODES -e ALLOWE
 
 6. Einen HTTPS-Reverse-Proxy auf diesen lokalen Port richten. POST und OPTIONS für /v1/connect und /v1/sync ohne Weiterleitung erlauben. Authorization weitergeben, aber weder Header noch Body protokollieren. Am Proxy zusätzlich Anfragen pro IP begrenzen. Im Spiel unter **Profile → Familie verbinden** die öffentliche HTTPS-Basisadresse ohne /v1 und den Familiencode eingeben. Nur für Tests auf demselben Rechner ist auch HTTP auf localhost oder 127.0.0.1 erlaubt.
 
+## Lokale Einrichtung für Postgres
+
+Eine private Datei außerhalb des Repositorys mit Dateirechten 0600 anlegen. Darin stehen `DATABASE_URL` für die API und bei Bedarf `SCHEMA_DATABASE_URL` für die einmalige Einrichtung auf demselben Host und in derselben Datenbank. Die Ports dürfen abweichen. Aus dem Projektstamm ausführen.
+
+```sh
+node backend/setup.mjs ~/.config/schachburg/server.env --init
+```
+
+Der Befehl legt die Tabelle an, falls sie fehlt, und prüft dann die Rechte der API-Rolle. Ohne `--init` prüft er nur. Bei getrennten Rollen die Rechte wie oben beschrieben vergeben. Die Schema-Zugangsdaten bleiben lokal. Nur die in Schritt 4 aufgeführten Variablen an den Server übergeben.
+
 ## Betrieb und Datenschutz
 
 - Die Familien-ID bleibt auch bei Codewechsel gleich. Ein neuer Code für dieselbe ID und ein Neustart aller Instanzen widerrufen alle bisherigen Zugänge dieser Familie. Vorher ausstehende Änderungen übertragen. Ein falsch eingegebener Code wird vor der ersten SQL-Anfrage abgewiesen.

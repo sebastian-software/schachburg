@@ -135,3 +135,41 @@ test("Elo history starts at the old rating, preserves offline dates and bounds i
     change(players, { kind: "result", id, time: -1, opponent: 1000, score: 1 }),
   );
 });
+
+test("Schema setup checks a separate runtime role without reading family data", async (t) => {
+  const { setup } = await import("./setup.mjs");
+  const db = new PGlite();
+  t.after(() => db.close());
+  await db.exec("CREATE ROLE chess_app");
+  const config = {
+    DATABASE_URL: "postgres://chess_app@local:6432/chess",
+    SCHEMA_DATABASE_URL: "postgres://admin@local/chess",
+  };
+  const run = async (
+    target: string,
+    work: (client: PGlite) => Promise<unknown>,
+  ) => {
+    await db.exec(
+      new URL(target).username === "admin"
+        ? "RESET ROLE"
+        : "SET ROLE chess_app",
+    );
+    await work(db);
+  };
+  await assert.rejects(setup(config, true, run), /permission denied/);
+  await db.exec("RESET ROLE; GRANT SELECT ON schachburg_families TO chess_app");
+  await assert.rejects(setup(config, false, run), /Missing INSERT/);
+  await db.exec(
+    "RESET ROLE; GRANT INSERT, UPDATE ON schachburg_families TO chess_app",
+  );
+  await setup(config, true, run);
+  await setup(config, false, run);
+  await assert.rejects(
+    setup(
+      { ...config, DATABASE_URL: "postgres://chess_app@other/chess" },
+      true,
+      run,
+    ),
+    /targets differ/,
+  );
+});
