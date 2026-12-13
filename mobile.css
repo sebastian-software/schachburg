@@ -129,9 +129,6 @@
   #coach .row {
     display: none;
   }
-  #coach.off .row {
-    display: flex;
-  }
   #training {
     margin: 0;
     text-align: center;
@@ -581,5 +578,37 @@
   }
   .learning header > * {
     display: none;
+  }
+}
+
+@media (max-width: 800px), (max-height: 540px) and (max-width: 1024px) {
+  #coach.off {
+    container-type: size;
+    padding: 7px 10px;
+  }
+  #clock {
+    container-type: normal;
+  }
+  .clockHeading {
+    margin-bottom: min(7cqh, 10px);
+  }
+  .clockHeading h2 {
+    font-size: 1.15rem;
+  }
+  .clockFace {
+    padding: min(7cqh, 12px) 0;
+    gap: 2px;
+    font-size: .9rem;
+  }
+  .clockFace strong {
+    font-size: min(13cqw, 35cqh);
+  }
+  @container (max-height: 124px) {
+    .clockHeading {
+      display: none;
+    }
+    .clockFace strong {
+      font-size: min(13cqw, 46cqh);
+    }
   }
 }

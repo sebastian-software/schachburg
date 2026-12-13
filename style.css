@@ -389,25 +389,6 @@ dialog {
     var(--panel, #202d5c)
   );
 }
-#tutor {
-  width: 42px;
-  height: 24px;
-  border-radius: 20px;
-  background: #52658c;
-  justify-content: start;
-  padding: 3px;
-}
-#tutor:before {
-  content: "";
-  width: 18px;
-  height: 18px;
-  background: white;
-  border-radius: 100%;
-}
-#tutor[aria-checked="true"] {
-  background: #36bd99;
-  justify-content: end;
-}
 #lesson {
   display: flex;
   align-items: center;
@@ -450,8 +431,7 @@ p {
 #hint svg {
   color: var(--gold);
 }
-.off #lesson,
-.off #hint {
+#coach.off > :not(#clock) {
   display: none;
 }
 #log {
@@ -1179,9 +1159,6 @@ body:has(#coach.risk) .arrows g {
   display: flex;
   gap: 8px;
 }
-.off :is(#assist, #decision) {
-  display: none !important;
-}
 #assist button,
 #decision button,
 #options #looks button {
@@ -1628,4 +1605,94 @@ body[data-theme="lake"] :is(.hill, #sky) {
 #board .festival {
   width: 94%;
   height: 94%;
+}
+
+#clock {
+  width: 100%;
+  container-type: inline-size;
+}
+.clockHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+#clockControl {
+  color: #ffe193;
+}
+.clockFaces {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.clockFace {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 14px 0;
+  background: #101935;
+  color: #fff;
+  border-radius: 15px;
+  border: 2px solid #7382a8;
+  font-weight: 900;
+}
+#clockWhite {
+  color: #172349;
+  background: #fffaed;
+  border-color: #e6deca;
+}
+.clockFace strong {
+  font: 900 13.5cqw/1 Nunito, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.clockFace span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#clock .running {
+  border-color: #4df6bc;
+  box-shadow: 0 0 0 2px #4df6bc, 0 0 16px #22ffba52;
+}
+#clock .running span::before {
+  content: "";
+  border: 6px solid transparent;
+  border-left: 9px solid currentColor;
+  margin-right: -6px;
+}
+#clock .low strong {
+  color: #ff9488;
+}
+#clock #clockWhite.low strong {
+  color: #b63330;
+}
+#clock .low.running {
+  border-color: #ff9779;
+  box-shadow: 0 0 0 2px #ff9779;
+}
+#gameType {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+#gameType label {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  color: white;
+  border: 1px solid var(--edge);
+  background: var(--control, #233e62);
+  border-radius: 12px;
+}
+#gameType label:has(:checked) {
+  color: #102941;
+  border-color: #c9ffec;
+  background: #77f0d4;
+}
+#gameType input {
+  accent-color: #172349;
+  margin: 0;
 }

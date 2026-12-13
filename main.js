@@ -1,3 +1,5 @@
+import { reaction, thinkingPause } from "./commentary.js";
+import comments from "./reactions.json";
 import { explainSquares } from "./coaching.js";
 import { junior } from "./junior.js";
 import { narrator } from "./narrator.js";
@@ -26,6 +28,7 @@ import {
   ChevronDown,
 } from "lucide";
 import { Chess } from "chess.js";
+import { chessClock, controls, clockText } from "./chess-clock.js";
 import { animalNames, jungle } from "./jungle.js";
 import { gestures, react } from "./gestures.js";
 import { piece, landscape } from "./art.js";
@@ -87,6 +90,7 @@ const exploring = () => prefs.explore && prefs.tutor;
 
 const view = () => study?.board || plan?.board || game;
 function openSchool(reviewNow = false) {
+  pauseClock();
   dialog.close();
   clear();
   drag = null;
@@ -102,9 +106,9 @@ function openSchool(reviewNow = false) {
       return exercises(recent);
     },
     solve,
-    moves: end() ? history() : [],
+    moves: end() && game.history().length >= 2 ? history() : [],
     side: prefs.human,
-    reviewNow,
+    reviewNow: reviewNow && game.history().length >= 2,
     sound: tone,
     refresh() {
       selected = null;
@@ -148,14 +152,61 @@ const audio = gameAudio(musicStatus),
   voice = narrator(audio),
   tone = audio.tone;
 const game = new Chess();
+let clock, ticker, deferredReply;
 let prefs, training, result, guestElo, recent, reviewed, journey, lastRead;
+let reacting = false;
+const playedComments = new Map();
+function speakComment(kind) {
+  if (document.hidden) return;
+  const choices = comments[kind];
+  const i = playedComments.get(kind) || 0;
+  playedComments.set(kind, (i + 1) % choices.length);
+  reacting = true;
+  voice.play(null, choices[i], () => {
+    reacting = false;
+  });
+}
+const resetPause = thinkingPause(
+  () =>
+    prefs.sound &&
+    prefs.commentate &&
+    prefs.tutor &&
+    !study &&
+    !dialog.open &&
+    !document.hidden &&
+    !drag &&
+    !plan &&
+    !tip &&
+    !thinking &&
+    player() &&
+    !end(),
+  () => speakComment("patience"),
+);
+for (const event of ["pointerdown", "pointerup", "keydown", "visibilitychange"])
+  document.addEventListener(event, () => resetPause());
+dialog.addEventListener("close", () => resetPause());
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) reacting = false;
+});
 function readCoach(text, force = false) {
   if (!prefs.sound || !prefs.narrate || !text || (!force && text === lastRead))
     return;
+  if (
+    reacting &&
+    !force &&
+    !selected &&
+    !tip &&
+    !study &&
+    !plan &&
+    (!game.inCheck() || friend())
+  )
+    return;
+  reacting = false;
   lastRead = text;
   voice.play(null, text);
 }
 $("#kids").onclick = () => {
+  pauseClock();
   clear();
   drag = null;
   study = junior({
@@ -185,6 +236,7 @@ const baseline = () => current().elo ?? guestElo;
 const nextLevel = (mode) => target(mode, baseline());
 function restore() {
   voice.stop();
+  reacting = false;
   lastRead = null;
   const saved = localGame();
   journey = saved.journey ?? { stars: [], retry: [] };
@@ -203,6 +255,7 @@ function restore() {
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1),
     kidsVoice: true,
     narrate: false,
+    commentate: saved.prefs?.narrate ?? false,
     music: 0,
     scene: 0,
     cheers: false,
@@ -219,6 +272,9 @@ function restore() {
   }
   training = !!saved.training;
   result = saved.result || "";
+  // The chosen mode of a game stays local when another device syncs its preferences.
+  prefs.tutor = saved.prefs?.tutor ?? prefs.tutor;
+  clock = prefs.tutor ? null : chessClock(prefs.timeControl, saved.clock);
 }
 restore();
 let selected,
@@ -237,14 +293,18 @@ const levelName = () =>
   ] || strengthLabel(prefs.level);
 function save() {
   keepGame({
+    clock: clock?.snapshot(),
     journey,
     moves: game.history(),
     recent,
     reviewed,
     guestElo,
     prefs: {
+      tutor: prefs.tutor,
+      timeControl: prefs.timeControl,
       kidsVoice: prefs.kidsVoice,
       narrate: prefs.narrate,
+      commentate: prefs.commentate,
       nativeMusic: prefs.nativeMusic,
       music: prefs.music,
       scene: prefs.scene,
@@ -265,11 +325,12 @@ function finish() {
     result = "Training · Elo unverändert";
     return;
   }
-  const score = game.isCheckmate()
-    ? game.turn() === prefs.human
-      ? 0
-      : 1
-    : 0.5;
+  const score =
+    game.isCheckmate() || (clock?.expired && timeoutWinner())
+      ? game.turn() === prefs.human
+        ? 0
+        : 1
+      : 0.5;
   const opponent =
     { easy: 600, medium: 1000 }[prefs.level] || Number(prefs.level);
   if (!current().id) {
@@ -299,7 +360,23 @@ function badge() {
     "Familienprofile · " + (p.name || "Gast"),
   );
 }
+function timeoutWinner() {
+  const winner = other(clock.expired);
+  // A lone king cannot give mate even with cooperation.
+  return game
+    .board()
+    .flat()
+    .some((p) => p?.color === winner && p.type !== "k")
+    ? winner
+    : null;
+}
 function end() {
+  if (clock?.expired) {
+    const winner = timeoutWinner();
+    return winner
+      ? "Zeit abgelaufen! " + colors[winner] + " gewinnt."
+      : "Zeit abgelaufen. Remis, der einzelne König kann nicht mattsetzen.";
+  }
   if (game.isCheckmate())
     return "Schachmatt! " + colors[other(game.turn())] + " gewinnt.";
   if (game.isStalemate()) return "Patt! Beide Seiten spielen unentschieden.";
@@ -425,7 +502,8 @@ function draw() {
   else if (tip && (!selected || selected === tip.from))
     arrows([tip.from + tip.to], prefs.flip);
   explainSquares($("#advice"), coach(task), prefs.tutor && !selected && !plan);
-  if (prefs.tutor && player() && !thinking) readCoach($("#advice").textContent);
+  if (prefs.tutor && player() && !thinking && !(reacting && game.isCheckmate()))
+    readCoach($("#advice").textContent);
   $("#training").hidden = !(exploring() && !end());
   $("#training").textContent = plan
     ? "Vorschau · Noch nicht gezogen"
@@ -446,7 +524,8 @@ function render() {
   $("#sound").innerHTML =
     '<i data-icon="' + (prefs.sound ? "Volume2" : "VolumeX") + '"></i>';
   $("#sound").setAttribute("aria-pressed", prefs.sound);
-  $("#tutor").setAttribute("aria-checked", prefs.tutor);
+  $("#clock").hidden = prefs.tutor;
+  syncClock();
   $("#coach").classList.toggle("off", !prefs.tutor);
   for (const [id, c] of [
     ["#top", prefs.flip ? "w" : "b"],
@@ -488,6 +567,7 @@ function render() {
   $("#moves").scrollTop = $("#moves").scrollHeight;
   $("#undo").disabled =
     !!plan ||
+    !!clock?.expired ||
     (!!result && !training) ||
     !list.length ||
     (!friend() && prefs.human === "b" && list.length === 1);
@@ -496,9 +576,15 @@ function render() {
 }
 const field = (s) => board.querySelector('[data-s="' + s + '"]');
 function play(lan) {
+  if (clock && !clock.press(game.turn())) return flagFall();
   const m = game.move(lan);
+  if (prefs.sound && prefs.commentate) {
+    const kind = reaction(game, m, prefs);
+    if (kind) speakComment(kind);
+  }
   if (end()) finish();
   selected = tip = null;
+  resetPause(true);
   render();
   tone(m.captured || game.inCheck());
   if (
@@ -571,27 +657,92 @@ function play(lan) {
   }
   if (end())
     delay = setTimeout(
-      () =>
-        modal(
-          "Partie beendet",
-          "<p>" +
-            end() +
-            (result ? "</p><p>" + result : "") +
-            '</p><button id="reviewGame">Mit Hugo besprechen</button><button id="again">Neue Partie</button>',
-          () => {
-            $("#again").onclick = setup;
-            $("#reviewGame").onclick = () => openSchool(true);
-          },
-        ),
+      gameOverDialog,
       game.isCheckmate() && prefs.effects ? 1200 : 700,
     );
   else respond();
 }
+function gameOverDialog() {
+  modal(
+    "Partie beendet",
+    "<p>" +
+      end() +
+      (result ? "</p><p>" + result : "") +
+      "</p>" +
+      (game.history().length >= 2
+        ? '<button id="reviewGame">Mit Hugo besprechen</button>'
+        : "") +
+      '<button id="again">Neue Partie</button>',
+    () => {
+      $("#again").onclick = setup;
+      if ($("#reviewGame")) $("#reviewGame").onclick = () => openSchool(true);
+    },
+  );
+}
+function flagFall() {
+  clear();
+  drag = null;
+  finish();
+  render();
+  gameOverDialog();
+}
+function paintClock() {
+  const times = clock.remaining();
+  for (const [side, id] of [
+    ["w", "#clockWhite"],
+    ["b", "#clockBlack"],
+  ]) {
+    const face = $(id);
+    face.classList.toggle("running", side === clock.running);
+    face.classList.toggle("low", times[side] <= 10000);
+    const digits = face.querySelector("strong");
+    const text = clockText(times[side]);
+    if (digits.textContent !== text) digits.textContent = text;
+  }
+  if (clock.running && times[clock.running] <= 0) {
+    clock.pause();
+    flagFall();
+  }
+}
+function pauseClock() {
+  clearInterval(ticker);
+  if (!clock?.running) return;
+  clock.pause();
+  save();
+  paintClock();
+  if (clock.expired) flagFall();
+}
+function syncClock() {
+  clearInterval(ticker);
+  if (!clock) return;
+  $("#clockControl").textContent = clock.control.replace("+0", " min");
+  if (document.hidden || dialog.open || study || end()) {
+    pauseClock();
+    paintClock();
+    return;
+  }
+  clock.resume(game.turn());
+  ticker = setInterval(paintClock, 100);
+  paintClock();
+  if (deferredReply) {
+    const run = deferredReply;
+    deferredReply = null;
+    run();
+  }
+}
+document.addEventListener("visibilitychange", syncClock);
+window.addEventListener("pagehide", pauseClock);
+window.addEventListener("pageshow", syncClock);
+dialog.addEventListener("close", syncClock);
 function respond() {
   if (player() || end()) return;
   busy = true;
   delay = setTimeout(() => {
     const done = (m) => {
+      if (clock && !clock.running) {
+        deferredReply = () => done(m);
+        return;
+      }
       busy = false;
       if (!m) {
         training = true;
@@ -606,7 +757,9 @@ function respond() {
   }, 500);
 }
 function clear() {
+  deferredReply = null;
   voice.stop();
+  reacting = false;
   lastRead = null;
   plan = null;
   resetEffects();
@@ -742,7 +895,11 @@ $("#undo").onclick = () => {
   reviewed = false;
   result = "";
   game.undo();
-  if (!player()) game.undo();
+  clock?.undo();
+  if (!player()) {
+    game.undo();
+    clock?.undo();
+  }
   render();
 };
 $("#flip").onclick = () => {
@@ -751,15 +908,12 @@ $("#flip").onclick = () => {
 };
 $("#sound").onclick = () => {
   prefs.sound = !prefs.sound;
-  if (!prefs.sound) voice.stop();
+  if (!prefs.sound) {
+    reacting = false;
+    voice.stop();
+  }
   render();
   tone();
-};
-$("#tutor").onclick = () => {
-  prefs.tutor = !prefs.tutor;
-  if (!prefs.tutor) voice.stop();
-  if (player() && !end()) clear();
-  render();
 };
 $("#hint").onclick = () => {
   if (tip) {
@@ -807,6 +961,7 @@ $("#hint").onclick = () => {
   });
 };
 function modal(title, html, bind) {
+  pauseClock();
   $("#title").textContent = title;
   $("#options").innerHTML = html;
   bind();
@@ -880,19 +1035,32 @@ function setup() {
         { w: "Weiß", b: "Schwarz", random: "Zufällig" },
         prefs.human,
       ) +
-      '<label><input id="learn" type="checkbox" ' +
-      (prefs.tutor ? "checked" : "") +
-      '> Mit Professor Hugo</label><label id="guided"><input id="guide" type="checkbox" ' +
+      `<div id="gameType" role="radiogroup" aria-label="Spielmodus">
+        <label><input type="radio" name="type" id="learn" ${prefs.tutor ? "checked" : ""}> Mit Hugo</label>
+        <label><input type="radio" name="type" id="timed" ${!prefs.tutor ? "checked" : ""}> Schachuhr</label>
+      </div>` +
+      select(
+        "timeControl",
+        "Bedenkzeit pro Seite",
+        controls,
+        prefs.timeControl ?? "10+0",
+      ) +
+      '<label id="guided"><input id="guide" type="checkbox" ' +
       (prefs.explore ? "checked" : "") +
-      '> Zuglupe an <small>Jeden Zug zuerst ausprobieren und erklären lassen. Ohne Elo.</small></label><button id="start">Partie starten</button>' +
+      "> Zuglupe an <small>Jeden Zug zuerst ausprobieren und erklären lassen. Ohne Elo.</small></label>" +
+      `<label><input id="matchCommentary" type="checkbox" ${prefs.commentate ? "checked" : ""}> Züge kommentieren</label>` +
+      '<button id="start">Partie starten</button>' +
       (game.history().length && !end()
         ? "<small>Damit ersetzt du die laufende Partie.</small>"
         : ""),
     () => {
       const mode = $("#mode"),
         range = $("#strength input");
-      $("#learn").onchange = () => ($("#guided").hidden = !$("#learn").checked);
-      $("#learn").onchange();
+      $("#gameType").onchange = () => {
+        $("#guided").hidden = !$("#learn").checked;
+        $("#timeControl").parentNode.hidden = $("#learn").checked;
+      };
+      $("#gameType").onchange();
       const chosen = () =>
         nextLevel(mode.value) ??
         (mode.value === "sf" ? range.value : mode.value);
@@ -930,6 +1098,10 @@ function setup() {
             : $("#side").value;
         prefs.flip = prefs.human === "b";
         prefs.tutor = $("#learn").checked;
+        prefs.timeControl = $("#timeControl").value;
+        prefs.commentate = $("#matchCommentary").checked;
+        resetPause(true);
+        clock = prefs.tutor ? null : chessClock(prefs.timeControl);
         prefs.explore = $("#guide").checked;
         dialog.close();
         render();
@@ -1024,7 +1196,9 @@ $("#gear").onclick = () =>
       `<section class="mixer">
         <label><input id="volume" type="checkbox" ${prefs.sound ? "checked" : ""}> Ton an</label>
         <label><input id="narrate" type="checkbox" ${prefs.narrate ? "checked" : ""}> Hugo liest Tipps in der Partie vor</label>
-        <small id="voiceInfo"></small>
+        <small>Mit Hugos Stimme aus der Lernreise. Auch offline.</small>
+        <label><input id="commentate" type="checkbox" ${prefs.commentate ? "checked" : ""}> Züge kommentieren</label>
+        <small>Mit Hugo gibt es nach längerer Bedenkzeit einen Denkanstoß. Mit Schachuhr kommentiert er nur gespielte Züge.</small>
         <fieldset id="tracks" ${prefs.sound ? "" : "disabled"}>
         <label><input id="nativeMusic" type="checkbox" ${prefs.nativeMusic ? "checked" : ""}> Musik über Geräteplayer</label>
         <label id="musicRange">Retro-Musik <output for="music"></output><input id="music" type="range" min="0" max="100" step="5" value="${prefs.music}"></label>
@@ -1036,37 +1210,22 @@ $("#gear").onclick = () =>
         <small>Wenn du die Dame schlägst oder mattsetzt.</small>
         </fieldset>
       </section>` +
-      select(
-        "help",
-        "Professor Hugo",
-        { on: "An", off: "Aus" },
-        prefs.tutor ? "on" : "off",
-      ) +
       '<details class="install"><summary>Auf dem iPhone installieren</summary><p>Tippe in Safari auf „Teilen“ und dann auf „Zu Home-Bildschirm hinzufügen“. Aktiviere „Als Web-App öffnen“ und tippe auf „Hinzufügen“.</p></details>' +
       '<p>Die Partie wird auf diesem Gerät gespeichert.</p><small>Schachregeln mit chess.js · <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js 19</a> · <a href="./Copying.txt">GPLv3</a> · <a href="./stockfish-source.tar.gz" download>Engine-Quellcode</a> · <a href="./nn-61e7af4bb97d.nnue" download>Netz</a> · <a href="./Licenses.txt">Lizenzen</a> · <a href="https://github.com/sebastian-software/schachburg">GitHub</a></small>',
     () => {
       bindOffline();
       $("#designs").onclick = () => $("#style").click();
       $("#manage").onclick = showProfiles;
-      const voiceInfo = () =>
-        ($("#voiceInfo").textContent = voice.local()
-          ? "Deutsche Stimme auf diesem Gerät."
-          : "Für freie Texte fehlt eine lokale deutsche Stimme. Die Lernreise spricht trotzdem.");
-      voiceInfo();
-      if (window.speechSynthesis) {
-        const changed = () => {
-          if ($("#voiceInfo")) voiceInfo();
-        };
-        speechSynthesis.addEventListener("voiceschanged", changed);
-        dialog.addEventListener(
-          "close",
-          () => speechSynthesis.removeEventListener("voiceschanged", changed),
-          { once: true },
-        );
-      }
+      $("#commentate").onchange = (e) => {
+        prefs.commentate = e.target.checked;
+        save();
+        reacting = false;
+        if (prefs.commentate && prefs.sound) speakComment("on");
+        else voice.stop();
+      };
       $("#narrate").onchange = (e) => {
+        reacting = false;
         prefs.narrate = e.target.checked;
-        voiceInfo();
         save();
         if (prefs.narrate && prefs.sound) voice.play("voice");
         else voice.stop();
@@ -1114,7 +1273,6 @@ $("#gear").onclick = () =>
         audio.sync(prefs, true);
         if (prefs.cheers) audio.celebrate(false);
       };
-      $("#help").onchange = () => $("#tutor").click();
     },
   );
 gestures(
@@ -1143,10 +1301,12 @@ const showProfiles = profiles({
     respond();
   },
   apply() {
-    Object.assign(prefs, profilePrefs());
+    Object.assign(prefs, profilePrefs(), { tutor: !clock });
     if (!exploring()) plan = null;
     if (!study && !drag) render();
   },
 });
 render();
 respond();
+
+resetPause(true);

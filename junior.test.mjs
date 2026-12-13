@@ -46,6 +46,30 @@ for (const engine of [webkit, chromium]) {
     await p.context().setOffline(true);
     await p.reload();
     await shot("home");
+    await click("#gear");
+    await p.check("#narrate");
+    await click("form button");
+    await move("e2");
+    await p.waitForFunction(
+      () =>
+        window.lastAudio?.currentSrc.startsWith("blob:") &&
+        window.lastAudio.currentTime > 0.1 &&
+        window.lastAudio.duration > 2,
+    );
+    const previous = await p.evaluate(() => window.lastAudio.currentSrc);
+    await move("d2");
+    await p.waitForFunction(
+      (old) =>
+        window.lastAudio.currentSrc !== old &&
+        window.lastAudio.currentSrc.startsWith("blob:") &&
+        window.lastAudio.currentTime > 0.1,
+      previous,
+    );
+    await click("#gear");
+    await p.uncheck("#narrate");
+    assert.ok(await p.evaluate(() => window.lastAudio.paused));
+    await click("form button");
+
     await click("#kids");
     await p.waitForFunction(
       () =>

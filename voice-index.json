@@ -1,0 +1,1346 @@
+{
+  "hallo ich bin hugo erobere mit deinen bauern die mitte": [
+    0,
+    23232
+  ],
+  "schachmatt weiß gewinnt": [
+    23232,
+    33984
+  ],
+  "schachmatt schwarz gewinnt": [
+    33984,
+    44928
+  ],
+  "pass auf": [
+    44928,
+    52224
+  ],
+  "auf": [
+    52224,
+    58368
+  ],
+  "schau auf": [
+    58368,
+    65856
+  ],
+  "schau auf das frei gewordene feld": [
+    65856,
+    78528
+  ],
+  "und": [
+    78528,
+    81984
+  ],
+  "vorsicht": [
+    81984,
+    88896
+  ],
+  "in gefahr": [
+    88896,
+    98304
+  ],
+  "schach und gabel": [
+    98304,
+    106752
+  ],
+  "doppelangriff": [
+    106752,
+    113280
+  ],
+  "du greifst": [
+    113280,
+    120384
+  ],
+  "von": [
+    120384,
+    126720
+  ],
+  "greifst du": [
+    126720,
+    133440
+  ],
+  "teamarbeit von": [
+    133440,
+    142272
+  ],
+  "doppelangriff auf": [
+    142272,
+    151104
+  ],
+  "schach von": [
+    151104,
+    159552
+  ],
+  "abzugsschach von": [
+    159552,
+    169344
+  ],
+  "weiß muss sofort reagieren": [
+    169344,
+    181056
+  ],
+  "schwarz muss sofort reagieren": [
+    181056,
+    193536
+  ],
+  "gut gefunden": [
+    193536,
+    201792
+  ],
+  "das ist auch meine idee": [
+    201792,
+    211968
+  ],
+  "auch das ist matt schau dir jetzt meine lösung an": [
+    211968,
+    234816
+  ],
+  "du hast": [
+    234816,
+    239424
+  ],
+  "probiert": [
+    239424,
+    246528
+  ],
+  "nach": [
+    246528,
+    252864
+  ],
+  "kann schwarz mit": [
+    252864,
+    261504
+  ],
+  "kann weiß mit": [
+    261504,
+    268992
+  ],
+  "mattsetzen": [
+    268992,
+    278400
+  ],
+  "zurückschlagen": [
+    278400,
+    287232
+  ],
+  "spiele die variante schritt für schritt ab": [
+    287232,
+    307008
+  ],
+  "finde den nächsten zug": [
+    307008,
+    318528
+  ],
+  "jetzt droht matt": [
+    318528,
+    326976
+  ],
+  "achtung": [
+    326976,
+    332928
+  ],
+  "kann jetzt die dame schlagen": [
+    332928,
+    344640
+  ],
+  "kann jetzt den turm schlagen": [
+    344640,
+    355584
+  ],
+  "kann jetzt den springer schlagen": [
+    355584,
+    368640
+  ],
+  "kann jetzt den läufer schlagen": [
+    368640,
+    381120
+  ],
+  "kann jetzt den bauern schlagen": [
+    381120,
+    394752
+  ],
+  "falls jetzt": [
+    394752,
+    401856
+  ],
+  "stockfish ist nicht verfügbar der klassische gegner übernimmt": [
+    401856,
+    427968
+  ],
+  "bauer von e2 nach e4 damit besetzt du die mitte": [
+    427968,
+    452352
+  ],
+  "bauer von d2 nach d4 damit besetzt du die mitte": [
+    452352,
+    475968
+  ],
+  "bauer von d7 nach d5 damit besetzt du die mitte": [
+    475968,
+    499776
+  ],
+  "bauer von e7 nach e5 damit besetzt du die mitte": [
+    499776,
+    522048
+  ],
+  "springer von g1 nach f3 so bringst du eine figur ins spiel": [
+    522048,
+    552576
+  ],
+  "springer von b1 nach c3 so bringst du eine figur ins spiel": [
+    552576,
+    583488
+  ],
+  "springer von g8 nach f6 so bringst du eine figur ins spiel": [
+    583488,
+    613632
+  ],
+  "springer von b8 nach c6 so bringst du eine figur ins spiel": [
+    613632,
+    644928
+  ],
+  "patt beide seiten spielen unentschieden": [
+    644928,
+    665088
+  ],
+  "remis durch stellungswiederholung": [
+    665088,
+    679104
+  ],
+  "remis die figuren reichen nicht mehr für ein matt": [
+    679104,
+    703872
+  ],
+  "remis nach der 50 züge regel": [
+    703872,
+    718848
+  ],
+  "ich suche einen guten zug für dich": [
+    718848,
+    731712
+  ],
+  "dein gegner denkt nach welche deiner figuren sind geschützt": [
+    731712,
+    757056
+  ],
+  "schach kannst du den angreifer schlagen den weg blockieren oder mit dem könig fliehen": [
+    757056,
+    794688
+  ],
+  "bauern ziehen geradeaus und schlagen schräg": [
+    794688,
+    811584
+  ],
+  "zwei felder gerade eins zur seite du kannst sogar über figuren springen": [
+    811584,
+    843456
+  ],
+  "läufer ziehen schräg und bleiben auf ihrer feldfarbe": [
+    843456,
+    863040
+  ],
+  "türme ziehen geradeaus oder zur seite": [
+    863040,
+    878400
+  ],
+  "die dame kann gerade und schräg ziehen": [
+    878400,
+    893376
+  ],
+  "der könig darf nie auf ein bedrohtes feld ziehen": [
+    893376,
+    911040
+  ],
+  "ist angegriffen und ungedeckt kannst du helfen": [
+    911040,
+    931200
+  ],
+  "wurde geschlagen kannst du sicher zurückschlagen": [
+    931200,
+    953280
+  ],
+  "du kannst kurz rochieren ziehe den könig zwei felder zum turm": [
+    953280,
+    978048
+  ],
+  "bring springer und läufer ins spiel von der mitte aus erreichen sie viele felder": [
+    978048,
+    1008768
+  ],
+  "welche felder greift die figur auf": [
+    1008768,
+    1022976
+  ],
+  "an prüfe das vor deinem zug": [
+    1022976,
+    1034304
+  ],
+  "das ist schachmatt": [
+    1034304,
+    1042944
+  ],
+  "so gibst du schach": [
+    1042944,
+    1051008
+  ],
+  "damit schlägst du eine figur": [
+    1051008,
+    1062720
+  ],
+  "bei der rochade bringst du den könig in sicherheit": [
+    1062720,
+    1082304
+  ],
+  "damit besetzt du die mitte": [
+    1082304,
+    1092672
+  ],
+  "so bringst du eine figur ins spiel": [
+    1092672,
+    1107072
+  ],
+  "welche felder kontrollierst du danach": [
+    1107072,
+    1120128
+  ],
+  "dein könig steht im schach wie kommst du da raus": [
+    1120128,
+    1141824
+  ],
+  "steht allein kannst du die figur retten oder decken": [
+    1141824,
+    1163712
+  ],
+  "die vier goldenen felder sind die mitte wie kommst du mit einem bauern dorthin": [
+    1163712,
+    1195968
+  ],
+  "dein könig kann jetzt rochieren zieh ihn zwei felder zum turm": [
+    1195968,
+    1216512
+  ],
+  "welche figur wartet noch hinten schick einen springer oder läufer ins spiel": [
+    1216512,
+    1247232
+  ],
+  "schau zuerst nach einem angriff welche deiner figuren kann etwas schlagen": [
+    1247232,
+    1276800
+  ],
+  "schachmatt der könig hat keinen ausweg mehr": [
+    1276800,
+    1295040
+  ],
+  "patt der andere könig hat keinen zug und steht nicht im schach das ist ein remis": [
+    1295040,
+    1332480
+  ],
+  "danach reichen die figuren nicht mehr zum matt das ist ein remis": [
+    1332480,
+    1355712
+  ],
+  "wäre schachmatt findest du schutz": [
+    1355712,
+    1371648
+  ],
+  "kann schlagen": [
+    1371648,
+    1378560
+  ],
+  "der tausch kostet material": [
+    1378560,
+    1392192
+  ],
+  "wer könnte die figur decken": [
+    1392192,
+    1403136
+  ],
+  "gut versteckt dein könig verlässt die mitte und der turm kommt ins spiel": [
+    1403136,
+    1437696
+  ],
+  "an kann der gegner beide retten": [
+    1437696,
+    1452864
+  ],
+  "schach dein gegner muss zuerst seinen könig retten": [
+    1452864,
+    1476864
+  ],
+  "an wie könnte dein gegner die figur schützen": [
+    1476864,
+    1499520
+  ],
+  "deckst du die figur auf": [
+    1499520,
+    1509888
+  ],
+  "du kontrollierst": [
+    1509888,
+    1517568
+  ],
+  "so kämpfst du um die mitte": [
+    1517568,
+    1527744
+  ],
+  "du besetzt die mitte wer hilft deiner figur dort zu bleiben": [
+    1527744,
+    1552320
+  ],
+  "du schlägst eine figur was kann dein gegner als nächstes tun": [
+    1552320,
+    1575744
+  ],
+  "welchen plan hast du auf": [
+    1575744,
+    1587648
+  ],
+  "denk an die mitte deine figuren und deinen könig": [
+    1587648,
+    1608384
+  ],
+  "du hast mattgesetzt findest du den letzten zug noch einmal": [
+    1608384,
+    1633152
+  ],
+  "diesen zug fand auch stockfish stark erinnerst du dich an die idee": [
+    1633152,
+    1656384
+  ],
+  "hier kann der gegner nach deinem zug mattsetzen wie schützt du deinen könig": [
+    1656384,
+    1686528
+  ],
+  "hier ist ein matt möglich mit welchem zug beginnt der angriff": [
+    1686528,
+    1708608
+  ],
+  "hier lohnt sich ein zweiter blick prüfe schachgebote schlagzüge und drohungen": [
+    1708608,
+    1742016
+  ],
+  "hier gibt es eine weitere idee welchen zug würdest du heute spielen": [
+    1742016,
+    1768512
+  ],
+  "geschlagen": [
+    1768512,
+    1774848
+  ],
+  "matt der könig kann weder fliehen noch den angriff abwehren": [
+    1774848,
+    1801728
+  ],
+  "patt kein zug ist möglich aber der könig steht nicht im schach": [
+    1801728,
+    1829376
+  ],
+  "die partie endet remis": [
+    1829376,
+    1839168
+  ],
+  "doppelschach nur ein königszug kann jetzt helfen": [
+    1839168,
+    1860672
+  ],
+  "das schach hat vorrang": [
+    1860672,
+    1872000
+  ],
+  "kann eine antwort beides schützen": [
+    1872000,
+    1885632
+  ],
+  "die rochade bringt den könig aus der mitte und den turm ins spiel": [
+    1885632,
+    1910976
+  ],
+  "ist angegriffen": [
+    1910976,
+    1919232
+  ],
+  "wer deckt die figur": [
+    1919232,
+    1928448
+  ],
+  "keine andere figur deckt sie": [
+    1928448,
+    1940352
+  ],
+  "die figur deckt jetzt": [
+    1940352,
+    1948416
+  ],
+  "dort droht ein schlag": [
+    1948416,
+    1958592
+  ],
+  "von hier aus kontrolliert die figur": [
+    1958592,
+    1974144
+  ],
+  "so kämpft sie um die mitte": [
+    1974144,
+    1984704
+  ],
+  "die figur besetzt ein zentrumfeld wer kann sie dort vertreiben": [
+    1984704,
+    2006784
+  ],
+  "der könig findet auf": [
+    2006784,
+    2014656
+  ],
+  "ein sicheres feld welche felder bleiben ihm zum ausweichen": [
+    2014656,
+    2036544
+  ],
+  "der bauer räumt": [
+    2036544,
+    2044800
+  ],
+  "welche figur kann den freien weg nutzen": [
+    2044800,
+    2059776
+  ],
+  "welche wege sind jetzt offen": [
+    2059776,
+    2071104
+  ],
+  "beendet die partie was fehlt nach dem zug von": [
+    2071104,
+    2088384
+  ],
+  "du schlägst die angreifende figur": [
+    2088384,
+    2102400
+  ],
+  "dein schach zwingt den gegner zu einer anderen antwort": [
+    2102400,
+    2123904
+  ],
+  "damit verhinderst du den angriff": [
+    2123904,
+    2136000
+  ],
+  "ist jetzt nicht mehr möglich": [
+    2136000,
+    2148096
+  ],
+  "der angriff auf": [
+    2148096,
+    2157504
+  ],
+  "trifft jetzt eine weniger wertvolle figur oder geht ins leere": [
+    2157504,
+    2179776
+  ],
+  "kommt hast du eine antwort": [
+    2179776,
+    2189376
+  ],
+  "schlägt zurück": [
+    2189376,
+    2198208
+  ],
+  "bringt den könig in sicherheit": [
+    2198208,
+    2210304
+  ],
+  "blockiert das schach": [
+    2210304,
+    2219712
+  ],
+  "wie kannst du die mattgefahr abwenden": [
+    2219712,
+    2235648
+  ],
+  "ein matt ist möglich wie beginnt dein angriff": [
+    2235648,
+    2252928
+  ],
+  "dein damaliger zug erlaubte einen schlag ohne direkten rückschlag was kannst du besser spielen": [
+    2252928,
+    2288832
+  ],
+  "prüfe schachgebote schlagzüge und drohungen welche idee findest du": [
+    2288832,
+    2322432
+  ],
+  "lass dir ruhig zeit wenn du einen tipp möchtest tipp auf die glühbirne": [
+    2322432,
+    2353536
+  ],
+  "ich denke mit dir nach welche deiner figuren braucht gerade hilfe": [
+    2353536,
+    2384832
+  ],
+  "ein kleiner trick beim überlegen was würde dein gegner am liebsten als nächstes ziehen": [
+    2384832,
+    2418240
+  ],
+  "schachmatt das hast du richtig schön zu ende gespielt": [
+    2418240,
+    2443584
+  ],
+  "geschafft der könig hat keinen ausweg mehr schachmatt": [
+    2443584,
+    2467584
+  ],
+  "wow eine springergabel schach und noch eine figur im visier": [
+    2467584,
+    2494272
+  ],
+  "hui gleich zwei auf einmal dein springer gibt schach und greift noch eine figur an": [
+    2494272,
+    2526912
+  ],
+  "gut rochiert mit einem zug hast du den könig zur seite und den turm zur mitte gebracht": [
+    2526912,
+    2561088
+  ],
+  "stark du hast die gegnerische dame erwischt": [
+    2561088,
+    2582784
+  ],
+  "gut gesehen die figur hast du erwischt ohne dass dein gegner gleich zurückschlagen kann": [
+    2582784,
+    2617536
+  ],
+  "bis zur letzten reihe aus deinem bauern ist eine neue figur geworden": [
+    2617536,
+    2650752
+  ],
+  "au weh jetzt ist ein matt in einem zug möglich schau dir nachher den könig noch mal an": [
+    2650752,
+    2684352
+  ],
+  "hoppla jetzt kann die dame geschlagen werden war das so geplant": [
+    2684352,
+    2706624
+  ],
+  "vorsicht der turm steht jetzt ungeschützt wer könnte ihn decken": [
+    2706624,
+    2729280
+  ],
+  "oh der läufer ist jetzt ungeschützt und kann geschlagen werden": [
+    2729280,
+    2752512
+  ],
+  "hoppla dein springer ist jetzt in gefahr hast du den angriff gesehen": [
+    2752512,
+    2784768
+  ],
+  "schachmatt das passiert jedem mal wollen wir uns zusammen den letzten zug anschauen": [
+    2784768,
+    2819520
+  ],
+  "oje das hat eine figur gekostet das passiert auch profis": [
+    2819520,
+    2842944
+  ],
+  "oh die figur ist weg kopf hoch die partie geht weiter": [
+    2842944,
+    2865216
+  ],
+  "da haben beide seiten ihre damen getauscht": [
+    2865216,
+    2881728
+  ],
+  "gleich zwei figuren angegriffen das ist ein doppelangriff": [
+    2881728,
+    2903424
+  ],
+  "ich kommentiere jetzt eure züge viel spaß beim spielen": [
+    2903424,
+    2926656
+  ],
+  "puh gerade noch gerettet gut aufgepasst": [
+    2926656,
+    2946432
+  ],
+  "zieh den bauern vor deinem könig zwei felder vor welche zwei figuren bekommen dadurch platz": [
+    2946432,
+    2982912
+  ],
+  "schau auf die diagonalen der dame und des läufers auf f1": [
+    2982912,
+    3009408
+  ],
+  "jetzt haben dame und läufer freie wege der bauer auf e4 greift außerdem d5 und f5 an": [
+    3009408,
+    3054528
+  ],
+  "schwarz besetzt ebenfalls die mitte wie kannst du den bauern auf e5 angreifen und dabei eine figur ins spiel bringen": [
+    3054528,
+    3100608
+  ],
+  "der springer greift e5 an und räumt g1 für die rochade suche nach zügen die zwei dinge zugleich schaffen": [
+    3100608,
+    3150912
+  ],
+  "bring den weißen könig hinter die bauern auf der rechten seite wie ziehen könig und turm in einem zug": [
+    3150912,
+    3193920
+  ],
+  "bei der kurzen rochade geht der könig zwei felder in richtung h1": [
+    3193920,
+    3226176
+  ],
+  "der könig steht hinter drei bauern der turm ist von h1 nach f1 gesprungen das ist die kurze rochade": [
+    3226176,
+    3274944
+  ],
+  "schwarz rochiert lang der turm auf d8 hat jetzt eine freie bahn wie kannst du ihm einen turm entgegenstellen": [
+    3274944,
+    3321792
+  ],
+  "beide türme schauen sich auf der offenen d linie an nach einem tausch kann dein turm von a1 zurückschlagen": [
+    3321792,
+    3372672
+  ],
+  "kannst du mit einem sprung gleichzeitig den schwarzen könig und den turm angreifen": [
+    3372672,
+    3405696
+  ],
+  "suche ein feld von dem der springer sowohl a8 als auch e8 erreicht": [
+    3405696,
+    3437760
+  ],
+  "eine gabel der könig steht im schach schwarz muss das schach abwehren und hat keine zeit den turm zu retten": [
+    3437760,
+    3483264
+  ],
+  "der könig ist ausgewichen welche figur steht noch in reichweite des springers": [
+    3483264,
+    3513984
+  ],
+  "der springer hat den turm gewonnen hier bleibt trotzdem nur ein remis denn könig und springer allein können nicht mattsetzen": [
+    3513984,
+    3569856
+  ],
+  "könig und dame stehen in einer reihe wo kann der turm schach geben sodass dahinter die dame wartet": [
+    3569856,
+    3611328
+  ],
+  "schau auf die siebte reihe der könig versperrt seiner dame den weg": [
+    3611328,
+    3641088
+  ],
+  "der könig steht vor der dame er muss aus der schusslinie dieses muster heißt spieß": [
+    3641088,
+    3675648
+  ],
+  "jetzt ist die ganze reihe frei was kann der turm am anderen ende schlagen": [
+    3675648,
+    3705600
+  ],
+  "du hast die dame gewonnen wenn zwei wertvolle figuren auf einer linie stehen lohnt sich ein zweiter blick": [
+    3705600,
+    3749760
+  ],
+  "die eigenen bauern sperren den schwarzen könig ein findest du das matt in einem zug": [
+    3749760,
+    3781248
+  ],
+  "der turm kann die ganze achte reihe kontrollieren": [
+    3781248,
+    3799488
+  ],
+  "schachmatt der turm deckt die ganze reihe ab auf f7 g7 und h7 stehen die eigenen bauern darum ist ein fluchtfeld für den könig oft so wichtig": [
+    3799488,
+    3873024
+  ],
+  "bauer auf": [
+    3873024,
+    3879552
+  ],
+  "bauer von": [
+    3879552,
+    3886272
+  ],
+  "könig auf": [
+    3886272,
+    3893952
+  ],
+  "könig von": [
+    3893952,
+    3899520
+  ],
+  "dame auf": [
+    3899520,
+    3906432
+  ],
+  "dame von": [
+    3906432,
+    3914112
+  ],
+  "turm auf": [
+    3914112,
+    3921792
+  ],
+  "turm von": [
+    3921792,
+    3926784
+  ],
+  "läufer auf": [
+    3926784,
+    3932736
+  ],
+  "läufer von": [
+    3932736,
+    3940032
+  ],
+  "springer auf": [
+    3940032,
+    3946560
+  ],
+  "springer von": [
+    3946560,
+    3954816
+  ],
+  "zu dame": [
+    3954816,
+    3960192
+  ],
+  "der bauer verwandelt sich in eine dame": [
+    3960192,
+    3975552
+  ],
+  "zu läufer": [
+    3975552,
+    3981120
+  ],
+  "der bauer verwandelt sich in einen läufer": [
+    3981120,
+    3997632
+  ],
+  "zu turm": [
+    3997632,
+    4003776
+  ],
+  "der bauer verwandelt sich in einen turm": [
+    4003776,
+    4020672
+  ],
+  "zu springer": [
+    4020672,
+    4026816
+  ],
+  "der bauer verwandelt sich in einen springer": [
+    4026816,
+    4041792
+  ],
+  "a1": [
+    4041792,
+    4049088
+  ],
+  "nach a1": [
+    4049088,
+    4057728
+  ],
+  "a2": [
+    4057728,
+    4065984
+  ],
+  "nach a2": [
+    4065984,
+    4074624
+  ],
+  "a3": [
+    4074624,
+    4081152
+  ],
+  "nach a3": [
+    4081152,
+    4088448
+  ],
+  "a4": [
+    4088448,
+    4096320
+  ],
+  "nach a4": [
+    4096320,
+    4105152
+  ],
+  "a5": [
+    4105152,
+    4112256
+  ],
+  "nach a5": [
+    4112256,
+    4118784
+  ],
+  "a6": [
+    4118784,
+    4125504
+  ],
+  "nach a6": [
+    4125504,
+    4133952
+  ],
+  "a7": [
+    4133952,
+    4140864
+  ],
+  "nach a7": [
+    4140864,
+    4148928
+  ],
+  "a8": [
+    4148928,
+    4157952
+  ],
+  "nach a8": [
+    4157952,
+    4166016
+  ],
+  "b1": [
+    4166016,
+    4172160
+  ],
+  "nach b1": [
+    4172160,
+    4179840
+  ],
+  "b2": [
+    4179840,
+    4184832
+  ],
+  "nach b2": [
+    4184832,
+    4193664
+  ],
+  "b3": [
+    4193664,
+    4201536
+  ],
+  "nach b3": [
+    4201536,
+    4209408
+  ],
+  "b4": [
+    4209408,
+    4216704
+  ],
+  "nach b4": [
+    4216704,
+    4223232
+  ],
+  "b5": [
+    4223232,
+    4230720
+  ],
+  "nach b5": [
+    4230720,
+    4237440
+  ],
+  "b6": [
+    4237440,
+    4243584
+  ],
+  "nach b6": [
+    4243584,
+    4251648
+  ],
+  "b7": [
+    4251648,
+    4259904
+  ],
+  "nach b7": [
+    4259904,
+    4267392
+  ],
+  "b8": [
+    4267392,
+    4273920
+  ],
+  "nach b8": [
+    4273920,
+    4282368
+  ],
+  "c1": [
+    4282368,
+    4291776
+  ],
+  "nach c1": [
+    4291776,
+    4298880
+  ],
+  "c2": [
+    4298880,
+    4305408
+  ],
+  "nach c2": [
+    4305408,
+    4313664
+  ],
+  "c3": [
+    4313664,
+    4321344
+  ],
+  "nach c3": [
+    4321344,
+    4331520
+  ],
+  "c4": [
+    4331520,
+    4339584
+  ],
+  "nach c4": [
+    4339584,
+    4347840
+  ],
+  "c5": [
+    4347840,
+    4356288
+  ],
+  "nach c5": [
+    4356288,
+    4366656
+  ],
+  "c6": [
+    4366656,
+    4373760
+  ],
+  "nach c6": [
+    4373760,
+    4382592
+  ],
+  "c7": [
+    4382592,
+    4390656
+  ],
+  "nach c7": [
+    4390656,
+    4398528
+  ],
+  "c8": [
+    4398528,
+    4407168
+  ],
+  "nach c8": [
+    4407168,
+    4415040
+  ],
+  "d1": [
+    4415040,
+    4423680
+  ],
+  "nach d1": [
+    4423680,
+    4433856
+  ],
+  "d2": [
+    4433856,
+    4441344
+  ],
+  "nach d2": [
+    4441344,
+    4451712
+  ],
+  "d3": [
+    4451712,
+    4458624
+  ],
+  "nach d3": [
+    4458624,
+    4466304
+  ],
+  "d4": [
+    4466304,
+    4473792
+  ],
+  "nach d4": [
+    4473792,
+    4481088
+  ],
+  "d5": [
+    4481088,
+    4489344
+  ],
+  "nach d5": [
+    4489344,
+    4499520
+  ],
+  "d6": [
+    4499520,
+    4506816
+  ],
+  "nach d6": [
+    4506816,
+    4517376
+  ],
+  "d7": [
+    4517376,
+    4523520
+  ],
+  "nach d7": [
+    4523520,
+    4531008
+  ],
+  "d8": [
+    4531008,
+    4537344
+  ],
+  "nach d8": [
+    4537344,
+    4545024
+  ],
+  "e1": [
+    4545024,
+    4553664
+  ],
+  "nach e1": [
+    4553664,
+    4564608
+  ],
+  "e2": [
+    4564608,
+    4571520
+  ],
+  "nach e2": [
+    4571520,
+    4578240
+  ],
+  "e3": [
+    4578240,
+    4585152
+  ],
+  "nach e3": [
+    4585152,
+    4593792
+  ],
+  "e4": [
+    4593792,
+    4603968
+  ],
+  "nach e4": [
+    4603968,
+    4614336
+  ],
+  "e5": [
+    4614336,
+    4619520
+  ],
+  "nach e5": [
+    4619520,
+    4626624
+  ],
+  "e6": [
+    4626624,
+    4635264
+  ],
+  "nach e6": [
+    4635264,
+    4643136
+  ],
+  "e7": [
+    4643136,
+    4649664
+  ],
+  "nach e7": [
+    4649664,
+    4658688
+  ],
+  "e8": [
+    4658688,
+    4667712
+  ],
+  "nach e8": [
+    4667712,
+    4675968
+  ],
+  "f1": [
+    4675968,
+    4682688
+  ],
+  "nach f1": [
+    4682688,
+    4689984
+  ],
+  "f2": [
+    4689984,
+    4696320
+  ],
+  "nach f2": [
+    4696320,
+    4704384
+  ],
+  "f3": [
+    4704384,
+    4710528
+  ],
+  "nach f3": [
+    4710528,
+    4719360
+  ],
+  "f4": [
+    4719360,
+    4727232
+  ],
+  "nach f4": [
+    4727232,
+    4736256
+  ],
+  "f5": [
+    4736256,
+    4746816
+  ],
+  "nach f5": [
+    4746816,
+    4756800
+  ],
+  "f6": [
+    4756800,
+    4763328
+  ],
+  "nach f6": [
+    4763328,
+    4772160
+  ],
+  "f7": [
+    4772160,
+    4780416
+  ],
+  "nach f7": [
+    4780416,
+    4787904
+  ],
+  "f8": [
+    4787904,
+    4795392
+  ],
+  "nach f8": [
+    4795392,
+    4802688
+  ],
+  "g1": [
+    4802688,
+    4810368
+  ],
+  "nach g1": [
+    4810368,
+    4820352
+  ],
+  "g2": [
+    4820352,
+    4826880
+  ],
+  "nach g2": [
+    4826880,
+    4833600
+  ],
+  "g3": [
+    4833600,
+    4838976
+  ],
+  "nach g3": [
+    4838976,
+    4847616
+  ],
+  "g4": [
+    4847616,
+    4853952
+  ],
+  "nach g4": [
+    4853952,
+    4861440
+  ],
+  "g5": [
+    4861440,
+    4870656
+  ],
+  "nach g5": [
+    4870656,
+    4880256
+  ],
+  "g6": [
+    4880256,
+    4887744
+  ],
+  "nach g6": [
+    4887744,
+    4896576
+  ],
+  "g7": [
+    4896576,
+    4904832
+  ],
+  "nach g7": [
+    4904832,
+    4912128
+  ],
+  "g8": [
+    4912128,
+    4919424
+  ],
+  "nach g8": [
+    4919424,
+    4927104
+  ],
+  "h1": [
+    4927104,
+    4934976
+  ],
+  "nach h1": [
+    4934976,
+    4942848
+  ],
+  "h2": [
+    4942848,
+    4949568
+  ],
+  "nach h2": [
+    4949568,
+    4956288
+  ],
+  "h3": [
+    4956288,
+    4962432
+  ],
+  "nach h3": [
+    4962432,
+    4969152
+  ],
+  "h4": [
+    4969152,
+    4974912
+  ],
+  "nach h4": [
+    4974912,
+    4983744
+  ],
+  "h5": [
+    4983744,
+    4992384
+  ],
+  "nach h5": [
+    4992384,
+    4999296
+  ],
+  "h6": [
+    4999296,
+    5007552
+  ],
+  "nach h6": [
+    5007552,
+    5016576
+  ],
+  "h7": [
+    5016576,
+    5021760
+  ],
+  "nach h7": [
+    5021760,
+    5031552
+  ],
+  "h8": [
+    5031552,
+    5039424
+  ],
+  "nach h8": [
+    5039424,
+    5047488
+  ]
+}

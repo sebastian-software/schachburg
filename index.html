@@ -62,7 +62,17 @@
         <section id="coach" class="panel">
           <div class="row">
             <h2>Professor Hugo</h2>
-            <button role="switch" aria-label="Tutor" id="tutor"></button>
+          </div>
+          <div id="clock" hidden>
+            <div class="clockHeading"><h2>Schachuhr</h2><span id="clockControl"></span></div>
+            <div class="clockFaces">
+              <div id="clockWhite" class="clockFace">
+                <span>Weiß</span><strong role="timer" aria-label="Zeit für Weiß"></strong>
+              </div>
+              <div id="clockBlack" class="clockFace">
+                <span>Schwarz</span><strong role="timer" aria-label="Zeit für Schwarz"></strong>
+              </div>
+            </div>
           </div>
           <div id="training" hidden></div>
           <div id="lesson">

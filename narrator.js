@@ -1,60 +1,80 @@
 import lines from "./hugo.json";
+import index from "./voice-index.json";
+import { planSpeech } from "./speech-plan.js";
 export { lines };
 
 export function narrator(audio) {
   let clip,
-    utterance,
+    bank,
+    url,
     token = 0;
-  const speech = window.speechSynthesis;
-  function local() {
-    return speech
-      ?.getVoices()
-      .find((v) => v.localService && /^de(-|_|$)/i.test(v.lang));
-  }
-  function stop() {
-    token++;
-    clip?.pause();
-    if (utterance) {
-      utterance = null;
-      speech.cancel();
-    }
+  function release() {
+    if (url) URL.revokeObjectURL(url);
+    url = null;
     document.body.classList.remove("speaking");
     audio.duck(false);
   }
-  function play(key, text = lines[key], done) {
+  function stop() {
+    token++;
+    if (clip) {
+      clip.onended = clip.onerror = null;
+      clip.pause();
+    }
+    release();
+  }
+  async function play(key, text = lines[key], done) {
     stop();
     if (document.hidden) return;
     const id = token;
     function finish() {
       if (id !== token) return;
-      utterance = null;
-      document.body.classList.remove("speaking");
-      audio.duck(false);
+      token++;
+      release();
       done?.();
     }
-    function read() {
-      if (id !== token) return;
-      const voice = local();
-      if (!voice) return finish();
-      utterance = new SpeechSynthesisUtterance(
-        text.replace(/([a-h])([1-8])/gi, "$1 $2").replaceAll("→", " nach "),
-      );
-      utterance.voice = voice;
-      utterance.lang = voice.lang;
-      utterance.rate = 0.88;
-      utterance.onend = utterance.onerror = finish;
-      speech.speak(utterance);
+    try {
+      let source;
+      if (key) source = "./hugo-" + key + ".mp3";
+      else {
+        const parts = planSpeech(text, index);
+        if (!parts) return finish();
+        bank ??= fetch("./hugo-coach.bin")
+          .then(async (r) => {
+            if (!r.ok) throw Error("Audio unavailable");
+            const data = await r.blob();
+            if (
+              data.size !==
+              Math.max(...Object.values(index).map((pair) => pair[1]))
+            )
+              throw Error("Incomplete audio");
+            return data;
+          })
+          .catch((error) => {
+            bank = null;
+            throw error;
+          });
+        const data = await bank;
+        if (id !== token) return;
+        url = URL.createObjectURL(
+          new Blob(
+            parts.map(([a, b]) => data.slice(a, b)),
+            { type: "audio/mpeg" },
+          ),
+        );
+        source = url;
+      }
+      audio.duck(true);
+      document.body.classList.add("speaking");
+      clip ??= new Audio();
+      clip.onended = clip.onerror = finish;
+      clip.src = source;
+      await clip.play();
+    } catch {
+      finish();
     }
-    audio.duck(true);
-    document.body.classList.add("speaking");
-    if (!key) return read();
-    clip ??= new Audio();
-    clip.onended = finish;
-    clip.src = "./hugo-" + key + ".mp3";
-    clip.play().catch(read);
   }
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stop();
   });
-  return { play, stop, local };
+  return { play, stop };
 }

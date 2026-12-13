@@ -10,15 +10,24 @@ Die Eule neben dem Profil startet den Kinderbereich. Eine laufende Partie pausie
 
 Über die Karte öffnest du sechs Reihen mit je fünf Aufgaben sowie die Abenteuer „Rette den Gorilla“, „Halte den Schuss“ und „Bananenjagd“. Sterne und Wiederholungen bleiben pro Profil auf dem jeweiligen Gerät gespeichert. Es gibt keine Elo-Wertung. Nach einem Versuch mit Hilfe wird die Aufgabe noch einmal angeboten. Gelöste Stellungen werden bei Wiederholung gespiegelt.
 
-Alle festen Ansagen sind synthetische Sprachclips und gehören zum Offline-Paket. Die Lernreise spricht bei eingeschaltetem Ton. Der Lautsprecher neben den Sternen schaltet die Ansagen um. Für freie Tipps im normalen Spiel und der Schachschule gibt es unter dem Zahnrad eine zusätzliche Option. Sie verwendet nur lokale deutsche Stimmen, sofern verfügbar. Es wird kein Mikrofon benötigt.
+Die Lernreise spricht bei eingeschaltetem Ton. Der Lautsprecher neben den Sternen schaltet die Ansagen um. Für die Partie, die Schachschule und die Analyse gibt es unter dem Zahnrad „Hugo liest Tipps in der Partie vor“. Alle Sprachaufnahmen liegen im Offline-Paket. Die App spielt möglichst ganze Sätze und kombiniert bei wechselnden Feldern die passenden Aufnahmen. Wenn ein Text fehlt, bleibt er zum Lesen sichtbar. Im Spiel werden keine Texte an einen Sprachdienst gesendet.
 
-Die Clips lassen sich mit Piper TTS, dem [Modell de_DE-thorsten-high](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten/high) samt zugehöriger JSON-Datei und FFmpeg erzeugen. Dazu im Projektverzeichnis `python3 render-hugo.py /pfad/de_DE-thorsten-high.onnx` ausführen. Die Texte stehen in `hugo.json`.
+„Züge kommentieren“ funktioniert unabhängig vom Vorlesen der Tipps. Hugo reagiert auf ausgewählte Ereignisse wie Springergabeln, Rochaden, Figurenverluste und Matt. Im Lernmodus bietet er nach 45 Sekunden ohne Eingabe einmal pro Zug Hilfe an. Im Uhrmodus bleiben die Kommentare auf bereits Gespieltes beschränkt. Die Reaktionen beruhen auf konkreten Brettmerkmalen und sind keine vollständige Stellungsbewertung.
+
+### Hugos Stimme produzieren
+
+Die Sprachaufnahmen wurden mit [ElevenLabs](https://elevenlabs.io/) erzeugt. Zum Spielen, Bauen und Testen ist kein Schlüssel erforderlich. Die Lernreise verwendet `hugo.json`, die übrigen Texte stehen in `coach-lines.json`, `reactions.json`, den Übungen in `analysis.js` und dem Generator `render-voice.mjs`.
+
+1. `node render-voice.mjs --plan` erstellt die Textliste in `.voice-cache/script.json` und zählt die noch fehlenden Zeichen. Der lokale Cache berücksichtigt Stimme, Text und Modelleinstellungen.
+2. Für neue Aufnahmen `ELEVENLABS_API_KEY` als Umgebungsvariable setzen oder `HUGO_ENV` auf eine private Datei mit diesem Eintrag zeigen lassen. Der Schlüssel gehört weder ins Repository noch in die Browser-App. Mit `HUGO_VOICE` kann die Stimme gewechselt werden.
+3. `HUGO_MAX_CHARS=100 node render-voice.mjs --sample --generate --pack` erzeugt eine kurze Zugprobe im Cache. Für die gesamte Serie `--sample` weglassen und die Zeichengrenze entsprechend dem Plan setzen. Die Grenze bezieht sich auf Textzeichen. Der Dienst berechnet je nach Stimme und Modell Credits. Ohne `--generate` gibt es keine API-Aufrufe.
+4. Zum erneuten Verpacken vorhandener Aufnahmen mit FFmpeg reicht `node render-voice.mjs --pack`. Die MP3-Dateien, `public/hugo-coach.bin` und `voice-index.json` gehören zusammen. Mit `node --test speech-plan.test.js` die Zuordnung vor dem Veröffentlichen prüfen.
 
 ## Auf dem iPhone
 
 Öffne die Schachburg in Safari. Wähle „Teilen“ → „Zu Home-Bildschirm hinzufügen“, aktiviere „Als Web-App öffnen“ und tippe auf „Hinzufügen“. Die App startet dann ohne die Browserleisten. Öffne die App einmal über das neue Symbol mit Internetverbindung. Warte unter dem Zahnrad auf „Offline bereit“. Lokal gespeicherte Daten können in der Web-App und in Safari getrennt sein.
 
-Beim ersten Start speichert die App rund 7 MB auf dem Gerät. Danach funktionieren Partien, Stockfish, Hugo, Schachschule, Analyse, Designs und Musik ohne Netz. Lokale Profile funktionieren weiter. Der optionale Familienabgleich und externe Links brauchen eine Verbindung. Wenn iOS Website-Daten entfernt oder das Paket unvollständig ist, die App online öffnen und bei Bedarf „Erneut laden“ antippen.
+Beim ersten Start speichert die App rund 12 MB auf dem Gerät. Danach funktionieren Partien, Stockfish, Hugo, Schachschule, Analyse, Designs und Musik ohne Netz. Lokale Profile funktionieren weiter. Der optionale Familienabgleich und externe Links brauchen eine Verbindung. Wenn iOS Website-Daten entfernt oder das Paket unvollständig ist, die App online öffnen und bei Bedarf „Erneut laden“ antippen.
 
 Der Produktionsbuild erzeugt einen Service Worker mit Prüfsummen für die Spieldateien. Er läuft über HTTPS oder auf localhost. Unter dem Zahnrad stehen die laufende Version (auf GitHub Pages die kurze Commit-ID) und „Auf Updates prüfen“. Die App prüft beim erneuten Start, bei wiederhergestellter Verbindung und beim Zurückkehren in die App nach mindestens 15 Minuten seit der letzten Prüfung. Ein goldener Punkt am Zahnrad meldet ein vollständig geladenes Update. „Jetzt aktualisieren“ lädt dieses Fenster mit der neuen Version neu. Die lokal gespeicherte Partie bleibt erhalten. Ohne Antippen wechselt die App nach dem Schließen aller alten Fenster zur neuen Version. Zum Testen nach `npm run build` mit Playwright `node offline.test.mjs` ausführen.
 
@@ -60,7 +69,9 @@ Die persönliche Elo startet bei 1000 und verwendet einen K-Faktor von 32. Für 
 
 Nach dem Build auf dem Mac die Datei „Schachburg.command“ doppelklicken. Im Terminal stehen die lokalen Adressen. Auf dem iPhone im selben vertrauenswürdigen WLAN die Netzwerkadresse in Safari öffnen. Der Mac muss dabei wach bleiben. Zum Beenden im Terminal Ctrl+C drücken. Der Server stellt nur den Ordner dist im lokalen Netzwerk bereit.
 
-Ohne Familienserver bleiben alle Daten im jeweiligen Browser. Für zwei Spieler am selben Brett unter „Neue Partie“ den Modus „Zu zweit am Gerät“ wählen. Zum Ziehen Start und Ziel antippen oder die Figur ziehen. Der Schalter bei Professor Hugo blendet den Tutor aus.
+Ohne Familienserver bleiben alle Daten im jeweiligen Browser. Für zwei Spieler am selben Brett unter „Neue Partie“ den Modus „Zu zweit am Gerät“ wählen. Zum Ziehen Start und Ziel antippen oder die Figur ziehen. Unter „Neue Partie“ wählst du „Mit Hugo“ oder „Schachuhr“. Die akustischen Zugkommentare lassen sich in beiden Modi einschalten.
+
+Die Schachuhr startet mit der Partie. Bei „3+2“ hat jede Seite drei Minuten und erhält nach jedem eigenen Zug zwei Sekunden dazu. Die Uhr pausiert in Dialogen, beim Lernen und im Hintergrund. Nach dem Öffnen läuft die gespeicherte Bedenkzeit weiter. Die aktive Seite ist grün markiert, ab zehn Sekunden wechselt die Anzeige auf Rot. Wer die Zeit überschreitet, verliert. Hat die andere Seite nur den König, endet die Partie remis.
 
 ## Spielstärke
 
