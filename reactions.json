@@ -1,45 +1,32 @@
 {
   "patience": [
-    "Lass dir ruhig Zeit. Wenn du einen Tipp möchtest, tipp auf die Glühbirne.",
-    "Ich denke mit dir nach. Welche deiner Figuren braucht gerade Hilfe?",
-    "Ein kleiner Trick beim Überlegen. Was würde dein Gegner am liebsten als Nächstes ziehen?"
+    "Brauchst du einen Tipp?",
+    "Was plant dein Gegner?",
+    "Welche Figur braucht Hilfe?"
   ],
   "mate": [
-    "Schachmatt! Das hast du richtig schön zu Ende gespielt!",
-    "Geschafft! Der König hat keinen Ausweg mehr. Schachmatt!"
+    "Schachmatt! Was für ein Finale!",
+    "Und das ist Matt! Stark gespielt!"
   ],
-  "fork": [
-    "Wow, eine Springergabel! Schach und noch eine Figur im Visier!",
-    "Hui, gleich zwei auf einmal! Dein Springer gibt Schach und greift noch eine Figur an."
-  ],
-  "castle": [
-    "Gut rochiert! Mit einem Zug hast du den König zur Seite und den Turm zur Mitte gebracht."
-  ],
-  "queen": ["Stark! Du hast die gegnerische Dame erwischt!"],
-  "win": [
-    "Gut gesehen! Die Figur hast du erwischt, ohne dass dein Gegner gleich zurückschlagen kann."
-  ],
-  "promotion": [
-    "Bis zur letzten Reihe! Aus deinem Bauern ist eine neue Figur geworden."
-  ],
-  "danger": [
-    "Au weh, jetzt ist ein Matt in einem Zug möglich. Schau dir nachher den König noch mal an."
-  ],
-  "q": ["Hoppla, jetzt kann die Dame geschlagen werden. War das so geplant?"],
-  "r": ["Vorsicht, der Turm steht jetzt ungeschützt. Wer könnte ihn decken?"],
-  "b": ["Oh, der Läufer ist jetzt ungeschützt und kann geschlagen werden."],
-  "n": [
-    "Hoppla, dein Springer ist jetzt in Gefahr. Hast du den Angriff gesehen?"
-  ],
-  "lost": [
-    "Schachmatt. Das passiert jedem mal. Wollen wir uns zusammen den letzten Zug anschauen?"
-  ],
-  "drop": [
-    "Oje, das hat eine Figur gekostet. Das passiert auch Profis.",
-    "Oh, die Figur ist weg. Kopf hoch, die Partie geht weiter!"
-  ],
-  "trade": ["Da haben beide Seiten ihre Damen getauscht."],
-  "double": ["Gleich zwei Figuren angegriffen. Das ist ein Doppelangriff!"],
-  "on": ["Ich kommentiere jetzt eure Züge. Viel Spaß beim Spielen!"],
-  "escape": ["Puh! Gerade noch gerettet. Gut aufgepasst!"]
+  "fork": ["Wow, eine Springergabel!", "Schach und Gabel! Stark!"],
+  "castle": ["Gut rochiert!"],
+  "queen": ["Da fällt die Dame!", "Die Dame ist weg!"],
+  "win": ["Stark erobert!"],
+  "promotion": ["Geschafft! Bauernumwandlung!"],
+  "danger": ["Achtung, Mattgefahr!"],
+  "q": ["Vorsicht, deine Dame!"],
+  "r": ["Dein Turm ist in Gefahr!"],
+  "b": ["Pass auf deinen Läufer auf!"],
+  "n": ["Vorsicht, dein Springer!"],
+  "lost": ["Schachmatt. Kopf hoch!"],
+  "drop": ["Oje, eine Figur verloren!"],
+  "trade": ["Damentausch!"],
+  "double": ["Zwei auf einmal! Doppelangriff!"],
+  "escape": ["Puh, gerade noch gerettet!"],
+  "stalemate": ["Patt! Doch noch ein Remis!"],
+  "ep": ["Im Vorbeigehen geschnappt!"],
+  "royal": ["König und Dame! Was für eine Gabel!"],
+  "doubleCheck": ["Doppelschach!"],
+  "sacrifice": ["Ein Turm für einen Bauern!"],
+  "under": ["Überraschung! Keine Dame!"]
 }

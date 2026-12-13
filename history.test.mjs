@@ -1,0 +1,75 @@
+import { chromium, webkit } from "playwright";
+import { Chess } from "chess.js";
+import assert from "node:assert/strict";
+
+const game = new Chess();
+for (let i = 0; i < 80; i++) {
+  const moves = game.moves();
+  game.move(moves[(17 * i + 3) % moves.length]);
+}
+assert(!game.isGameOver());
+for (const engine of [webkit, chromium]) {
+  const browser = await engine.launch({
+    executablePath: engine === webkit ? process.env.WEBKIT : process.env.CHROME,
+  });
+  try {
+    const p = await browser.newPage();
+    p.setDefaultTimeout(5000);
+    await p.addInitScript((moves) => {
+      localStorage.setItem(
+        "schachburg.game.guest",
+        JSON.stringify({
+          moves,
+          prefs: { tutor: true, level: "two" },
+        }),
+      );
+    }, game.history());
+    for (const [width, height] of [
+      [1440, 900],
+      [1366, 768],
+      [1280, 720],
+      [900, 710],
+      [1280, 680],
+      [1152, 630],
+      [1280, 480],
+      [1024, 600],
+      [1280, 540],
+    ]) {
+      await p.setViewportSize({ width, height });
+      await p.goto(process.env.GAME_URL || "http://127.0.0.1:4192/");
+      await p.waitForSelector("#board button");
+      await p.evaluate(() => document.fonts.ready);
+      assert.equal(await p.locator("#moves span").count(), 80);
+      const button = await p.locator("#new").boundingBox();
+      console.log(engine.name(), width, height, button.y + button.height);
+      assert(button.y + button.height + 4 <= height);
+      const bottom = await p.locator("#bottom").boundingBox();
+      assert(bottom.y + bottom.height <= height);
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollHeight <= innerHeight,
+        ),
+      );
+      if (height > 700) {
+        const list = p.locator("#moves");
+        assert(
+          await list.evaluate(
+            (el) =>
+              el.scrollTop > 0 &&
+              el.scrollHeight - el.scrollTop - el.clientHeight < 2,
+          ),
+        );
+        await list.evaluate((el) => (el.scrollTop = 0));
+        assert.deepEqual(await p.locator("#new").boundingBox(), button);
+      } else {
+        await p.click("#history");
+        assert.equal(await p.locator(".historyList span").count(), 80);
+        await p.keyboard.press("Escape");
+      }
+      await p.click("#new");
+      await p.waitForSelector("#start");
+    }
+  } finally {
+    await browser.close();
+  }
+}

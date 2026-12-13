@@ -3,6 +3,61 @@
 .install {
   display: none;
 }
+@media (min-width: 801px) and (min-height: 541px) and (max-height: 700px),
+  (min-width: 1025px) and (max-height: 540px) {
+  body:not(.learning) {
+    --size: min(51vw, 100dvh - 164px);
+    padding-bottom: 0;
+  }
+  body:not(.learning) header {
+    height: 60px;
+  }
+  body:not(.learning) main {
+    margin-top: 0;
+  }
+  .player {
+    height: 44px;
+  }
+  .player .avatar {
+    width: 34px;
+    height: 34px;
+  }
+  aside:not(#study) {
+    margin-block: auto;
+    padding-block: 6px;
+    gap: 10px;
+  }
+  #lesson img {
+    width: 28%;
+  }
+  #lesson p {
+    padding: 8px 10px;
+    max-height: 24dvh;
+    overflow-y: auto;
+  }
+  #log {
+    min-height: 0;
+    flex: none;
+    padding: 8px;
+  }
+  #log .row,
+  #moves {
+    display: none;
+  }
+  #history {
+    display: flex;
+    flex: 2;
+  }
+  #history::after {
+    content: "Zugverlauf";
+  }
+  .controls span {
+    display: none;
+  }
+  .controls {
+    gap: 6px;
+  }
+}
 .historyList {
   display: grid;
   grid-template-columns: 1fr 2fr 2fr;

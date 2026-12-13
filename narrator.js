@@ -7,14 +7,18 @@ export function narrator(audio) {
   let clip,
     bank,
     url,
+    after,
+    busy = false,
     token = 0;
   function release() {
+    busy = false;
     if (url) URL.revokeObjectURL(url);
     url = null;
     document.body.classList.remove("speaking");
     audio.duck(false);
   }
   function stop() {
+    after = null;
     token++;
     if (clip) {
       clip.onended = clip.onerror = null;
@@ -25,12 +29,16 @@ export function narrator(audio) {
   async function play(key, text = lines[key], done) {
     stop();
     if (document.hidden) return;
+    busy = true;
     const id = token;
     function finish() {
       if (id !== token) return;
       token++;
       release();
+      const next = after;
+      after = null;
       done?.();
+      if (!busy) next?.();
     }
     try {
       let source;
@@ -76,5 +84,14 @@ export function narrator(audio) {
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stop();
   });
-  return { play, stop };
+  return {
+    play,
+    stop,
+    whenFinished(callback) {
+      after = callback;
+    },
+    get busy() {
+      return busy;
+    },
+  };
 }

@@ -10,9 +10,12 @@ Die Eule neben dem Profil startet den Kinderbereich. Eine laufende Partie pausie
 
 Über die Karte öffnest du sechs Reihen mit je fünf Aufgaben sowie die Abenteuer „Rette den Gorilla“, „Halte den Schuss“ und „Bananenjagd“. Sterne und Wiederholungen bleiben pro Profil auf dem jeweiligen Gerät gespeichert. Es gibt keine Elo-Wertung. Nach einem Versuch mit Hilfe wird die Aufgabe noch einmal angeboten. Gelöste Stellungen werden bei Wiederholung gespiegelt.
 
-Die Lernreise spricht bei eingeschaltetem Ton. Der Lautsprecher neben den Sternen schaltet die Ansagen um. Für die Partie, die Schachschule und die Analyse gibt es unter dem Zahnrad „Hugo liest Tipps in der Partie vor“. Alle Sprachaufnahmen liegen im Offline-Paket. Die App spielt möglichst ganze Sätze und kombiniert bei wechselnden Feldern die passenden Aufnahmen. Wenn ein Text fehlt, bleibt er zum Lesen sichtbar. Im Spiel werden keine Texte an einen Sprachdienst gesendet.
+Die Lernreise spricht bei eingeschaltetem Ton. Der Lautsprecher neben den Sternen schaltet die Ansagen um. Unter „Neue Partie“ und im Zahnrad findest du „Hugos Stimme“. Alle Sprachaufnahmen liegen im Offline-Paket. Die App spielt möglichst ganze Sätze und kombiniert bei wechselnden Feldern die passenden Aufnahmen. Wenn ein Text fehlt, bleibt er zum Lesen sichtbar. Im Spiel werden keine Texte an einen Sprachdienst gesendet.
 
-„Züge kommentieren“ funktioniert unabhängig vom Vorlesen der Tipps. Hugo reagiert auf ausgewählte Ereignisse wie Springergabeln, Rochaden, Figurenverluste und Matt. Im Lernmodus bietet er nach 45 Sekunden ohne Eingabe einmal pro Zug Hilfe an. Im Uhrmodus bleiben die Kommentare auf bereits Gespieltes beschränkt. Die Reaktionen beruhen auf konkreten Brettmerkmalen und sind keine vollständige Stellungsbewertung.
+- **Nur Highlights** kommentiert besondere Ereignisse auf beiden Seiten, etwa Doppelschach, Springergabeln gegen König und Dame, Umwandlungen und Matt. Normale Züge und Denkpausen bleiben still. Diesen Modus gibt es auch mit Schachuhr.
+- **Tipps vorlesen** wartet in der Partie 2,5 Sekunden. Beim schnellen Weiterspielen verfallen überholte Tipps. Das Antippen einer Figur löst keine Ansage aus. Über „Tipp zeigen“ kannst du direkt einen Vorschlag abrufen.
+- **Tipps und Kommentare** ergänzt kurze Reaktionen und nach 45 Sekunden ohne Eingabe einmal pro Zug einen Denkanstoß.
+- **Aus** schaltet die Ansagen in der Partie ab. Der Lautsprecher in der Lernreise bleibt separat einstellbar.
 
 ### Hugos Stimme produzieren
 

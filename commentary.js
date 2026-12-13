@@ -77,3 +77,82 @@ export function thinkingPause(ready, speak) {
   }
   return reset;
 }
+
+// A spectator reports both sides, without evaluating the next move or
+// announcing routine exchanges. Only a capture that has happened counts.
+export function highlight(game, move) {
+  if (game.isCheckmate()) return "mate";
+  if (game.isStalemate()) return "stalemate";
+  if (game.isGameOver()) return;
+  if (move.promotion) return move.promotion === "q" ? "promotion" : "under";
+  if (move.isEnPassant()) return "ep";
+  if (game.inCheck()) {
+    const king = game
+      .board()
+      .flat()
+      .find((p) => p?.color === game.turn() && p.type === "k");
+    if (game.attackers(king.square, move.color).length > 1)
+      return "doubleCheck";
+    if (move.piece === "n") {
+      const targets = game
+        .board()
+        .flat()
+        .filter(
+          (p) =>
+            p?.color === game.turn() &&
+            ["q", "r"].includes(p.type) &&
+            game.attackers(p.square, move.color).includes(move.to),
+        );
+      if (targets.some((p) => p.type === "q")) return "royal";
+      if (targets.length) return "fork";
+    }
+  }
+  if (move.captured === "q") {
+    const previous = game.history({ verbose: true }).at(-2);
+    if (
+      move.piece === "q" &&
+      game.moves({ verbose: true }).some((r) => r.to === move.to && r.captured)
+    )
+      return;
+    if (previous?.captured === "q" && previous.to === move.to) return;
+    return "queen";
+  }
+  if (move.piece === "p" && move.captured === "r") return "sacrifice";
+}
+
+// Only the current position may speak. Never queue ordinary commentary.
+export function matchSpeech(voice, now = () => performance.now()) {
+  let timer,
+    last = -Infinity;
+  const heard = new Set();
+  function cancel() {
+    clearTimeout(timer);
+  }
+  function reset() {
+    cancel();
+    last = -Infinity;
+    heard.clear();
+  }
+  function say(text, key, final = false) {
+    if (voice.busy && final) {
+      voice.whenFinished(() => say(text, key, true));
+      return;
+    }
+    if (
+      voice.busy ||
+      (!final && now() - last < 6500) ||
+      (key && heard.has(key))
+    )
+      return;
+    if (key) heard.add(key);
+    last = now();
+    voice.play(null, text);
+  }
+  function suggest(text, eligible, once) {
+    cancel();
+    timer = setTimeout(() => {
+      if (eligible()) say(text, once ? text : null);
+    }, 2500);
+  }
+  return { cancel, reset, say, suggest };
+}

@@ -123,3 +123,82 @@ test("Offer help once after 45 seconds of uninterrupted thinking", (t) => {
   t.mock.timers.tick(45000);
   assert.equal(count, 2);
 });
+
+import { highlight, matchSpeech } from "./commentary.js";
+test("Highlights cover both sides but skip routine play, castling and threats", () => {
+  const game = new Chess();
+  for (const move of [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bb5",
+    "a6",
+    "Ba4",
+    "Nf6",
+    "O-O",
+  ])
+    assert.equal(highlight(game, game.move(move)), undefined);
+  const fork = new Chess("r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1");
+  assert.equal(highlight(fork, fork.move("Nc7+")), "fork");
+  const royal = new Chess("4k3/8/8/8/3n4/8/8/Q3K3 b - - 0 1");
+  assert.equal(highlight(royal, royal.move("Nc2+")), "royal");
+  const mate = new Chess();
+  for (const m of ["f3", "e5", "g4"])
+    assert.equal(highlight(mate, mate.move(m)), undefined);
+  assert.equal(highlight(mate, mate.move("Qh4#")), "mate");
+});
+test("Quick play cancels stale tips, leaves speech intact and avoids repeating advice", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const said = [];
+  const voice = {
+    busy: false,
+    play(_, text) {
+      said.push(text);
+    },
+  };
+  let time = 0;
+  const match = matchSpeech(voice, () => time);
+  const suggest = () => match.suggest("Eröffnung", () => true, true);
+  suggest();
+  t.mock.timers.tick(2000);
+  match.cancel();
+  t.mock.timers.tick(3000);
+  assert.deepEqual(said, []);
+  suggest();
+  t.mock.timers.tick(2500);
+  match.say("Zu früh");
+  time += 12000;
+  suggest();
+  t.mock.timers.tick(2500);
+  voice.busy = true;
+  match.say("Nicht unterbrechen");
+  voice.busy = false;
+  t.mock.timers.tick(12000);
+  assert.deepEqual(said, ["Eröffnung"]);
+  match.reset();
+  suggest();
+  t.mock.timers.tick(2500);
+  assert.equal(said.length, 2);
+});
+
+test("Only the game result waits for a running comment", () => {
+  const said = [];
+  const voice = {
+    busy: true,
+    play(_, text) {
+      said.push(text);
+    },
+    whenFinished(cb) {
+      this.next = cb;
+    },
+  };
+  const match = matchSpeech(voice);
+  match.say("Gabel");
+  assert.equal(voice.next, undefined);
+  match.say("Matt", null, true);
+  assert.deepEqual(said, []);
+  voice.busy = false;
+  voice.next();
+  assert.deepEqual(said, ["Matt"]);
+});

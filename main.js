@@ -1,4 +1,9 @@
-import { reaction, thinkingPause } from "./commentary.js";
+import {
+  reaction,
+  thinkingPause,
+  highlight,
+  matchSpeech,
+} from "./commentary.js";
 import comments from "./reactions.json";
 import { explainSquares } from "./coaching.js";
 import { junior } from "./junior.js";
@@ -154,22 +159,24 @@ const audio = gameAudio(musicStatus),
 const game = new Chess();
 let clock, ticker, deferredReply;
 let prefs, training, result, guestElo, recent, reviewed, journey, lastRead;
-let reacting = false;
+const matchVoice = matchSpeech(voice);
 const playedComments = new Map();
 function speakComment(kind) {
   if (document.hidden) return;
   const choices = comments[kind];
   const i = playedComments.get(kind) || 0;
   playedComments.set(kind, (i + 1) % choices.length);
-  reacting = true;
-  voice.play(null, choices[i], () => {
-    reacting = false;
-  });
+  matchVoice.say(
+    choices[i],
+    null,
+    ["mate", "lost", "stalemate"].includes(kind),
+  );
 }
 const resetPause = thinkingPause(
   () =>
     prefs.sound &&
     prefs.commentate &&
+    prefs.narrate &&
     prefs.tutor &&
     !study &&
     !dialog.open &&
@@ -186,24 +193,54 @@ for (const event of ["pointerdown", "pointerup", "keydown", "visibilitychange"])
   document.addEventListener(event, () => resetPause());
 dialog.addEventListener("close", () => resetPause());
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) reacting = false;
+  if (document.hidden) matchVoice.cancel();
 });
-function readCoach(text, force = false) {
-  if (!prefs.sound || !prefs.narrate || !text || (!force && text === lastRead))
-    return;
+function readCoach(text, force = false, requested = false) {
   if (
-    reacting &&
-    !force &&
-    !selected &&
-    !tip &&
-    !study &&
-    !plan &&
-    (!game.inCheck() || friend())
+    !prefs.sound ||
+    !(prefs.narrate || ((force || requested) && prefs.commentate)) ||
+    !text ||
+    (!force && text === lastRead)
   )
     return;
-  reacting = false;
+  matchVoice.cancel();
   lastRead = text;
   voice.play(null, text);
+}
+function announceAdvice() {
+  matchVoice.cancel();
+  if (!prefs.tutor || !prefs.sound || !player() || thinking) return;
+  const text = $("#advice").textContent;
+  if (tip) {
+    readCoach(text, false, true);
+    return;
+  }
+  if (!prefs.narrate || selected || (!game.history().length && !plan) || end())
+    return;
+  // Tactical explanations remain available on demand, even during blitz.
+  if (plan) {
+    matchVoice.suggest(
+      text,
+      () => !dialog.open && !drag && !document.hidden,
+      false,
+    );
+    return;
+  }
+  const threat = text.match(
+    /(Dame|Turm|Springer|Läufer) auf [A-H][1-8] (?:ist angegriffen|steht allein)/,
+  );
+  const piece =
+    threat && Object.keys(names).find((key) => names[key] === threat[1]);
+  const short = piece
+    ? comments[piece][0]
+    : text.includes("wurde geschlagen")
+      ? "Kannst du sicher zurückschlagen?"
+      : text;
+  matchVoice.suggest(
+    short,
+    () => !dialog.open && !drag && !document.hidden,
+    !game.inCheck(),
+  );
 }
 $("#kids").onclick = () => {
   pauseClock();
@@ -236,7 +273,7 @@ const baseline = () => current().elo ?? guestElo;
 const nextLevel = (mode) => target(mode, baseline());
 function restore() {
   voice.stop();
-  reacting = false;
+  matchVoice.reset();
   lastRead = null;
   const saved = localGame();
   journey = saved.journey ?? { stars: [], retry: [] };
@@ -394,8 +431,7 @@ function coach(task) {
   if (!player())
     return "Dein Gegner denkt nach … Welche deiner Figuren sind geschützt?";
   if (task) return task.text;
-  if (game.inCheck())
-    return "Schach! Kannst du den Angreifer schlagen, den Weg blockieren oder mit dem König fliehen?";
+  if (game.inCheck()) return "Schach! Rette deinen König.";
   if (selected)
     return (
       names[game.get(selected).type] +
@@ -433,15 +469,26 @@ function coach(task) {
     return (
       "Auf " + last.to + " wurde geschlagen. Kannst du sicher zurückschlagen?"
     );
-  if (game.moves().includes("O-O"))
-    return "Du kannst kurz rochieren! Ziehe den König zwei Felder zum Turm.";
-  if (history().length < 10)
-    return "Bring Springer und Läufer ins Spiel. Von der Mitte aus erreichen sie viele Felder.";
-  return (
-    "Welche Felder greift die Figur auf " +
-    last.to +
-    " an? Prüfe das vor deinem Zug."
-  );
+  if (game.moves().includes("O-O")) return "Die kurze Rochade ist möglich.";
+  const ply = game.history().length;
+  if (
+    ply === (friend() || game.turn() === "w" ? 2 : 3) &&
+    game
+      .moves({ verbose: true })
+      .some(
+        (m) =>
+          ["n", "b"].includes(m.piece) &&
+          m.from[1] === (game.turn() === "w" ? "1" : "8"),
+      )
+  )
+    return "Bring einen Springer oder Läufer ins Spiel.";
+  const prompts = [
+    "Was greift dein Gegner an?",
+    "Wer kontrolliert die Mitte?",
+    "Welche Figur kannst du verbessern?",
+    "Was ist dein Plan?",
+  ];
+  return prompts[(friend() ? ply : Math.floor(ply / 2)) % prompts.length];
 }
 function boardSquares() {
   const arr = Array.from(
@@ -502,8 +549,7 @@ function draw() {
   else if (tip && (!selected || selected === tip.from))
     arrows([tip.from + tip.to], prefs.flip);
   explainSquares($("#advice"), coach(task), prefs.tutor && !selected && !plan);
-  if (prefs.tutor && player() && !thinking && !(reacting && game.isCheckmate()))
-    readCoach($("#advice").textContent);
+  announceAdvice();
   $("#training").hidden = !(exploring() && !end());
   $("#training").textContent = plan
     ? "Vorschau · Noch nicht gezogen"
@@ -564,7 +610,7 @@ function render() {
         )
         .join("")
     : "<div>Noch keine Züge</div>";
-  $("#moves").scrollTop = $("#moves").scrollHeight;
+  showLatestMove();
   $("#undo").disabled =
     !!plan ||
     !!clock?.expired ||
@@ -574,12 +620,21 @@ function render() {
   icons();
   draw();
 }
+function showLatestMove() {
+  const moves = $("#moves");
+  moves.scrollTop = moves.scrollHeight;
+}
+// The web fonts and Hugo's portrait can change row and panel heights on startup.
+window.addEventListener("load", () => document.fonts.ready.then(showLatestMove));
 const field = (s) => board.querySelector('[data-s="' + s + '"]');
 function play(lan) {
   if (clock && !clock.press(game.turn())) return flagFall();
   const m = game.move(lan);
   if (prefs.sound && prefs.commentate) {
-    const kind = reaction(game, m, prefs);
+    const kind =
+      prefs.tutor && prefs.narrate
+        ? reaction(game, m, prefs)
+        : highlight(game, m);
     if (kind) speakComment(kind);
   }
   if (end()) finish();
@@ -759,7 +814,7 @@ function respond() {
 function clear() {
   deferredReply = null;
   voice.stop();
-  reacting = false;
+  matchVoice.cancel();
   lastRead = null;
   plan = null;
   resetEffects();
@@ -909,7 +964,7 @@ $("#flip").onclick = () => {
 $("#sound").onclick = () => {
   prefs.sound = !prefs.sound;
   if (!prefs.sound) {
-    reacting = false;
+    matchVoice.cancel();
     voice.stop();
   }
   render();
@@ -922,6 +977,7 @@ $("#hint").onclick = () => {
     return;
   }
   selected = null;
+  lastRead = null;
   thinking = true;
   warning = "";
   draw();
@@ -1011,6 +1067,30 @@ function select(id, label, opts, val) {
     "</select></label>"
   );
 }
+function speechOptions(id, tutor) {
+  const options = { off: "Aus", highlights: "Nur Highlights" };
+  if (tutor)
+    Object.assign(options, {
+      tips: "Tipps vorlesen",
+      both: "Tipps und Kommentare",
+    });
+  const mode =
+    prefs.narrate && tutor
+      ? prefs.commentate
+        ? "both"
+        : "tips"
+      : prefs.commentate
+        ? "highlights"
+        : "off";
+  return select(id, "Hugos Stimme", options, mode);
+}
+function setSpeech(mode) {
+  prefs.commentate = mode === "highlights" || mode === "both";
+  prefs.narrate = mode === "tips" || mode === "both";
+  voice.stop();
+  lastRead = null;
+  matchVoice.cancel();
+}
 function setup() {
   modal(
     "Neue Partie",
@@ -1048,7 +1128,7 @@ function setup() {
       '<label id="guided"><input id="guide" type="checkbox" ' +
       (prefs.explore ? "checked" : "") +
       "> Zuglupe an <small>Jeden Zug zuerst ausprobieren und erklären lassen. Ohne Elo.</small></label>" +
-      `<label><input id="matchCommentary" type="checkbox" ${prefs.commentate ? "checked" : ""}> Züge kommentieren</label>` +
+      '<div id="speechOptions"></div>' +
       '<button id="start">Partie starten</button>' +
       (game.history().length && !end()
         ? "<small>Damit ersetzt du die laufende Partie.</small>"
@@ -1056,7 +1136,15 @@ function setup() {
     () => {
       const mode = $("#mode"),
         range = $("#strength input");
+      const modes = new Map();
       $("#gameType").onchange = () => {
+        const tutor = $("#learn").checked;
+        const old = $("#matchCommentary");
+        if (old) modes.set(!tutor, old.value);
+        $("#speechOptions").innerHTML = speechOptions("matchCommentary", tutor);
+        if (modes.has(tutor)) $("#matchCommentary").value = modes.get(tutor);
+        else if (old && ["off", "highlights"].includes(old.value))
+          $("#matchCommentary").value = old.value;
         $("#guided").hidden = !$("#learn").checked;
         $("#timeControl").parentNode.hidden = $("#learn").checked;
       };
@@ -1099,7 +1187,8 @@ function setup() {
         prefs.flip = prefs.human === "b";
         prefs.tutor = $("#learn").checked;
         prefs.timeControl = $("#timeControl").value;
-        prefs.commentate = $("#matchCommentary").checked;
+        setSpeech($("#matchCommentary").value);
+        matchVoice.reset();
         resetPause(true);
         clock = prefs.tutor ? null : chessClock(prefs.timeControl);
         prefs.explore = $("#guide").checked;
@@ -1195,10 +1284,8 @@ $("#gear").onclick = () =>
       '<section class="offline"><strong id="offlineState" role="status"></strong><button class="quiet" id="offlineRetry" type="button" hidden>Erneut laden</button><small id="appVersion"></small><small id="updateStatus" role="status"></small><button type="button" class="quiet" id="updateApp" hidden>Auf Updates prüfen</button></section>' +
       `<section class="mixer">
         <label><input id="volume" type="checkbox" ${prefs.sound ? "checked" : ""}> Ton an</label>
-        <label><input id="narrate" type="checkbox" ${prefs.narrate ? "checked" : ""}> Hugo liest Tipps in der Partie vor</label>
-        <small>Mit Hugos Stimme aus der Lernreise. Auch offline.</small>
-        <label><input id="commentate" type="checkbox" ${prefs.commentate ? "checked" : ""}> Züge kommentieren</label>
-        <small>Mit Hugo gibt es nach längerer Bedenkzeit einen Denkanstoß. Mit Schachuhr kommentiert er nur gespielte Züge.</small>
+        ${speechOptions("speechMode", prefs.tutor)}
+        <small>„Nur Highlights“ meldet besondere Momente wie eine Springergabel oder Matt. Normale Züge bleiben still.</small>
         <fieldset id="tracks" ${prefs.sound ? "" : "disabled"}>
         <label><input id="nativeMusic" type="checkbox" ${prefs.nativeMusic ? "checked" : ""}> Musik über Geräteplayer</label>
         <label id="musicRange">Retro-Musik <output for="music"></output><input id="music" type="range" min="0" max="100" step="5" value="${prefs.music}"></label>
@@ -1216,19 +1303,9 @@ $("#gear").onclick = () =>
       bindOffline();
       $("#designs").onclick = () => $("#style").click();
       $("#manage").onclick = showProfiles;
-      $("#commentate").onchange = (e) => {
-        prefs.commentate = e.target.checked;
+      $("#speechMode").onchange = (e) => {
+        setSpeech(e.target.value);
         save();
-        reacting = false;
-        if (prefs.commentate && prefs.sound) speakComment("on");
-        else voice.stop();
-      };
-      $("#narrate").onchange = (e) => {
-        reacting = false;
-        prefs.narrate = e.target.checked;
-        save();
-        if (prefs.narrate && prefs.sound) voice.play("voice");
-        else voice.stop();
       };
       $("#volume").onchange = () => {
         $("#sound").click();

@@ -38,12 +38,12 @@ export function mission(game) {
     moves.some((m) => m.piece === "p" && middle.includes(m.to))
   )
     return {
-      text: "Die vier goldenen Felder sind die Mitte. Wie kommst du mit einem Bauern dorthin?",
+      text: "Wie kommst du in die Mitte?",
       squares: middle,
     };
   if (moves.some((m) => m.isKingsideCastle() || m.isQueensideCastle()))
     return {
-      text: "Dein König kann jetzt rochieren. Zieh ihn zwei Felder zum Turm.",
+      text: "Du kannst jetzt rochieren.",
       squares: ["e" + rank],
     };
   const home = pieces.filter(
@@ -54,11 +54,11 @@ export function mission(game) {
   );
   if (home.length)
     return {
-      text: "Welche Figur wartet noch hinten? Schick einen Springer oder Läufer ins Spiel.",
+      text: "Welche Figur wartet noch hinten?",
       squares: home.map((p) => p.square),
     };
   return {
-    text: "Schau zuerst nach einem Angriff. Welche deiner Figuren kann etwas schlagen?",
+    text: "Was kannst du schlagen?",
     squares: [
       ...new Set(moves.filter((m) => m.captured).map((m) => m.to)),
     ].slice(0, 3),

@@ -447,6 +447,8 @@ small {
   color: #bac8e3;
 }
 #moves {
+  min-height: 0;
+  overscroll-behavior: contain;
   flex: 1;
   height: 0;
   overflow: auto;
@@ -529,6 +531,18 @@ input {
 a,
 output {
   color: var(--gold);
+}
+/* Bound the sidebar independently of the number of moves in the grid. */
+@media (min-width: 801px) and (min-height: 701px) {
+  body:not(.learning) {
+    padding-bottom: 0;
+  }
+  aside:not(#study) {
+    height: max(var(--size), 540px);
+  }
+  #coach {
+    overflow-y: auto;
+  }
 }
 @media (max-height: 790px) and (min-width: 801px) {
   aside {

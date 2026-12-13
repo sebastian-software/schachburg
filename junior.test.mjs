@@ -47,9 +47,9 @@ for (const engine of [webkit, chromium]) {
     await p.reload();
     await shot("home");
     await click("#gear");
-    await p.check("#narrate");
+    await p.selectOption("#speechMode", "tips");
     await click("form button");
-    await move("e2");
+    await click("#hint");
     await p.waitForFunction(
       () =>
         window.lastAudio?.currentSrc.startsWith("blob:") &&
@@ -58,15 +58,11 @@ for (const engine of [webkit, chromium]) {
     );
     const previous = await p.evaluate(() => window.lastAudio.currentSrc);
     await move("d2");
-    await p.waitForFunction(
-      (old) =>
-        window.lastAudio.currentSrc !== old &&
-        window.lastAudio.currentSrc.startsWith("blob:") &&
-        window.lastAudio.currentTime > 0.1,
-      previous,
-    );
+    await move("e2");
+    assert.equal(await p.evaluate(() => window.lastAudio.currentSrc), previous);
+    await click("#hint");
     await click("#gear");
-    await p.uncheck("#narrate");
+    await p.selectOption("#speechMode", "off");
     assert.ok(await p.evaluate(() => window.lastAudio.paused));
     await click("form button");
 
