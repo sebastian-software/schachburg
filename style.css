@@ -7,7 +7,7 @@
     700 16px Nunito,
     sans-serif;
   color: #f5f7ff;
-  background: #0c1937;
+  background: #071f40;
   --gold: #ffce60;
   --size: min(69vh, 52vw, 690px);
   --edge: #425983;
@@ -24,6 +24,22 @@ body {
   --b1: #516185;
   --b2: #26314e;
   --b3: #10162c;
+}
+body[data-theme="wood"] {
+  --deep: #09294e;
+  --panel: #104478;
+  --coach: #155e9b;
+  --control: #11477b;
+  --action: #1264a7;
+  --edge: #377cb5;
+  --rim: #569ad1;
+  --bot: #126abb;
+  --veil: #031b36bd;
+  --sky-left: #31c7ff99;
+  --sky-right: #398affcc;
+}
+body[data-theme="wood"] .hill {
+  filter: hue-rotate(-12deg) saturate(1.25);
 }
 body[data-theme="lake"] {
   --deep: #102e46;
@@ -70,7 +86,7 @@ body[data-pieces="gold"] {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(#0b1737, #20396c 41%, #806ba0 69%, #e09a91);
+  background: linear-gradient(#071f40, #104887 40%, #4f9bd7 66%, #a4dfff);
 }
 .hill {
   position: absolute;
@@ -961,8 +977,8 @@ output {
 }
 #sky.fallback {
   background:
-    radial-gradient(ellipse at 15% 34%, #40efcc99, transparent 30%),
-    radial-gradient(ellipse at 82% 30%, #9175ffcc, transparent 36%);
+    radial-gradient(ellipse at 15% 34%, var(--sky-left, #40efcc99), transparent 30%),
+    radial-gradient(ellipse at 82% 30%, var(--sky-right, #9175ffcc), transparent 36%);
 }
 body[data-fx="off"] #sky,
 #stands,

@@ -104,7 +104,7 @@
     position: absolute;
     inset: 0 0 auto;
     height: calc(var(--top) + 124px);
-    background: linear-gradient(#0c1937 calc(var(--top) + 52px), transparent);
+    background: linear-gradient(#071f40 calc(var(--top) + 52px), transparent);
     pointer-events: none;
   }
   header {
@@ -609,7 +609,7 @@
     margin: 0;
     height: calc(var(--top) + var(--toolbar));
     padding: var(--top) calc((100% - var(--size)) / 2) 0;
-    background: #0c1937;
+    background: #071f40;
     border-radius: 0;
   }
   body.learning .schoolName {

@@ -48,7 +48,7 @@ for (const engine of [webkit, chromium]) {
           scroll:document.documentElement.scrollHeight - innerHeight,
         };
       });
-      assert.deepEqual(data,{fixed:"fixed",color:"rgb(12, 25, 55)",full:true,
+      assert.deepEqual(data,{fixed:"fixed",color:"rgb(7, 31, 64)",full:true,
         clear:true,above:true,covered:"top",scroll:0});
     };
     await header();

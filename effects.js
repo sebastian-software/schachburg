@@ -3,7 +3,7 @@ const fragment = `
 precision mediump float;
 varying vec2 uv;
 uniform float time;
-uniform float arena;
+uniform float skyMode;
 void main(){
  vec2 p=uv; float t=time*.36;
  float x=p.x*8.+.23*sin(4.*p.y+t);
@@ -12,7 +12,9 @@ void main(){
  // Fade the narrow rays out at the top, where they look like streaks.
  float rays=.72+(1.-smoothstep(.68,.88,p.y))*(.13*sin(42.*x+5.*sin(4.*x+t))+.10*sin(96.*x-t));
  vec3 glow=mix(vec3(.12,.95,.71),vec3(.50,.28,1.),.5+.5*sin(x+t))*veil*rays;
- if(arena>.5){
+ if(skyMode>1.5){
+   glow=mix(vec3(.08,.78,1.),vec3(.16,.42,1.),.5+.5*sin(x+t))*veil*rays;
+ } else if(skyMode>.5){
    vec2 v=vec2(min(p.x,1.-p.x)-.066,.74-p.y);
    float a=atan(v.x,v.y+.00001);
    float b=.36+.23*sin(t);
@@ -56,10 +58,10 @@ function createSky(canvas) {
   gl.enableVertexAttribArray(attr);
   gl.vertexAttribPointer(attr, 2, gl.FLOAT, false, 0, 0);
   const time = gl.getUniformLocation(prog, "time"),
-    arena = gl.getUniformLocation(prog, "arena");
-  return (t, sport) => {
+    mode = gl.getUniformLocation(prog, "skyMode");
+  return (t, skyMode) => {
     gl.uniform1f(time, t);
-    gl.uniform1f(arena, sport ? 1 : 0);
+    gl.uniform1f(mode, skyMode);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 }
@@ -122,15 +124,18 @@ function stands(canvas) {
 
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 let sport = false,
+  blueSky = false,
   enabled = true,
   sky,
   timer,
   ready = false;
 export function ambience(theme, fx) {
   const arena = theme === "stadium";
-  if (ready && sport === arena && enabled === fx) return;
+  const blue = theme === "wood";
+  if (ready && sport === arena && blueSky === blue && enabled === fx) return;
   ready = true;
   sport = arena;
+  blueSky = blue;
   enabled = fx;
   const canvas = document.querySelector("#sky");
   const stadium = document.querySelector("#stands");
@@ -149,7 +154,7 @@ export function ambience(theme, fx) {
     gl?.viewport(0, 0, canvas.width, canvas.height);
     function tick() {
       if (document.hidden || !enabled || !sky) return;
-      sky((performance.now() / 1000) % 600, sport);
+      sky((performance.now() / 1000) % 600, sport ? 1 : blueSky ? 2 : 0);
       if (!motion.matches)
         timer = setTimeout(tick, innerWidth > 800 ? 55 : 110);
     }

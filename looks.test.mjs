@@ -97,7 +97,7 @@ for (const mobile of [false, true]) {
       });
       assert.deepEqual(edge, {
         position: "fixed",
-        color: "rgb(12, 25, 55)",
+        color: "rgb(7, 31, 64)",
         fullWidth: true,
         top: 0,
         bottom: 111,
