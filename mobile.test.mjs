@@ -16,7 +16,22 @@ for (const engine of [webkit, chromium]) {
     await p.waitForSelector("#board button");
     await p.evaluate(() => document.fonts.ready);
     const tap = (s) => p.tap(s);
+    const checkTargets = async (label) => {
+      const small = await p.evaluate(() => {
+        const dialog = document.querySelector("dialog[open]");
+        const targets = dialog
+          ? dialog.querySelectorAll("button, select, summary, input[type=range], label:has(input[type=checkbox],input[type=radio])")
+          : document.querySelectorAll("button:not(#board button), select");
+        return Array.from(targets).flatMap(el => {
+          const {width, height} = el.getBoundingClientRect();
+          return width && (width < 44 || height < 44)
+            ? [[el.id || el.className || el.tagName, width, height]] : [];
+        });
+      });
+      assert.deepEqual(small, [], label);
+    };
     const check = async (label) => {
+      await checkTargets(label);
       const result = await p.evaluate(() => {
         const outside = [
           ...document.querySelectorAll(
@@ -69,6 +84,16 @@ for (const engine of [webkit, chromium]) {
     await check("standalone");
     await p.evaluate(() => document.documentElement.classList.remove("sim"));
     await p.setViewportSize({ width: 393, height: 659 });
+    assert.equal(await p.locator("header h1, button.level").count(), 0);
+    assert.equal(await p.locator("nav button").count(), 6);
+    assert.ok((await p.locator("#board button").first().boundingBox()).width >= 44);
+    await tap(".level");
+    assert.equal(await p.locator("dialog[open]").count(), 0);
+    for (const id of ["new", "style", "profiles"]) {
+      await tap("#" + id);
+      await checkTargets(id);
+      await tap("form button");
+    }
     await tap("#history");
     await tap("form button");
     await tap("#lesson .readMore");

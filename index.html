@@ -19,32 +19,23 @@
   <body>
     <div id="night" aria-hidden="true"></div>
     <header>
-      <h1>
-        <svg viewBox="0 0 46 48">
-          <path
-            fill="currentColor"
-            d="M4 3h8v8h7V3h8v8h7V3h8v15l-6 6 3 14H7l3-14-6-6zM4 41h38v5H4z"
-          />
-          <path fill="#17264a" d="M19 38V28a4 4 0 0 1 8 0v10" /></svg
-        >Schachburg
-      </h1>
-      <nav>
+      <nav aria-label="Spielmenü">
         <button id="profiles" title="Familienprofile">
           <span></span><b></b>
         </button>
         <button id="kids" title="Hugos Lernreise" aria-label="Hugos Lernreise">
           <img src="./hugo.svg" alt="" /><span>Lernreise</span>
         </button>
-        <button id="school" data-icon="GraduationCap" title="Schachschule">
+        <button id="school" data-icon="GraduationCap" title="Schachschule" aria-label="Schachschule">
           <span>Schachschule</span>
         </button>
-        <button id="sound" title="Ton"></button
+        <button id="sound" title="Ton" aria-label="Ton"></button
         ><button
           id="style"
-          title="Brett und Figuren"
+          title="Brett und Figuren" aria-label="Brett und Figuren"
           data-icon="Palette"
         ></button
-        ><button id="gear" title="Einstellungen" data-icon="Settings"></button>
+        ><button id="gear" title="Einstellungen" aria-label="Einstellungen" data-icon="Settings"></button>
       </nav>
     </header>
     <main>
@@ -103,12 +94,12 @@
           <div class="controls">
             <button
               id="history"
-              title="Zugverlauf"
+              title="Zugverlauf" aria-label="Zugverlauf"
               data-icon="ScrollText"
             ></button>
-            <button id="undo" title="Zug zurücknehmen" data-icon="Undo2">
+            <button id="undo" title="Zug zurücknehmen" aria-label="Zug zurücknehmen" data-icon="Undo2">
               <span>Zurück</span></button
-            ><button id="flip" title="Brett drehen" data-icon="RefreshCw">
+            ><button id="flip" title="Brett drehen" aria-label="Brett drehen" data-icon="RefreshCw">
               <span>Drehen</span>
             </button>
           </div>
@@ -119,7 +110,7 @@
     </main>
     <dialog>
       <form method="dialog">
-        <button title="Schließen" data-icon="X"></button>
+        <button title="Schließen" aria-label="Schließen" data-icon="X"></button>
       </form>
       <h2 id="title"></h2>
       <div id="options"></div>

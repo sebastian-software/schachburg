@@ -141,30 +141,13 @@
 @media (max-width: 1020px) {
   #kids {
     padding: 0;
-    width: 36px;
+    width: 44px;
   }
   #kids img {
     height: 32px;
   }
   #kids span {
     display: none;
-  }
-}
-@media (max-width: 430px) {
-  header h1 {
-    font-size: 1.02rem;
-    gap: 3px;
-  }
-  header h1 svg {
-    display: none;
-  }
-}
-@media (max-width: 354px) {
-  header h1 {
-    font-size: 0;
-  }
-  header h1 svg {
-    display: block;
   }
 }
 @media (max-width: 800px), (max-height: 540px) and (max-width: 1024px) {
@@ -230,7 +213,7 @@
     display: none;
   }
   #school {
-    width: 36px;
+    width: 44px;
     padding: 0;
   }
 }

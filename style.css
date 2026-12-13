@@ -103,36 +103,26 @@ nav,
 .player,
 .controls,
 button,
-h1,
 h2,
 .avatar {
   display: flex;
   align-items: center;
 }
-header,
 .row {
   justify-content: space-between;
 }
 header {
+  justify-content: center;
   width: min(92%, 1220px);
   height: clamp(74px, 10vh, 108px);
   margin: 0 auto;
 }
-h1,
 h2 {
   font:
-    600 2rem Fredoka,
+    600 1.45rem Fredoka,
     sans-serif;
   gap: 10px;
   margin: 0;
-}
-h1 svg {
-  color: var(--gold);
-  width: 38px;
-  filter: drop-shadow(0 3px #a66528);
-}
-h2 {
-  font-size: 1.45rem;
 }
 h2 svg {
   color: var(--gold);
@@ -175,8 +165,7 @@ nav {
 nav button,
 form button,
 .controls button,
-select,
-.level {
+select {
   background: var(--control, #263a61);
   border: 1px solid var(--edge);
   border-radius: 13px;
@@ -221,21 +210,12 @@ main {
   border-color: var(--rim, #bca2ff);
 }
 .level,
-.color,
 .status {
   font-size: 0.88rem;
 }
 .level {
-  height: 30px;
-  border-radius: 20px;
-  padding: 0 11px;
-  background: var(--deep, #1a2e54);
-}
-.level svg {
-  width: 15px;
-}
-.color {
-  color: #d0def5;
+  color: #ffe198;
+  font-variant-numeric: tabular-nums;
 }
 .status {
   margin-left: auto;
@@ -570,20 +550,8 @@ output {
     height: 66px;
     width: var(--size);
   }
-  h1 {
-    font-size: 1.55rem;
-    gap: 6px;
-  }
-  h1 svg {
-    width: 28px;
-  }
   nav {
     gap: 6px;
-  }
-  nav button {
-    width: 36px;
-    height: 36px;
-    border-radius: 11px;
   }
   main {
     flex-direction: column;
@@ -607,13 +575,8 @@ output {
     border-radius: 10px;
   }
   .level,
-  .color,
   .status {
     font-size: 0.78rem;
-  }
-  .level {
-    padding: 0 7px;
-    gap: 3px;
   }
   .panel {
     padding: 15px;
@@ -667,9 +630,6 @@ output {
   }
 }
 @media (max-width: 365px) {
-  h1 {
-    font-size: 1.28rem;
-  }
   .player {
     font-size: 0.87rem;
   }
@@ -798,7 +758,7 @@ output {
 }
 @media (max-width: 800px) {
   #school {
-    width: 36px;
+    width: 44px;
     padding: 0;
   }
   #school span {
@@ -832,10 +792,6 @@ output {
 @media (max-width: 365px) {
   nav {
     gap: 3px;
-  }
-  nav button,
-  #school {
-    width: 32px;
   }
   .learning #bottom {
     font-size: 0.77rem;
@@ -971,7 +927,7 @@ output {
   }
   #profiles {
     padding: 0;
-    width: 36px;
+    width: 44px;
   }
   header {
     gap: 4px;
@@ -979,28 +935,8 @@ output {
   nav {
     gap: 5px;
   }
-  h1 {
-    font-size: clamp(1.05rem, 5vw, 1.5rem);
-  }
-  h1 svg {
-    width: 24px;
-  }
   .player {
     font-size: 0.9rem;
-  }
-}
-@media (max-width: 380px) {
-  nav {
-    gap: 3px;
-  }
-  nav button,
-  #school,
-  #profiles {
-    width: 31px;
-    height: 34px;
-  }
-  h1 svg {
-    display: none;
   }
 }
 .player .playerName {

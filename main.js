@@ -32,7 +32,6 @@ import {
   GraduationCap,
   Search,
   ChartNoAxesCombined,
-  ChevronDown,
 } from "lucide";
 import { Chess } from "chess.js";
 import { chessClock, controls, clockText } from "./chess-clock.js";
@@ -63,7 +62,6 @@ const icons = () =>
       GraduationCap,
       Search,
       ChartNoAxesCombined,
-      ChevronDown,
     },
   });
 document.querySelectorAll("button[data-icon],h2[data-icon]").forEach((el) => {
@@ -616,8 +614,22 @@ function render() {
   ]) {
     const bot = !friend() && c !== prefs.human,
       active = c === game.turn();
+    const name = bot
+      ? (+prefs.level ? "Stockfish" : levelName())
+      : friend() ? colors[c] : "Du";
+    const finished = active && end();
+    const status = active
+      ? finished || (game.inCheck() ? "Schach! " : "") + (bot ? "Denkt nach …" : "Am Zug")
+      : "";
     $(id).innerHTML =
-      `<span class="avatar ${bot ? "bot" : ""}"><i data-icon="${bot ? "Bot" : "UserRound"}"></i></span>${bot ? (+prefs.level ? "Stockfish" : "Computer") : friend() ? colors[c] : "Du"} ${bot ? '<button class="level">' + levelName() + '<i data-icon="ChevronDown"></i></button>' : friend() ? "" : '<span class="color">' + colors[c] + "</span>"}<span class="status">${active ? end() || (game.inCheck() ? "Schach! " : "") + (bot ? "Denkt nach …" : "Am Zug") : ""}</span>`;
+      `<span class="avatar ${bot ? "bot" : ""}"><i data-icon="${bot ? "Bot" : "UserRound"}"></i></span>` +
+      `<span class="playerName">${name}</span>` +
+      (bot && +prefs.level ? `<span class="level">${levelName()}</span>` : "") +
+      `<span class="status">${status}</span>`;
+    if (active && (finished || game.inCheck() || bot)) {
+      $(id).querySelector(".status").dataset.short = finished
+        ? "Ende" : game.inCheck() ? "Schach!" : "Denkt …";
+    }
   }
   if (!friend()) {
     const row = $(
@@ -625,10 +637,7 @@ function render() {
     );
     if (current().id) {
       row.querySelector(".avatar").textContent = avatars[current().avatar];
-      const username = document.createElement("span");
-      username.className = "playerName";
-      username.textContent = current().name;
-      row.querySelector(".avatar").nextSibling.replaceWith(username);
+      row.querySelector(".playerName").textContent = current().name;
     }
     const elo = document.createElement("button");
     elo.className = "myElo";
@@ -637,7 +646,7 @@ function render() {
     elo.innerHTML = '<i data-icon="ChartNoAxesCombined"></i>';
     elo.append(baseline() + " Elo");
     elo.onclick = () => showRating();
-    row.querySelector(".color").replaceWith(elo);
+    row.querySelector(".status").before(elo);
   }
   const list = game.history();
   $("#count").textContent =
@@ -1260,9 +1269,6 @@ function setup() {
   );
 }
 $("#new").onclick = setup;
-$("#arena").onclick = (e) => {
-  if (e.target.closest(".level")) setup();
-};
 $("#style").onclick = () =>
   modal(
     "Brett und Figuren",
