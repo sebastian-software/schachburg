@@ -30,6 +30,7 @@ import {
   UserRound,
   GraduationCap,
   Search,
+  ChartNoAxesCombined,
   ChevronDown,
 } from "lucide";
 import { Chess } from "chess.js";
@@ -59,6 +60,7 @@ const icons = () =>
       UserRound,
       GraduationCap,
       Search,
+      ChartNoAxesCombined,
       ChevronDown,
     },
   });
@@ -87,7 +89,8 @@ import {
   solve,
 } from "./profiles.js";
 import { target, strengthLabel } from "./strength.js";
-import { avatars, rating } from "./backend/model.js";
+import { ratingDialog } from "./rating.js";
+import { avatars, updateRating } from "./backend/model.js";
 import { school, arrows } from "./school.js";
 import { names, colors } from "./analysis.js";
 let study, plan;
@@ -158,7 +161,7 @@ const audio = gameAudio(musicStatus),
   tone = audio.tone;
 const game = new Chess();
 let clock, ticker, deferredReply;
-let prefs, training, result, guestElo, recent, reviewed, journey, lastRead;
+let prefs, training, result, guestRating, recent, reviewed, journey, lastRead;
 const matchVoice = matchSpeech(voice);
 const playedComments = new Map();
 function speakComment(kind) {
@@ -269,7 +272,9 @@ $("#kids").onclick = () => {
   });
   study.start();
 };
-const baseline = () => current().elo ?? guestElo;
+const playerRating = () => (current().id ? current() : guestRating);
+const baseline = () => playerRating().elo;
+const showRating = (back) => ratingDialog(modal, playerRating(), back);
 const nextLevel = (mode) => target(mode, baseline());
 function restore() {
   voice.stop();
@@ -279,7 +284,10 @@ function restore() {
   journey = saved.journey ?? { stars: [], retry: [] };
   recent = Array.isArray(saved.recent) ? saved.recent.slice(0, 5) : [];
   reviewed = !!saved.reviewed;
-  guestElo = saved.guestElo ?? 1000;
+  guestRating = {
+    elo: saved.guestElo ?? 1000,
+    eloHistory: saved.guestHistory ?? [],
+  };
   prefs = {
     mode: saved.prefs?.level
       ? +saved.prefs.level
@@ -335,7 +343,8 @@ function save() {
     moves: game.history(),
     recent,
     reviewed,
-    guestElo,
+    guestElo: guestRating.elo,
+    guestHistory: guestRating.eloHistory,
     prefs: {
       tutor: prefs.tutor,
       timeControl: prefs.timeControl,
@@ -370,21 +379,23 @@ function finish() {
       : 0.5;
   const opponent =
     { easy: 600, medium: 1000 }[prefs.level] || Number(prefs.level);
-  if (!current().id) {
-    guestElo = rating(guestElo, opponent, score);
-    result = "Gastpartie · ohne Profilwertung";
-  } else {
-    const before = current().elo;
-    record({ kind: "result", score, opponent });
-    const delta = current().elo - before;
-    result =
-      "Schachburg-Elo " +
-      current().elo +
-      " (" +
-      (delta > 0 ? "+" : "") +
-      delta +
-      ")";
-  }
+  const before = baseline();
+  const event = {
+    kind: "result",
+    score,
+    opponent,
+    time: Math.floor(Date.now() / 1000),
+  };
+  if (current().id) record(event);
+  else updateRating(guestRating, event);
+  const delta = baseline() - before;
+  result =
+    (current().id ? "Schachburg-Elo " : "Gast-Elo ") +
+    baseline() +
+    " (" +
+    (delta > 0 ? "+" : "") +
+    delta +
+    ")";
   const next = nextLevel(prefs.mode);
   if (next) result += " · Nächster Gegner " + strengthLabel(next);
 }
@@ -582,16 +593,25 @@ function render() {
     $(id).innerHTML =
       `<span class="avatar ${bot ? "bot" : ""}"><i data-icon="${bot ? "Bot" : "UserRound"}"></i></span>${bot ? (+prefs.level ? "Stockfish" : "Computer") : friend() ? colors[c] : "Du"} ${bot ? '<button class="level">' + levelName() + '<i data-icon="ChevronDown"></i></button>' : friend() ? "" : '<span class="color">' + colors[c] + "</span>"}<span class="status">${active ? end() || (game.inCheck() ? "Schach! " : "") + (bot ? "Denkt nach …" : "Am Zug") : ""}</span>`;
   }
-  if (current().id && !friend()) {
+  if (!friend()) {
     const row = $(
       prefs.human === (prefs.flip ? "w" : "b") ? "#top" : "#bottom",
     );
-    row.querySelector(".avatar").textContent = avatars[current().avatar];
-    const username = document.createElement("span");
-    username.className = "playerName";
-    username.textContent = current().name;
-    row.querySelector(".avatar").nextSibling.replaceWith(username);
-    row.querySelector(".color").textContent = current().elo + " Elo";
+    if (current().id) {
+      row.querySelector(".avatar").textContent = avatars[current().avatar];
+      const username = document.createElement("span");
+      username.className = "playerName";
+      username.textContent = current().name;
+      row.querySelector(".avatar").nextSibling.replaceWith(username);
+    }
+    const elo = document.createElement("button");
+    elo.className = "myElo";
+    elo.title = "Deine Schachburg-Elo und dein Verlauf";
+    elo.setAttribute("aria-label", baseline() + " Elo – Verlauf anzeigen");
+    elo.innerHTML = '<i data-icon="ChartNoAxesCombined"></i>';
+    elo.append(baseline() + " Elo");
+    elo.onclick = () => showRating();
+    row.querySelector(".color").replaceWith(elo);
   }
   const list = game.history();
   $("#count").textContent =
@@ -625,7 +645,9 @@ function showLatestMove() {
   moves.scrollTop = moves.scrollHeight;
 }
 // The web fonts and Hugo's portrait can change row and panel heights on startup.
-window.addEventListener("load", () => document.fonts.ready.then(showLatestMove));
+window.addEventListener("load", () =>
+  document.fonts.ready.then(showLatestMove),
+);
 const field = (s) => board.querySelector('[data-s="' + s + '"]');
 function play(lan) {
   if (clock && !clock.press(game.turn())) return flagFall();
@@ -1366,6 +1388,7 @@ gestures(
 );
 const showProfiles = profiles({
   modal,
+  showRating,
   activate() {
     clear();
     drag = null;

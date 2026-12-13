@@ -176,6 +176,12 @@ function sync() {
     try {
       do {
         const events = g.events.slice(0, 10);
+        // An imported profile can include 50 results. Respect the API's 8 KiB limit.
+        while (
+          events.length > 1 &&
+          new Blob([JSON.stringify({ device: g.device, events })]).size > 8192
+        )
+          events.pop();
         const result = await request(g, null, events);
         if (data.cloud !== g) {
           if (data.cloud?.events.length) schedule();
@@ -199,7 +205,7 @@ function sync() {
   })();
   return running;
 }
-export function profiles({ modal, activate, apply }) {
+export function profiles({ modal, activate, apply, showRating }) {
   const dialog = $("dialog");
   function choose(id) {
     group().active = id;
@@ -214,7 +220,7 @@ export function profiles({ modal, activate, apply }) {
       "Wer spielt?",
       `<div id="family"></div>
  <div class="profileActions"><button id="create" ${g.profiles.length >= maxProfiles ? "disabled" : ""}>＋ Neues Profil</button>${p.id ? '<button id="edit">Bearbeiten</button>' : ""}</div>
- <small>Schachburg-Elo startet bei 1000. Gegen den Computer zählen beendete Partien ohne Zugtipp oder Rücknahme. Die Übungsstufen sind geschätzt.</small>
+ <button class="quiet" id="profileRating">Meine Elo ansehen</button>
  <button id="connection" class="quiet">${data.cloud ? "Familie verbunden · Verwalten" : "Familie verbinden"}</button>
  <small id="state"></small>`,
       () => {
@@ -247,6 +253,7 @@ export function profiles({ modal, activate, apply }) {
           : data.cloud
             ? message()
             : "Lokal auf diesem Gerät";
+        $("#profileRating").onclick = () => showRating(menu);
         $("#create").onclick = () => edit(null);
         if ($("#edit")) $("#edit").onclick = () => edit(p);
         $("#connection").onclick = connection;
@@ -340,7 +347,7 @@ export function profiles({ modal, activate, apply }) {
             $("#import").onclick = () => {
               modal(
                 "Profil kopieren",
-                '<label>Lokales Profil<select id="copyFrom"></select></label><small>Spitzname, Avatar, Statistik, Elo, Sterne und Einstellungen werden einmalig in die Familie kopiert. Das lokale Original bleibt erhalten. Die Partie bleibt hier.</small><button id="copy">In Familie kopieren</button><button class="quiet" id="back">Zurück</button>',
+                '<label>Lokales Profil<select id="copyFrom"></select></label><small>Spitzname, Avatar, Statistik, Elo-Verlauf, Sterne und Einstellungen werden einmalig in die Familie kopiert. Das lokale Original bleibt erhalten. Die Partie bleibt hier.</small><button id="copy">In Familie kopieren</button><button class="quiet" id="back">Zurück</button>',
                 () => {
                   const select = $("#copyFrom");
                   for (const p of data.local.profiles)

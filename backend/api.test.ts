@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { api } from "./api.ts";
-import { fresh, rating } from "./model.js";
+import { fresh, rating, validProfile, change } from "./model.js";
 
 test("Elo updates", () => {
   assert.equal(rating(1000, 1000, 1), 1016);
@@ -78,6 +78,11 @@ test("Postgres family isolation, validation, replay, concurrent updates and limi
   assert.equal(saved.profiles[0].theme, "lake");
   assert.equal(saved.profiles[0].elo, 1016);
   assert.equal(saved.profiles[0].wins, 1);
+  assert.equal(saved.profiles[0].eloHistory.length, 1);
+  assert.deepEqual(
+    saved.profiles[0].eloHistory[0].slice(1),
+    [1000, 1016, 1000, 1],
+  );
   assert.equal((await call(other, [], a, "connect")).profiles.length, 0);
   assert.equal(
     (await call(token, [{ seq: 3, kind: "edit", id, key: "elo", value: 4000 }]))
@@ -94,4 +99,39 @@ test("Postgres family isolation, validation, replay, concurrent updates and limi
   );
   for (let i = 0; i < 5; i++) await call(token);
   assert.equal((await call(token)).status, 429);
+});
+
+test("Elo history starts at the old rating, preserves offline dates and bounds imports", () => {
+  const id = "b".repeat(32);
+  const old = { ...fresh(id, "Tiger", 0), elo: 1250 } as Omit<
+    ReturnType<typeof fresh>,
+    "eloHistory"
+  > & { eloHistory?: number[][] };
+  delete old.eloHistory;
+  assert.ok(validProfile(old));
+  const players = [old];
+  for (let i = 0; i < 55; i++) {
+    change(players, {
+      kind: "result",
+      id,
+      time: 1700000000 + i,
+      opponent: 1250,
+      score: [1, 0, 0.5][i % 3],
+    });
+    if (i === 0)
+      assert.deepEqual(old.eloHistory?.[0], [1700000000, 1250, 1266, 1250, 1]);
+  }
+  const p = players[0];
+  assert.ok(p.eloHistory);
+  assert.equal(p.eloHistory.length, 50);
+  assert.equal(p.eloHistory[0][0], 1700000005);
+  assert.equal(p.eloHistory.at(-1)?.[2], p.elo);
+  assert.ok(validProfile(p));
+  assert.ok(
+    !validProfile({ ...p, eloHistory: [...p.eloHistory, p.eloHistory[0]] }),
+  );
+  assert.ok(!validProfile({ ...p, eloHistory: [[0, 1000, 4000, 1000, 1]] }));
+  assert.throws(() =>
+    change(players, { kind: "result", id, time: -1, opponent: 1000, score: 1 }),
+  );
 });

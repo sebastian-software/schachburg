@@ -66,7 +66,9 @@ Oben über den Avatar ein Profil mit Spitznamen und Tierbild anlegen. Jedes Prof
 
 Die Schachburg überträgt Änderungen gebündelt und prüft den Stand beim Start, nach längerer Abwesenheit und bei erneuter Internetverbindung. Unter „Jetzt abgleichen“ kannst du den Stand sofort aktualisieren. Laufende Partien bleiben lokal. Nach dem Trennen stehen die ursprünglichen lokalen Profile wieder zur Verfügung.
 
-Die persönliche Elo startet bei 1000 und verwendet einen K-Faktor von 32. Für die klassischen Gegner nehmen wir 600 und 1000 als interne Vergleichswerte an, für Stockfish den gewählten Richtwert. Ein Sieg gegen einen gleich starken Gegner bringt 16 Punkte. Die Zahl ist eine Trainingsschätzung für Schachburg. Gastpartien, Spiele zu zweit, Partien mit angefordertem Zugtipp, Rücknahme oder Engine-Ausfall bleiben ungewertet. Allgemeine Hinweise von Hugo sind erlaubt. Nach einem gewerteten Ergebnis ist die Rücknahme gesperrt.
+Über die Elo am eigenen Spieler oder **Profile → Meine Elo ansehen** öffnest du die Kurve der letzten 50 gewerteten Partien. Jeder Punkt steht für eine Wertung. Unter der Kurve stehen die neuesten Ergebnisse zuerst, mit Datum, Gegnerstärke und Änderung. Der Verlauf beginnt beim bisherigen Wert. Als Gast bleibt er im jeweiligen Browser. Bei verbundenen Familienprofilen wird er zusammen mit dem Profil abgeglichen.
+
+Die persönliche Elo startet bei 1000 und verwendet einen K-Faktor von 32. Für die klassischen Gegner nehmen wir 600 und 1000 als interne Vergleichswerte an, für Stockfish den gewählten Richtwert. Ein Sieg gegen einen gleich starken Gegner bringt 16 Punkte. Die Zahl ist eine Trainingsschätzung für Schachburg. Spiele zu zweit und Partien mit angefordertem Zugtipp, Zuglupe, Rücknahme oder Engine-Ausfall bleiben ungewertet. Allgemeine Hinweise von Hugo sind erlaubt. Nach einem gewerteten Ergebnis ist die Rücknahme gesperrt.
 
 ## Lokal spielen
 

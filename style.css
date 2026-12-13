@@ -1710,3 +1710,72 @@ body[data-theme="lake"] :is(.hill, #sky) {
   accent-color: #172349;
   margin: 0;
 }
+
+.myElo {
+  grid-column: 2;
+  justify-self: start;
+  gap: 5px;
+  min-height: 28px;
+  padding: 0 9px;
+  color: var(--gold);
+  font-size: 0.85rem;
+  background: var(--deep, #16284c);
+  border: 1px solid var(--rim, #506793);
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.myElo svg {
+  width: 16px;
+  height: 16px;
+}
+.eloPanel {
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--deep, #10203e);
+}
+.eloSummary,
+.eloGames > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.eloPanel svg {
+  display: block;
+  width: 100%;
+}
+.eloPanel p,
+.eloSummary + .eloSummary {
+  margin-top: 10px;
+}
+.eloSummary span {
+  font-size: 0.85rem;
+  color: #d3def3;
+}
+#eloName {
+  overflow-wrap: anywhere;
+}
+#eloValue {
+  color: var(--gold);
+  font: 600 1.65rem Fredoka;
+  white-space: nowrap;
+}
+.eloGames > div {
+  padding: 9px 0;
+  border-top: 1px solid #ffffff24;
+  font-size: 0.9rem;
+}
+.eloGames small {
+  display: block;
+  font-size: 0.77rem;
+}
+.eloGames strong {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.eloGames span {
+  min-width: 3ch;
+  text-align: right;
+  color: var(--gold);
+}
