@@ -1,12 +1,29 @@
 import { Chess } from "chess.js";
 import { value } from "./engine.js";
 
+// A shared board has two players. Only address one side in a computer game.
+export function resultComment(game, { human, level }, expired, timeWinner) {
+  const shared = level === "two";
+  if (expired) {
+    if (!timeWinner) return "timeDraw";
+    if (shared) return timeWinner === "w" ? "timeWhite" : "timeBlack";
+    return timeWinner === human ? "timeWin" : "timeLoss";
+  }
+  if (game.isCheckmate()) {
+    if (shared) return game.turn() === "w" ? "blackMate" : "whiteMate";
+    return game.turn() === human ? "lost" : "mate";
+  }
+  if (game.isStalemate()) return "stalemate";
+  if (game.isThreefoldRepetition()) return "repetition";
+  if (game.isInsufficientMaterial()) return "materialDraw";
+  if (game.isDraw()) return "fiftyMoves";
+}
+
 // Only comment on verifiable events. A running clock never gets hints about
 // the next move. Avoid calling an exchange or a sacrifice a mistake.
 export function reaction(game, m, { human, tutor, level }) {
   const local = level === "two" || human === m.color;
-  if (game.isCheckmate()) return local ? "mate" : "lost";
-  if (game.isGameOver()) return;
+  if (game.isGameOver()) return resultComment(game, { human, level });
   const previous = game.history({ verbose: true }).at(-2);
   if (m.captured === "q" && previous?.captured === "q" && previous.to === m.to)
     return "trade";
@@ -78,14 +95,13 @@ export function thinkingPause(ready, speak) {
   return reset;
 }
 
-// A spectator reports both sides, without evaluating the next move or
-// announcing routine exchanges. Only a capture that has happened counts.
-export function highlight(game, move) {
-  if (game.isCheckmate()) return "mate";
-  if (game.isStalemate()) return "stalemate";
-  if (game.isGameOver()) return;
+// Describe opposing tactics without praising the computer or giving hints.
+export function highlight(game, move, prefs) {
+  if (game.isGameOver()) return resultComment(game, prefs);
+  const opponent = prefs.level !== "two" && move.color !== prefs.human;
+  if (opponent && move.promotion) return "opponentPromotion";
   if (move.promotion) return move.promotion === "q" ? "promotion" : "under";
-  if (move.isEnPassant()) return "ep";
+  if (move.isEnPassant()) return opponent ? undefined : "ep";
   if (game.inCheck()) {
     const king = game
       .board()
@@ -103,6 +119,7 @@ export function highlight(game, move) {
             ["q", "r"].includes(p.type) &&
             game.attackers(p.square, move.color).includes(move.to),
         );
+      if (opponent && targets.length) return "opponentFork";
       if (targets.some((p) => p.type === "q")) return "royal";
       if (targets.length) return "fork";
     }
@@ -115,9 +132,9 @@ export function highlight(game, move) {
     )
       return;
     if (previous?.captured === "q" && previous.to === move.to) return;
-    return "queen";
+    return opponent ? "queenLost" : "queen";
   }
-  if (move.piece === "p" && move.captured === "r") return "sacrifice";
+  if (!opponent && move.piece === "p" && move.captured === "r") return "sacrifice";
 }
 
 // Only the current position may speak. Never queue ordinary commentary.

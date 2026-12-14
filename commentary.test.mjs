@@ -1,3 +1,7 @@
+import { readFileSync } from "node:fs";
+import { planSpeech } from "./speech-plan.js";
+const index = JSON.parse(readFileSync("voice-index.json"));
+const bank = readFileSync("public/hugo-coach.bin");
 import { chromium, webkit } from "playwright";
 import assert from "node:assert/strict";
 for (const engine of [webkit, chromium]) {
@@ -72,6 +76,26 @@ for (const engine of [webkit, chromium]) {
     await turn("f2f3", "e7e5", "g2g4", "d8h4");
     await p.waitForSelector("#again");
     assert.equal(await count(), 2);
+    // Replay the same mating move on either side of the board. Verify the
+    // audio bytes, not just the end-of-game message or playback count.
+    for (const human of ["w", "b"]) {
+      await p.evaluate(human => localStorage.setItem("schachburg.game.guest", JSON.stringify({
+        prefs: { human, level: "medium", flip: human === "w", commentate: true },
+        moves: ["f3", "e5", "g4"],
+      })), human);
+      await p.reload();
+      if (human === "b") await turn("d8h4");
+      await p.waitForSelector("#again");
+      const text = await p.innerText("#options p:first-child");
+      assert.match(text, human === "w" ? /Kopf hoch/ : /Du hast gewonnen/);
+      await p.waitForFunction(() => window.commentary.length === 1);
+      const played = await p.evaluate(async () => {
+        const response = await fetch(window.commentary[0].src);
+        return Array.from(new Uint8Array(await response.arrayBuffer()));
+      });
+      const [[a, b]] = planSpeech(text, index);
+      assert.ok(bank.subarray(a, b).equals(Buffer.from(played)));
+    }
     assert.deepEqual(errors, []);
     console.log(
       engine.name(),

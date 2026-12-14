@@ -47,6 +47,7 @@ test("Hints, game review and exercises have complete spoken variants", () => {
     "Bauer E7 → E8 (Dame). Das ist Schachmatt!",
   ])
     speech(text);
+  const white = { human: "w" };
   const game = new Chess();
   for (const move of [
     "e4",
@@ -70,7 +71,7 @@ test("Hints, game review and exercises have complete spoken variants", () => {
   }
 });
 
-import { reaction, thinkingPause } from "./commentary.js";
+import { reaction, thinkingPause, resultComment } from "./commentary.js";
 const reactions = JSON.parse(readFileSync("reactions.json"));
 
 test("Comments distinguish a fork, mate threat and actual loss without clock hints", () => {
@@ -89,7 +90,7 @@ test("Comments distinguish a fork, mate threat and actual loss without clock hin
   assert.equal(reaction(board, mistake, clock), undefined);
   const mate = board.move("Qh4");
   assert.equal(reaction(board, mate, clock), "lost");
-  assert.equal(reaction(board, mate, { ...clock, level: "two" }), "mate");
+  assert.equal(reaction(board, mate, { ...clock, level: "two" }), "blackMate");
   const hanging = new Chess("4k3/8/8/4p3/8/8/8/3QK3 w - - 0 1");
   const drop = hanging.move("Qd4");
   assert.equal(reaction(hanging, drop, learner), "q");
@@ -126,6 +127,7 @@ test("Offer help once after 45 seconds of uninterrupted thinking", (t) => {
 
 import { highlight, matchSpeech } from "./commentary.js";
 test("Highlights cover both sides but skip routine play, castling and threats", () => {
+  const white = { human: "w" };
   const game = new Chess();
   for (const move of [
     "e4",
@@ -138,15 +140,46 @@ test("Highlights cover both sides but skip routine play, castling and threats", 
     "Nf6",
     "O-O",
   ])
-    assert.equal(highlight(game, game.move(move)), undefined);
+    assert.equal(highlight(game, game.move(move), white), undefined);
   const fork = new Chess("r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1");
-  assert.equal(highlight(fork, fork.move("Nc7+")), "fork");
+  assert.equal(highlight(fork, fork.move("Nc7+"), white), "fork");
   const royal = new Chess("4k3/8/8/8/3n4/8/8/Q3K3 b - - 0 1");
-  assert.equal(highlight(royal, royal.move("Nc2+")), "royal");
-  const mate = new Chess();
-  for (const m of ["f3", "e5", "g4"])
-    assert.equal(highlight(mate, mate.move(m)), undefined);
-  assert.equal(highlight(mate, mate.move("Qh4#")), "mate");
+  const forkMove = royal.move("Nc2+");
+  assert.equal(highlight(royal, forkMove, { human: "b" }), "royal");
+  assert.equal(highlight(royal, forkMove, white), "opponentFork");
+  const promotion = new Chess("4k3/P7/8/8/8/8/8/4K3 w - - 0 1");
+  const promote = promotion.move("a8=Q");
+  assert.equal(highlight(promotion, promote, white), "promotion");
+  assert.equal(highlight(promotion, promote, { human: "b" }), "opponentPromotion");
+  const hanging = new Chess("4k3/8/8/4p3/3Q4/8/8/4K3 b - - 0 1");
+  assert.equal(highlight(hanging, hanging.move("exd4"), white), "queenLost");
+});
+test("Both voices follow the human side, even on a flipped board", () => {
+  for (const [winner, moves] of [
+    ["b", ["f3", "e5", "g4", "Qh4#"]],
+    ["w", ["e4", "e5", "Bc4", "Nc6", "Qh5", "Nf6", "Qxf7#"]],
+  ]) {
+    const game = new Chess();
+    const last = moves.map(m => game.move(m)).at(-1);
+    for (const speak of [reaction, highlight]) {
+      for (const human of ["w", "b"]) {
+        const prefs = { human, flip: human === "w", tutor: true };
+        assert.equal(speak(game, last, prefs), human === winner ? "mate" : "lost");
+        assert.equal(speak(game, last, { ...prefs, level: "two" }),
+          winner === "w" ? "whiteMate" : "blackMate");
+      }
+    }
+  }
+});
+test("Clock results and draws never celebrate the wrong side", () => {
+  const game = new Chess();
+  const white = { human: "w" };
+  assert.equal(resultComment(game, white, "w", "b"), "timeLoss");
+  assert.equal(resultComment(game, white, "b", "w"), "timeWin");
+  assert.equal(resultComment(game, white, "b", null), "timeDraw");
+  assert.equal(resultComment(game, { level: "two" }, "w", "b"), "timeBlack");
+  assert.equal(resultComment(new Chess("k7/8/1QK5/8/8/8/8/8 b - - 0 1"), white), "stalemate");
+  assert.equal(resultComment(new Chess("k7/8/2K5/8/8/8/8/8 b - - 0 1"), white), "materialDraw");
 });
 test("Quick play cancels stale tips, leaves speech intact and avoids repeating advice", (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });

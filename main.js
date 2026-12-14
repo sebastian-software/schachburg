@@ -2,6 +2,7 @@ import { welcome } from "./welcome.js";
 import { animal, icon } from "./symbols.js";
 import {
   reaction,
+  resultComment,
   thinkingPause,
   highlight,
   matchSpeech,
@@ -188,16 +189,12 @@ let clock, ticker, deferredReply;
 let prefs, training, result, guestRating, recent, reviewed, logged, learned, journey, lastRead;
 const matchVoice = matchSpeech(voice);
 const playedComments = new Map();
-function speakComment(kind) {
+function speakComment(kind, final = false) {
   if (document.hidden) return;
   const choices = comments[kind];
   const i = playedComments.get(kind) || 0;
   playedComments.set(kind, (i + 1) % choices.length);
-  matchVoice.say(
-    choices[i],
-    null,
-    ["mate", "lost", "stalemate"].includes(kind),
-  );
+  matchVoice.say(choices[i], null, final);
 }
 const resetPause = thinkingPause(
   () =>
@@ -447,25 +444,16 @@ function timeoutWinner() {
     ? winner
     : null;
 }
+function outcome() {
+  return resultComment(game, prefs, clock?.expired, clock?.expired && timeoutWinner());
+}
 function end() {
-  if (clock?.expired) {
-    const winner = timeoutWinner();
-    return winner
-      ? "Zeit abgelaufen! " + colors[winner] + " gewinnt."
-      : "Zeit abgelaufen. Remis, der einzelne König kann nicht mattsetzen.";
-  }
-  if (game.isCheckmate())
-    return "Schachmatt! " + colors[other(game.turn())] + " gewinnt.";
-  if (game.isStalemate()) return "Patt! Beide Seiten spielen unentschieden.";
-  if (game.isThreefoldRepetition()) return "Remis durch Stellungswiederholung.";
-  if (game.isInsufficientMaterial())
-    return "Remis! Die Figuren reichen nicht mehr für ein Matt.";
-  if (game.isDraw()) return "Remis nach der 50-Züge-Regel.";
+  return comments[outcome()]?.[0];
 }
 function coach(task) {
   if (plan) return plan.text;
-  if (warning) return warning;
   if (end()) return end();
+  if (warning) return warning;
   if (thinking) return "Ich suche einen guten Zug für dich …";
   if (tip) return tip.text;
   if (!player())
@@ -703,8 +691,8 @@ function play(lan) {
     const kind =
       prefs.tutor && prefs.narrate
         ? reaction(game, m, prefs)
-        : highlight(game, m);
-    if (kind) speakComment(kind);
+        : highlight(game, m, prefs);
+    if (kind) speakComment(kind, !!end());
   }
   if (end()) finish();
   selected = tip = null;
@@ -727,7 +715,7 @@ function play(lan) {
       src,
       dest,
       m.captured,
-      game.isCheckmate(),
+      game.isCheckmate() && (friend() || m.color === prefs.human),
       prefs.pieces === "team" || prefs.theme === "stadium",
     );
     if (m.captured) {
@@ -808,6 +796,7 @@ function gameOverDialog() {
 function flagFall() {
   clear();
   drag = null;
+  if (prefs.sound && prefs.commentate) speakComment(outcome(), true);
   finish();
   render();
   gameOverDialog();
