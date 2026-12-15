@@ -1,3 +1,4 @@
+import { schoolPhrases } from "./school-speech.js";
 import { normalize, planSpeech } from "./speech-plan.js";
 // Offline production only. No account data or API code belongs in the game.
 import {
@@ -58,18 +59,28 @@ const speak = (text) =>
     )
     .replace("d-Linie", "Deh-Linie")
     .replace("50-Züge", "Fünfzig-Züge");
+const school = process.argv.includes("--school");
+const speakSchool = text => speak(text
+  .replace("Kxf2 oder Dxf2", "König schlägt F2 oder Dame schlägt F2")
+  .replace(/([a-h][1-8])–([a-h][1-8])/gi, "$1 bis $2")
+  .replace(/\b([A-H])-(?=Linie|Bauer|Turm|Flügel)/g, (_, file) => files[file.charCodeAt(0)-65] + " ")
+  .replaceAll(" · ", ". "));
 const voice = process.env.HUGO_VOICE || "VatflTWtrbEh3nBzvwpy";
 if (!/^[a-zA-Z0-9]{20}$/.test(voice)) throw Error("Invalid voice ID");
 const cache = ".voice-cache";
 mkdirSync(cache, { recursive: true });
-const catalog = [
+const known = Object.fromEntries([...phrases].map(text => [normalize(text), true]));
+const extra = new Map();
+for (const text of schoolPhrases)
+  if (!planSpeech(text, known)) extra.set(normalize(text), text);
+const catalog = (school ? Array.from(extra.values(), text => [null, text]) : [
   ...Object.entries(junior),
   ...Array.from(phrases, (text) => [null, text]),
-].map(([key, line]) => {
+]).map(([key, line]) => {
   const body = {
     model_id: "eleven_multilingual_v2",
     language_code: "de",
-    text: speak(line),
+    text: school ? speakSchool(line) : speak(line),
     voice_settings: { stability: 0.6, similarity_boost: 0.8, speed: 0.94 },
   };
   const id = createHash("sha256")
@@ -78,6 +89,7 @@ const catalog = [
   return { key, line, body, path: cache + "/" + id + ".mp3" };
 });
 const sample = process.argv.includes("--sample");
+if (sample && school) throw Error("Use --sample without --school");
 const entries = sample
   ? planSpeech(
       "Springer von D5 nach C7. So gibst du Schach.",
@@ -130,7 +142,9 @@ if (process.argv.includes("--generate") && missing.length) {
       const i = next++,
         e = missing[i];
       try {
-        const res = await fetch(
+        let res;
+        for (let attempt = 0; attempt < 6; attempt++) {
+          res = await fetch(
           "https://api.elevenlabs.io/v1/text-to-speech/" + voice,
           {
             method: "POST",
@@ -139,6 +153,9 @@ if (process.argv.includes("--generate") && missing.length) {
             signal: AbortSignal.timeout(90000),
           },
         );
+          if (res.status !== 429) break;
+          await new Promise(resolve => setTimeout(resolve, 2000 * (attempt + 1)));
+        }
         if (!res.ok)
           throw Error(res.status + " " + (await res.json()).detail?.status);
         charged += Number(res.headers.get("character-cost") || 0);
@@ -157,7 +174,7 @@ if (process.argv.includes("--generate") && missing.length) {
       }
     }
   }
-  const jobs = await Promise.allSettled([render(), render()]);
+  const jobs = await Promise.allSettled(Array.from({ length: 4 }, render));
   console.log("Total reported character-cost:", charged);
   for (const job of jobs) if (job.status === "rejected") throw job.reason;
 }
@@ -165,87 +182,42 @@ if (!process.argv.includes("--pack")) process.exit();
 if (entries.some((e) => !existsSync(e.path)))
   throw Error("Incomplete recordings");
 
-// Encode every excerpt independently, with no tag, seek table or dependency
-// on a preceding MP3 frame. The player can then join ranges without gaps.
-let offset = 0;
-const index = {},
+// Each range is an independently decodable Ogg stream. Keep the match
+// recordings in their own bank so editing a lesson does not invalidate it.
+const index = {};
+let bank = 0, offset = 0, chunks = [];
+function flush() {
+  const name = "public/" + (school ? "hugo-school-" + bank : "hugo-coach") + ".bin";
+  writeFileSync(name, Buffer.concat(chunks));
+  console.log(name, chunks.length, "clips,", offset, "bytes");
+  bank++;
+  offset = 0;
   chunks = [];
+}
 for (const { key, line, path } of entries) {
-  const pcm = execFileSync(
-    "ffmpeg",
-    [
-      "-loglevel",
-      "error",
-      "-i",
-      path,
-      "-f",
-      "s16le",
-      "-ac",
-      "1",
-      "-ar",
-      "24000",
-      "-",
-    ],
-    { maxBuffer: 4000000 },
-  );
-  let start = 0,
-    end = pcm.length;
-  while (start < end && Math.abs(pcm.readInt16LE(start)) < 130) start += 2;
-  while (end > start && Math.abs(pcm.readInt16LE(end - 2)) < 130) end -= 2;
-  if (end - start < 4800) throw Error("Too short: " + line);
-  const bytes = execFileSync(
-    "ffmpeg",
-    [
-      "-loglevel",
-      "error",
-      "-f",
-      "s16le",
-      "-ac",
-      "1",
-      "-ar",
-      "24000",
-      "-i",
-      "-",
-      "-map_metadata",
-      "-1",
-      "-b:a",
-      "64k",
-      "-reservoir",
-      "0",
-      "-write_xing",
-      "0",
-      "-id3v2_version",
-      "0",
-      "-f",
-      "mp3",
-      "-",
-    ],
-    {
-      input: pcm.subarray(
-        Math.max(0, start - 1920),
-        end + (/[.?!]$/.test(line) ? 8800 : 2400),
-      ),
-    },
-  );
-  if (key) writeFileSync(cache + "/hugo-" + key + ".mp3", bytes);
+  const bytes = execFileSync("ffmpeg", [
+    "-loglevel", "error", "-i", path, "-map_metadata", "-1",
+    "-af", "silenceremove=start_periods=1:start_threshold=-53dB:start_silence=0.04,areverse,silenceremove=start_periods=1:start_threshold=-53dB:start_silence=0.12,areverse",
+    "-ac", "1", "-ar", "24000", "-c:a", "libopus", "-application", "voip",
+    "-b:a", "22k", "-vbr", "on", "-fflags", "+bitexact", "-f", "ogg", "-",
+  ]);
+  if (bytes.length < 400 || !bytes.includes("OpusHead")) throw Error("Invalid Opus: " + line);
+  if (key) writeFileSync("public/hugo-" + key + ".ogg", bytes);
   else {
-    index[normalize(line)] = [offset, offset + bytes.length];
+    if (school && offset + bytes.length > 1500000) flush();
+    index[normalize(line)] = school ? [offset, offset + bytes.length, bank] : [offset, offset + bytes.length];
     chunks.push(bytes);
     offset += bytes.length;
   }
 }
 if (sample) {
-  writeFileSync(cache + "/sample-" + voice + ".mp3", Buffer.concat(chunks));
+  // A probe should play through even on players that only read one stream.
+  execFileSync("ffmpeg", ["-loglevel", "error", "-y",
+    ...entries.flatMap(e => ["-i", e.path]),
+    "-filter_complex", "concat=n=" + entries.length + ":v=0:a=1",
+    "-ac", "1", "-ar", "24000", "-c:a", "libopus", "-application", "voip",
+    "-b:a", "22k", cache + "/sample-" + voice + ".ogg"]);
   process.exit();
 }
-for (const key of Object.keys(junior))
-  renameSync(cache + "/hugo-" + key + ".mp3", "public/hugo-" + key + ".mp3");
-writeFileSync("public/hugo-coach.bin", Buffer.concat(chunks));
-writeFileSync("voice-index.json", JSON.stringify(index, null, 2) + "\n");
-console.log(
-  "Packed",
-  Object.keys(index).length,
-  "coach recordings,",
-  offset,
-  "bytes",
-);
+if (chunks.length) flush();
+writeFileSync(school ? "school-index.json" : "voice-index.json", JSON.stringify(index, null, 2) + "\n");

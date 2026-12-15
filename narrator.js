@@ -1,11 +1,68 @@
 import lines from "./hugo.json";
-import index from "./voice-index.json";
+import coach from "./voice-index.json";
 import { planSpeech } from "./speech-plan.js";
+import school from "./school-index.json";
 export { lines };
+
+const index = { ...coach, ...school };
+const sizes = new Map();
+for (const [, end, bank = "coach"] of Object.values(index))
+  sizes.set(bank, Math.max(sizes.get(bank) ?? 0, end));
+
+// A chained Ogg file can stop at the first stream on mobile. Decode
+// fragments and give the system player one temporary mono PCM recording.
+let decoder;
+async function join(parts) {
+  if (parts.length === 1) return parts[0];
+  const rate = 24000;
+  decoder ??= new OfflineAudioContext(1, 1, rate);
+  const clips = await Promise.all(parts.map(async part =>
+    decoder.decodeAudioData(await part.arrayBuffer())));
+  const size = clips.reduce((total, clip) => total + clip.length * 2, 0);
+  const pcm = new DataView(new ArrayBuffer(44 + size));
+  const tag = (at, text) => [...text].forEach((c, i) => pcm.setUint8(at + i, c.charCodeAt(0)));
+  const u32 = (at, n) => pcm.setUint32(at, n, true);
+  tag(0, "RIFF");
+  u32(4, size + 36);
+  tag(8, "WAVEfmt ");
+  u32(16, 16);
+  pcm.setUint16(20, 1, true);
+  pcm.setUint16(22, 1, true);
+  u32(24, rate);
+  u32(28, rate * 2);
+  pcm.setUint16(32, 2, true);
+  pcm.setUint16(34, 16, true);
+  tag(36, "data");
+  u32(40, size);
+  let at = 44;
+  for (const clip of clips)
+    for (const value of clip.getChannelData(0)) {
+      pcm.setInt16(at, Math.max(-1, Math.min(1, value)) * 32767, true);
+      at += 2;
+    }
+  return new Blob([pcm], { type: "audio/wav" });
+}
+
+const banks = new Map();
+function load(bank) {
+  if (banks.has(bank)) return banks.get(bank);
+  const name = bank === "coach" ? bank : "school-" + bank;
+  const request = fetch("./hugo-" + name + ".bin").then(async response => {
+    if (!response.ok) throw Error("Audio unavailable");
+    const data = await response.blob();
+    if (data.size !== sizes.get(bank)) throw Error("Incomplete audio");
+    return data;
+  }).catch(error => {
+    if (banks.get(bank) === request) banks.delete(bank);
+    throw error;
+  });
+  if (banks.size >= 3) banks.delete(banks.keys().next().value);
+  banks.set(bank, request);
+  return request;
+}
 
 export function narrator(audio) {
   let clip,
-    bank,
     url,
     after,
     busy = false,
@@ -31,52 +88,43 @@ export function narrator(audio) {
     if (document.hidden) return;
     busy = true;
     const id = token;
-    function finish() {
+    function finish(ok = false) {
       if (id !== token) return;
       token++;
       release();
       const next = after;
       after = null;
-      done?.();
+      done?.(ok);
       if (!busy) next?.();
     }
     try {
-      let source;
-      if (key) source = "./hugo-" + key + ".mp3";
-      else {
+      let remaining = [];
+      if (!key) {
         const parts = planSpeech(text, index);
         if (!parts) return finish();
-        bank ??= fetch("./hugo-coach.bin")
-          .then(async (r) => {
-            if (!r.ok) throw Error("Audio unavailable");
-            const data = await r.blob();
-            if (
-              data.size !==
-              Math.max(...Object.values(index).map((pair) => pair[1]))
-            )
-              throw Error("Incomplete audio");
-            return data;
-          })
-          .catch((error) => {
-            bank = null;
-            throw error;
-          });
-        const data = await bank;
+        remaining = await Promise.all(parts.map(async ([a, b, bank = "coach"]) =>
+          (await load(bank)).slice(a, b, "audio/ogg")));
         if (id !== token) return;
-        url = URL.createObjectURL(
-          new Blob(
-            parts.map(([a, b]) => data.slice(a, b)),
-            { type: "audio/mpeg" },
-          ),
-        );
-        source = url;
+        try {
+          remaining = [await join(remaining)];
+        } catch {
+          // A browser may support Opus only in its media player.
+        }
       }
+      if (id !== token) return;
       audio.duck(true);
       document.body.classList.add("speaking");
       clip ??= new Audio();
-      clip.onended = clip.onerror = finish;
-      clip.src = source;
-      await clip.play();
+      function next() {
+        if (id !== token) return;
+        if (url) URL.revokeObjectURL(url);
+        url = key ? null : URL.createObjectURL(remaining.shift());
+        clip.onended = () => remaining.length ? next() : finish(true);
+        clip.onerror = () => finish();
+        clip.src = url ?? "./hugo-" + key + ".ogg";
+        clip.play().catch(() => finish());
+      }
+      next();
     } catch {
       finish();
     }

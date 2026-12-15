@@ -6,7 +6,7 @@ Schach für Computer und Smartphone mit Professor Hugo, Hugos Lernreise, Schachs
 
 ## Hugos Lernreise
 
-Die Eule neben dem Profil startet den Kinderbereich. Eine laufende Partie pausiert währenddessen. Die ersten fünf Übungen beginnen mit dem Antippen einer bedrohten Figur. Danach geht es ums Retten, Decken, sichere Schlagen, Springergabeln und Matt. In den Aufgaben zum Decken und zur Gabel spielt Schwarz eine Antwort und das Kind führt die Idee zu Ende. Die Glühbirne hilft in zwei Schritten. Tippe auf Hugo, um ihn noch einmal zu hören.
+Die Karte neben dem Profil startet den Kinderbereich. Eine laufende Partie pausiert währenddessen. Die ersten fünf Übungen beginnen mit dem Antippen einer bedrohten Figur. Danach geht es ums Retten, Decken, sichere Schlagen, Springergabeln und Matt. In den Aufgaben zum Decken und zur Gabel spielt Schwarz eine Antwort und das Kind führt die Idee zu Ende. Die Glühbirne hilft in zwei Schritten. Tippe auf Hugo, um ihn noch einmal zu hören.
 
 Über die Karte öffnest du sechs Reihen mit je fünf Aufgaben sowie die Abenteuer „Rette den Gorilla“, „Halte den Schuss“ und „Bananenjagd“. Sterne und Wiederholungen bleiben pro Profil auf dem jeweiligen Gerät gespeichert. Es gibt keine Elo-Wertung. Nach einem Versuch mit Hilfe wird die Aufgabe noch einmal angeboten. Gelöste Stellungen werden bei Wiederholung gespiegelt.
 
@@ -17,6 +17,12 @@ Die Lernreise spricht bei eingeschaltetem Ton. Der Lautsprecher neben den Sterne
 - **Tipps und Kommentare** ergänzt kurze Reaktionen und nach 45 Sekunden ohne Eingabe einmal pro Zug einen Denkanstoß.
 - **Aus** schaltet die Ansagen in der Partie ab. Der Lautsprecher in der Lernreise bleibt separat einstellbar.
 
+### Hugo erklärt
+
+In der Schule öffnet „Hugo erklärt“ die Strategie zur aktuellen Übung. Im Schach-Guide steht bei allen 85 Kapiteln „Anhören“. Bei eingeschaltetem Ton kannst du die Erklärung auch bei ausgeschalteten automatischen Ansagen hören. Mit „Tipps vorlesen“ spricht Hugo beim Öffnen einer Kapitelseite von selbst.
+
+Die App verwendet Ogg Opus für Hugos Stimme und die Musik im Geräteplayer. Auf dem iPhone ist dafür [Safari ab iOS 18.4](https://webkit.org/blog/16574/webkit-features-in-safari-18-4/) nötig. Die App speichert die Aufnahmen zusammen mit dem Spiel für den Offline-Betrieb. Bei Platzmangel kann der Browser diese Daten wieder entfernen.
+
 ### Hugos Stimme produzieren
 
 Die Sprachaufnahmen wurden mit [ElevenLabs](https://elevenlabs.io/) erzeugt. Zum Spielen, Bauen und Testen ist kein Schlüssel erforderlich. Die Lernreise verwendet `hugo.json`, die übrigen Texte stehen in `coach-lines.json`, `reactions.json`, den Übungen in `analysis.js` und dem Generator `render-voice.mjs`.
@@ -24,13 +30,13 @@ Die Sprachaufnahmen wurden mit [ElevenLabs](https://elevenlabs.io/) erzeugt. Zum
 1. `node render-voice.mjs --plan` erstellt die Textliste in `.voice-cache/script.json` und zählt die noch fehlenden Zeichen. Der lokale Cache berücksichtigt Stimme, Text und Modelleinstellungen.
 2. Für neue Aufnahmen `ELEVENLABS_API_KEY` als Umgebungsvariable setzen oder `HUGO_ENV` auf eine private Datei mit diesem Eintrag zeigen lassen. Der Schlüssel gehört weder ins Repository noch in die Browser-App. Mit `HUGO_VOICE` kann die Stimme gewechselt werden.
 3. `HUGO_MAX_CHARS=100 node render-voice.mjs --sample --generate --pack` erzeugt eine kurze Zugprobe im Cache. Für die gesamte Serie `--sample` weglassen und die Zeichengrenze entsprechend dem Plan setzen. Die Grenze bezieht sich auf Textzeichen. Der Dienst berechnet je nach Stimme und Modell Credits. Ohne `--generate` gibt es keine API-Aufrufe.
-4. Zum erneuten Verpacken vorhandener Aufnahmen mit FFmpeg reicht `node render-voice.mjs --pack`. Die MP3-Dateien, `public/hugo-coach.bin` und `voice-index.json` gehören zusammen. Mit `node --test speech-plan.test.js` die Zuordnung vor dem Veröffentlichen prüfen.
+4. Zum Verpacken vorhandener Aufnahmen mit FFmpeg erst `node render-voice.mjs --pack` und dann `node render-voice.mjs --school --pack` ausführen. Für Planung und neue Aufnahmen der Schule ebenfalls `--school` ergänzen. Die Texte stehen in `school-speech.js` und `explanations.js`. Die Lernreise nutzt einzelne Ogg-Dateien. Die übrigen Clips liegen als separate Ogg-Streams in `public/hugo-coach.bin` und `public/hugo-school-*.bin`. Die Bytebereiche stehen in `voice-index.json` und `school-index.json`. Mit `node --test speech-plan.test.js` die Zuordnung vor dem Veröffentlichen prüfen.
 
 ## Auf dem iPhone
 
 Öffne die Schachburg in Safari. Wähle „Teilen“ → „Zu Home-Bildschirm hinzufügen“, aktiviere „Als Web-App öffnen“ und tippe auf „Hinzufügen“. Die App startet dann ohne die Browserleisten. Öffne die App einmal über das neue Symbol mit Internetverbindung. Warte unter dem Zahnrad auf „Offline bereit“. Lokal gespeicherte Daten können in der Web-App und in Safari getrennt sein.
 
-Beim ersten Start speichert die App rund 12 MB auf dem Gerät. Danach funktionieren Partien, Stockfish, Hugo, Schachschule, Analyse, Designs und Musik ohne Netz. Lokale Profile funktionieren weiter. Der optionale Familienabgleich und externe Links brauchen eine Verbindung. Wenn iOS Website-Daten entfernt oder das Paket unvollständig ist, die App online öffnen und bei Bedarf „Erneut laden“ antippen.
+Beim ersten Start speichert die App rund 17,2 MB auf dem Gerät. Danach funktionieren Partien, Stockfish, Hugo, Schachschule, Analyse, Designs und Musik ohne Netz. Lokale Profile funktionieren weiter. Der optionale Familienabgleich und externe Links brauchen eine Verbindung. Wenn iOS Website-Daten entfernt oder das Paket unvollständig ist, die App online öffnen und bei Bedarf „Erneut laden“ antippen.
 
 Der Produktionsbuild erzeugt einen Service Worker mit Prüfsummen für die Spieldateien. Er läuft über HTTPS oder auf localhost. Unter dem Zahnrad stehen die laufende Version (auf GitHub Pages die kurze Commit-ID) und „Auf Updates prüfen“. Die App prüft beim erneuten Start, bei wiederhergestellter Verbindung und beim Zurückkehren in die App nach mindestens 15 Minuten seit der letzten Prüfung. Ein goldener Punkt am Zahnrad meldet ein vollständig geladenes Update. „Jetzt aktualisieren“ lädt dieses Fenster mit der neuen Version neu. Die lokal gespeicherte Partie bleibt erhalten. Ohne Antippen wechselt die App nach dem Schließen aller alten Fenster zur neuen Version. Zum Testen nach `npm run build` mit Playwright `node offline.test.mjs` ausführen.
 
@@ -38,7 +44,7 @@ Auf dem Telefon öffnet die Schriftrolle den Zugverlauf. Tippe auf Hugos Sprechb
 
 ## Musik und Geräusche
 
-Unter dem Zahnrad startet „Musik starten“ die Melodie. Auf iPhones ist „Musik über Geräteplayer“ voreingestellt. Regle die Lautstärke mit den Tasten des Geräts. Die MP3-Dateien sind im Offline-Paket enthalten. Die fünf Aufnahmen der eigenen Komposition lassen sich mit Playwright, Chromium und FFmpeg über `node render-music.mjs` neu erzeugen.
+Unter dem Zahnrad startet „Musik starten“ die Melodie. Auf iPhones ist „Musik über Geräteplayer“ voreingestellt. Regle die Lautstärke mit den Tasten des Geräts. Die Musik ist als Ogg Opus im Offline-Paket enthalten. Die fünf Aufnahmen der eigenen Komposition lassen sich mit Playwright, Chromium und FFmpeg über `node render-music.mjs` neu erzeugen.
 
 Bei ausgeschaltetem Geräteplayer spielt Web Audio die Komposition direkt im Browser. „Musik neu starten“ baut die Audioausgabe neu auf. Der Medienmodus kann andere Musik auf dem Gerät pausieren.
 
@@ -52,7 +58,7 @@ Alle drei Extras sind zunächst aus. Die Auswahl bleibt pro Profil in diesem Bro
 
 ## Affenbande, Fußball und erste Strategie
 
-Über das Zahnrad oder die Farbpalette öffnest du „Brett und Figuren“. Mit „Affenbande“ geht es in den Dschungel. Der Gorilla mit der goldenen Krone ist der König. Die Affenchefin trägt als Dame eine rosa Krone mit Blüte. Kleine Schimpansen sind die Bauern, Elefanten die Türme, Hasen die Springer und Schlangen die Läufer. Die Farben von Himmel, Menüs und Schachschule passen sich dem gewählten Brett an.
+Über das Zahnrad öffnest du „Brett und Figuren“. Mit „Affenbande“ geht es in den Dschungel. Der Gorilla mit der goldenen Krone ist der König. Die Affenchefin trägt als Dame eine rosa Krone mit Blüte. Kleine Schimpansen sind die Bauern, Elefanten die Türme, Hasen die Springer und Schlangen die Läufer. Die Farben von Himmel, Menüs und Schachschule passen sich dem gewählten Brett an.
 
 Tippe in der Vorschau auf eine Figur, um ihre Geste anzusehen. Die Tiere und die Stadionelf reagieren beim Auswählen und Ziehen. In Ruhe bewegt sich gelegentlich eine einzelne Figur.
 
@@ -60,7 +66,7 @@ Tippe in der Vorschau auf eine Figur, um ihre Geste anzusehen. Die Tiere und die
 
 Die Zuglupe bei Hugo oder unter „Neue Partie“ ist ein freiwilliges Training. Tippe auf eine Figur und ein Ziel. Hugo zeigt die mögliche Stellung, erklärt Angriffe und warnt vor unmittelbarem Matt. Mit „Ändern“ kannst du neu überlegen. Erst „Zug spielen“ führt den Zug aus. Hugo prüft kurze taktische Folgen und kann längere Kombinationen übersehen. Ab der ersten Vorschau bleibt die Partie auch nach Abschalten der Lupe ungewertet.
 
-Die Palette enthält außerdem den Schalter für Lichteffekte und Animationen. Ohne WebGL gibt es einen statischen Himmel. Bei reduzierter Bewegung bleiben die Animationen aus. Die Einstellungen gehören zum jeweiligen Profil. Bei einem eigenen Familienserver bitte auch die API aktualisieren, damit sie die neuen Profilfelder akzeptiert.
+„Brett und Figuren“ enthält außerdem den Schalter für Lichteffekte und Animationen. Ohne WebGL gibt es einen statischen Himmel. Bei reduzierter Bewegung bleiben die Animationen aus. Die Einstellungen gehören zum jeweiligen Profil. Bei einem eigenen Familienserver bitte auch die API aktualisieren, damit sie die neuen Profilfelder akzeptiert.
 
 ## Familienprofile
 

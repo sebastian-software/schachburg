@@ -1,0 +1,3492 @@
+{
+  "du bist dran": [
+    0,
+    2312,
+    0
+  ],
+  "für hugos plan ziehe von": [
+    2312,
+    6311,
+    0
+  ],
+  "auch das ist matt": [
+    6311,
+    9726,
+    0
+  ],
+  "wäre matt": [
+    9726,
+    11716,
+    0
+  ],
+  "das wäre patt": [
+    11716,
+    13982,
+    0
+  ],
+  "auch dieser zug ist möglich für diese variante suche einen zug von": [
+    13982,
+    23311,
+    0
+  ],
+  "für diese variante probiere einen zug von": [
+    23311,
+    29217,
+    0
+  ],
+  "weiß am zug": [
+    29217,
+    31512,
+    0
+  ],
+  "schwarz am zug": [
+    31512,
+    35021,
+    0
+  ],
+  "versuche zuerst die abwehr dann wechsle die seite und finde selbst das matt": [
+    35021,
+    45772,
+    0
+  ],
+  "probiere italienisch spanisch und schottisch was ändert sich beim dritten weißen zug": [
+    45772,
+    57511,
+    0
+  ],
+  "fang mit den kurzen hörnern an schau vor jedem zug ob dein gegner etwas droht": [
+    57511,
+    67589,
+    0
+  ],
+  "du hast alle kapitel geschafft lass uns eine idee wiederholen": [
+    67589,
+    74839,
+    0
+  ],
+  "denk drei halbzüge voraus was spielst du wie antwortet schwarz und wie geht dein plan dann weiter": [
+    74839,
+    88074,
+    0
+  ],
+  "probiere den zug selbst bevor du dir die lösung anschaust": [
+    88074,
+    95534,
+    0
+  ],
+  "rechne bis zum ende der kombination was bleibt nach dem letzten schlag": [
+    95534,
+    105807,
+    0
+  ],
+  "suche einen plan welche figur steht schlecht und wo wäre sie stärker": [
+    105807,
+    115478,
+    0
+  ],
+  "zähle angreifer und verteidiger wo kann der könig noch entkommen": [
+    115478,
+    123937,
+    0
+  ],
+  "prüfe ob du gewinnen musst oder ob ein remis schon ein erfolg ist": [
+    123937,
+    132615,
+    0
+  ],
+  "wechsle die perspektive was würde die andere seite am liebsten spielen": [
+    132615,
+    142981,
+    0
+  ],
+  "figuren sichern": [
+    142981,
+    145896,
+    0
+  ],
+  "was greift der letzte zug an suche zuerst die bedrohte figur du kannst sie wegziehen decken oder den angreifer schlagen": [
+    145896,
+    161887,
+    0
+  ],
+  "der schwarze turm auf a8 zielt auf deinen läufer bring ihn auf die lange diagonale a1 h8 und gib dabei schach": [
+    161887,
+    185505,
+    0
+  ],
+  "rette den läufer auf a5 mit einem schachgebot": [
+    185505,
+    193095,
+    0
+  ],
+  "auf c3 steht dein läufer sicher und sieht bis zum könig": [
+    193095,
+    201096,
+    0
+  ],
+  "jetzt greift der läufer den könig an schwarz muss auf das schach reagieren so hast du beim retten gleich zeit gewonnen": [
+    201096,
+    218488,
+    0
+  ],
+  "die mitte erobern": [
+    218488,
+    222080,
+    0
+  ],
+  "d4 e4 d5 und e5 sind das zentrum von dort erreichen deine figuren schnell beide seiten des bretts": [
+    222080,
+    239500,
+    0
+  ],
+  "mit e2 e4 öffnest du wege für läufer und dame antwortet schwarz mit e7 e5 greift springer g1 f3 den bauern an diese drei züge beginnen viele offene partien": [
+    239500,
+    275508,
+    0
+  ],
+  "die rochade": [
+    275508,
+    278163,
+    0
+  ],
+  "zieh den könig zwei felder zum turm der turm springt auf die andere seite des königs beide dürfen noch nie gezogen haben dazwischen muss alles frei sein": [
+    278163,
+    301233,
+    0
+  ],
+  "kurz geht der weiße könig von e1 nach g1 lang nach c1 er darf weder im schach stehen noch über ein angegriffenes feld ziehen oder dort landen der turm darf angegriffen sein": [
+    301233,
+    337233,
+    0
+  ],
+  "könig schützen": [
+    337233,
+    340094,
+    0
+  ],
+  "prüfe bei schach drei auswege kannst du den angreifer schlagen die angriffslinie blockieren oder mit dem könig ausweichen gegen ein springerschach hilft dazwischenziehen nie": [
+    340094,
+    366718,
+    0
+  ],
+  "die schwarze dame schaut von h4 über g3 und f2 auf e1 ein bauer kann die linie unterbrechen und dabei die dame angreifen": [
+    366718,
+    390191,
+    0
+  ],
+  "schach welcher bauer kann sich vor die dame stellen und sie gleichzeitig angreifen": [
+    390191,
+    402101,
+    0
+  ],
+  "schau auf den bauern auf g2": [
+    402101,
+    407173,
+    0
+  ],
+  "auf g3 blockiert dein bauer die diagonale die dame kann ihn zwar schlagen aber dann schlägt dein bauer von h2 zurück": [
+    407173,
+    425514,
+    0
+  ],
+  "die springergabel": [
+    425514,
+    429187,
+    0
+  ],
+  "eine figur greift zwei ziele gleichzeitig an besonders stark ist eine gabel mit schach weil der gegner zuerst seinen könig retten muss": [
+    429187,
+    451155,
+    0
+  ],
+  "suche zuerst die beiden ziele hier stehen könig und turm auf e8 und a8 von welchem feld erreicht ein springer beide": [
+    451155,
+    472346,
+    0
+  ],
+  "die fesselung": [
+    472346,
+    474864,
+    0
+  ],
+  "steht eine figur vor ihrem könig in der angriffslinie darf sie den könig nicht freigeben vor der dame könnte sie wegziehen aber das kann teuer werden": [
+    474864,
+    497817,
+    0
+  ],
+  "ein läufer auf b5 schaut über c6 und d7 nach e8 solange der schwarze könig dort steht darf der springer auf c6 nicht wegspringen": [
+    497817,
+    525787,
+    0
+  ],
+  "fessle den springer auf c6 mit deinem läufer an den könig": [
+    525787,
+    534292,
+    0
+  ],
+  "verlängere die linie von e8 über c6 bis b5": [
+    534292,
+    542952,
+    0
+  ],
+  "der springer kann nicht ziehen sonst stünde sein könig im schach anders als beim spieß steht hier der könig hinten": [
+    542952,
+    559357,
+    0
+  ],
+  "der spieß": [
+    559357,
+    561651,
+    0
+  ],
+  "beim spieß greifst du die wertvollere figur vorne an weicht sie aus kannst du die figur dahinter schlagen": [
+    561651,
+    577413,
+    0
+  ],
+  "der könig steht vor der dame auf der siebten reihe gib mit dem turm von der seite schach und beobachte welche linie frei wird": [
+    577413,
+    596716,
+    0
+  ],
+  "matt auf der grundreihe": [
+    596716,
+    600539,
+    0
+  ],
+  "beim grundreihenmatt sperren die eigenen figuren den könig am brettrand ein ein turm oder eine dame gibt von der seite schach": [
+    600539,
+    620967,
+    0
+  ],
+  "prüfe vor dem angriff ob der könig fliehen kann oder eine figur dazwischenziehen oder deinen turm schlagen kann fehlen alle drei auswege ist es matt": [
+    620967,
+    644466,
+    0
+  ],
+  "en passant": [
+    644466,
+    646751,
+    0
+  ],
+  "ein gegnerischer bauer zieht beim ersten zug zwei felder und landet direkt neben deinem bauern nur im unmittelbar folgenden zug darfst du ihn so schlagen als wäre er nur ein feld gezogen": [
+    646751,
+    674123,
+    0
+  ],
+  "schwarz hat gerade d7 d5 gespielt dein bauer zieht von e5 nach d6 der schwarze bauer verschwindet von d5 wie bei jedem zug muss dein könig sicher bleiben": [
+    674123,
+    709562,
+    0
+  ],
+  "schwarz zog gerade d7 d5 wie schlägst du im vorbeigehen": [
+    709562,
+    720482,
+    0
+  ],
+  "auf d6 ist der schwarze bauer vorbeigekommen": [
+    720482,
+    727223,
+    0
+  ],
+  "dein bauer steht auf d6 das leere zielfeld ist die besonderheit beim schlagen en passant": [
+    727223,
+    740562,
+    0
+  ],
+  "die umwandlung": [
+    740562,
+    743376,
+    0
+  ],
+  "auf der letzten reihe wird ein bauer sofort zu dame turm läufer oder springer du darfst auch eine zweite dame wählen": [
+    743376,
+    761928,
+    0
+  ],
+  "meistens ist die dame am stärksten hier kann nur ein springer von c8 aus gleichzeitig könig und turm angreifen": [
+    761928,
+    779202,
+    0
+  ],
+  "verwandle den bauern mit einer gabel gegen könig und turm": [
+    779202,
+    787365,
+    0
+  ],
+  "wähle auf c8 den springer": [
+    787365,
+    791882,
+    0
+  ],
+  "eine unterverwandlung der springer gibt schach und greift zugleich den turm an eine dame könnte das hier nicht": [
+    791882,
+    809015,
+    0
+  ],
+  "beim abzugsschach zieht eine figur aus der linie einer anderen gibt sie selbst auch schach muss der könig ziehen ein einzelner block hilft gegen zwei angriffe nicht": [
+    809015,
+    833919,
+    0
+  ],
+  "der läufer auf e2 versperrt dem turm die e linie auf b5 greift er selbst den könig an und nimmt gleichzeitig den turm auf a6 ins visier": [
+    833919,
+    858212,
+    0
+  ],
+  "wie kannst du mit zwei figuren gleichzeitig schach geben und dabei den turm auf a6 angreifen": [
+    858212,
+    872128,
+    0
+  ],
+  "zieh den läufer von e2 auf die diagonale b5 e8": [
+    872128,
+    882394,
+    0
+  ],
+  "läufer und turm geben schach der schwarze turm darf den läufer nicht schlagen denn dann bliebe die e linie offen": [
+    882394,
+    898869,
+    0
+  ],
+  "der könig ist ausgewichen welches zweite ziel hatte dein läufer": [
+    898869,
+    908040,
+    0
+  ],
+  "der turm ist gewonnen such vor einem abzug immer auch nach einem ziel für die ziehende figur": [
+    908040,
+    921038,
+    0
+  ],
+  "den verteidiger beseitigen": [
+    921038,
+    924975,
+    0
+  ],
+  "stell dir den gewünschten schlusszug vor welche gegnerische figur verhindert ihn manchmal lohnt es sich diese figur zuerst abzutauschen": [
+    924975,
+    946117,
+    0
+  ],
+  "die dame möchte auf h7 mattsetzen der läufer auf d3 deckt h7 aber der springer auf f6 könnte die dame schlagen dein zweiter läufer kann das ändern": [
+    946117,
+    974525,
+    0
+  ],
+  "wer bewacht h7 entferne den verteidiger bevor du mit der dame angreifst": [
+    974525,
+    985557,
+    0
+  ],
+  "dein läufer auf g5 kann den springer schlagen": [
+    985557,
+    992547,
+    0
+  ],
+  "der springer ist weg schwarz muss jetzt die mattdrohung beachten": [
+    992547,
+    1002456,
+    0
+  ],
+  "schwarz hat zurückgeschlagen und dabei h7 unbewacht gelassen wo setzt deine dame matt": [
+    1002456,
+    1015874,
+    0
+  ],
+  "matt der läufer auf d3 schützt die dame der eigene turm auf f8 versperrt dem könig die flucht": [
+    1015874,
+    1031775,
+    0
+  ],
+  "opposition im bauernendspiel": [
+    1031775,
+    1036383,
+    0
+  ],
+  "stehen sich die könige mit genau einem freien feld gegenüber muss der spieler am zug ausweichen oder einen anderen zug finden ohne reservezug kann das entscheidend sein": [
+    1036383,
+    1063238,
+    0
+  ],
+  "auf e5 zwingt dein könig den gegner zum ausweichen geht er nach links dringe rechts ein der bauer wartet bis der könig ihm den weg bereitet hat": [
+    1063238,
+    1084140,
+    0
+  ],
+  "wie stellst du die könige auf derselben linie mit nur einem feld abstand gegenüber": [
+    1084140,
+    1095515,
+    0
+  ],
+  "besetze e5 mit dem könig": [
+    1095515,
+    1100252,
+    0
+  ],
+  "du hast die opposition schwarz kann weder auf d6 noch auf e6 oder f6 ziehen": [
+    1100252,
+    1112292,
+    0
+  ],
+  "schwarz weicht nach d7 aus dringe auf der anderen seite mit dem könig auf die sechste reihe vor": [
+    1112292,
+    1128346,
+    0
+  ],
+  "der könig kontrolliert e7 und schützt später den vormarsch bleib vor deinem bauern solange er hilfe braucht": [
+    1128346,
+    1144392,
+    0
+  ],
+  "der turm hinter dem freibauern": [
+    1144392,
+    1149004,
+    0
+  ],
+  "ein freibauer hat auf seiner linie und den beiden nachbarlinien keinen gegnerischen bauern mehr vor sich ein turm hinter ihm deckt ihn auch dann noch wenn er weiterläuft": [
+    1149004,
+    1172748,
+    0
+  ],
+  "vor dem a bauern liegt der weg zur umwandlung stell den turm möglichst weit hinten auf die a linie so blockiert er das umwandlungsfeld nicht": [
+    1172748,
+    1193857,
+    0
+  ],
+  "stell den turm hinter den freibauern auf a6 ohne den bauern zu bewegen": [
+    1193857,
+    1205909,
+    0
+  ],
+  "von a1 aus hat der turm freie sicht bis a6": [
+    1205909,
+    1212769,
+    0
+  ],
+  "der turm deckt den bauern von hinten auf a8 würde er ihm im weg stehen": [
+    1212769,
+    1223370,
+    0
+  ],
+  "der schwarze könig ist noch weit weg nutze das tempo für deinen freibauern": [
+    1223370,
+    1234081,
+    0
+  ],
+  "noch ein schritt zur umwandlung der turm hat seinen bauern die ganze zeit gedeckt": [
+    1234081,
+    1244981,
+    0
+  ],
+  "ersticktes matt": [
+    1244981,
+    1247781,
+    0
+  ],
+  "ein springer kann ganz allein mattsetzen wenn die eigenen figuren des königs alle fluchtfelder besetzen manchmal kannst du den letzten ausgang mit einem opfer verschließen": [
+    1247781,
+    1271703,
+    0
+  ],
+  "dein springer deckt g8 gib dort mit der dame schach der könig darf sie nicht nehmen wenn der turm schlägt ist der könig eingesperrt": [
+    1271703,
+    1291160,
+    0
+  ],
+  "locke den turm mit einem damenopfer auf das letzte fluchtfeld des königs": [
+    1291160,
+    1301359,
+    0
+  ],
+  "zieh die dame von d5 auf das vom springer gedeckte feld g8": [
+    1301359,
+    1312340,
+    0
+  ],
+  "der springer schützt g8 nur der turm kann das schach abwehren": [
+    1312340,
+    1321935,
+    0
+  ],
+  "der könig ist jetzt von eigenen figuren umstellt wo gibt der springer schach": [
+    1321935,
+    1331073,
+    0
+  ],
+  "ersticktes matt niemand kann den springer schlagen gegen ein springerschach hilft auch kein dazwischenziehen": [
+    1331073,
+    1347591,
+    0
+  ],
+  "das matt der anastasia": [
+    1347591,
+    1351489,
+    0
+  ],
+  "ein springer nimmt dem könig zwei fluchtfelder ein eigener bauer versperrt ihm das dritte öffne jetzt die randlinie für einen turm": [
+    1351489,
+    1372535,
+    0
+  ],
+  "der springer auf e7 kontrolliert g8 und g6 mit einem damenopfer auf h7 lockst du den könig auf die h linie dein turm kann von a1 aus eingreifen": [
+    1372535,
+    1402937,
+    0
+  ],
+  "wie öffnest du die h linie mit einem schachgebot der springer soll auf e7 bleiben": [
+    1402937,
+    1414355,
+    0
+  ],
+  "opfere die dame für den bauern auf h7": [
+    1414355,
+    1420836,
+    0
+  ],
+  "der könig muss die dame nehmen g8 ist vom springer gedeckt": [
+    1420836,
+    1429345,
+    0
+  ],
+  "g6 und g8 sind tabu auf g7 steht ein schwarzer bauer welche linie ist jetzt frei": [
+    1429345,
+    1445979,
+    0
+  ],
+  "matt der turm sperrt die h linie der springer hält beide ausgänge und der schwarze bauer steht im weg": [
+    1445979,
+    1462619,
+    0
+  ],
+  "italienische partie": [
+    1462619,
+    1465652,
+    0
+  ],
+  "bring den läufer früh nach c4 von dort schaut er auf f7 einen bauern den anfangs nur der könig schützt bereite die rochade vor": [
+    1465652,
+    1490739,
+    0
+  ],
+  "der blick auf f7 ist eine drohung für später schlägst du dort zu früh kann der könig deinen läufer einfach nehmen": [
+    0,
+    15520,
+    1
+  ],
+  "spiel den königsbauern zwei felder vor und öffne dem läufer den weg": [
+    15520,
+    25737,
+    1
+  ],
+  "der bauer besetzt das zentrum und öffnet wege für dame und läufer": [
+    25737,
+    34762,
+    1
+  ],
+  "schwarz hält dagegen welcher springer kann von f3 aus e5 angreifen": [
+    34762,
+    46965,
+    1
+  ],
+  "der springer greift e5 an und räumt g1 für die kurze rochade": [
+    46965,
+    56710,
+    1
+  ],
+  "der springer deckt e5 wohin kann dein läufer ziehen um f7 anzupeilen": [
+    56710,
+    68142,
+    1
+  ],
+  "das ist italienisch der läufer schaut auf f7 zwischen deinem könig und dem turm ist jetzt platz": [
+    68142,
+    84258,
+    1
+  ],
+  "schwarz zielt auf f2 wie bringst du deinen könig mit einem einzigen zug hinter die bauern auf dem königsflügel": [
+    84258,
+    100266,
+    1
+  ],
+  "dein könig steht sicherer mit c3 kannst du später d4 vorbereiten und mehr platz im zentrum gewinnen": [
+    100266,
+    116064,
+    1
+  ],
+  "spanische partie": [
+    116064,
+    119090,
+    1
+  ],
+  "wie in der italienischen partie entwickelt weiß den königsläufer auf b5 greift er aber den springer an der den bauern e5 deckt": [
+    119090,
+    140103,
+    1
+  ],
+  "nach a6 kannst du den läufer nach a4 zurückziehen von dort schaut er weiterhin auf c6 ein sofortiger tausch gewinnt den e bauern nicht automatisch": [
+    140103,
+    164446,
+    1
+  ],
+  "beginne mit dem doppelschritt des bauern vor dem könig": [
+    164446,
+    171756,
+    1
+  ],
+  "schwarz deckt e5 greife mit deinem läufer den verteidiger auf c6 an": [
+    171756,
+    184136,
+    1
+  ],
+  "jetzt ist es spanisch dein läufer setzt den springer unter druck er ist noch nicht gefesselt denn auf d7 steht ein bauer": [
+    184136,
+    204198,
+    1
+  ],
+  "der bauer greift deinen läufer an zieh ihn ein feld zurück und behalte c6 im blick": [
+    204198,
+    217085,
+    1
+  ],
+  "du behältst den läufer und kannst bald kurz rochieren achte auf b5 denn dann muss der läufer erneut weichen": [
+    217085,
+    232926,
+    1
+  ],
+  "schottische partie": [
+    232926,
+    235678,
+    1
+  ],
+  "weiß öffnet früh das zentrum mit d4 so entstehen freie linien bevor sich beide seiten vollständig entwickelt haben": [
+    235678,
+    253429,
+    1
+  ],
+  "nach dem bauerntausch kann dein springer von f3 zurückschlagen wenn du stattdessen mit der dame zurückschlägst kann der schwarze springer auf c6 sie nehmen": [
+    253429,
+    276303,
+    1
+  ],
+  "beginne mit dem königsbauern und besetze e4": [
+    276303,
+    283038,
+    1
+  ],
+  "der springer deckt e5 greife e5 mit einem zweiten bauernzug an welcher bauer kann zwei felder vor": [
+    283038,
+    299608,
+    1
+  ],
+  "das ist schottisch dein d bauer bietet dem bauern auf e5 einen tausch an": [
+    299608,
+    311736,
+    1
+  ],
+  "schwarz hat geschlagen welche figur kann zurücknehmen ohne dass deine dame früh herausmuss": [
+    311736,
+    324017,
+    1
+  ],
+  "dein springer steht zentral wenn schwarz ihn mit dem springer auf c6 tauscht kannst du mit der dame zurücknehmen": [
+    324017,
+    339737,
+    1
+  ],
+  "damengambit": [
+    339737,
+    343114,
+    1
+  ],
+  "bei einem gambit bietest du material für einen vorteil an hier soll der schwarze d bauer die mitte verlassen weiß kann den angebotenen bauern oft zurückgewinnen": [
+    343114,
+    367762,
+    1
+  ],
+  "schwarz kann auf c4 nehmen oder den bauern auf d5 verteidigen hier übst du das abgelehnte damengambit mit e6": [
+    367762,
+    387771,
+    1
+  ],
+  "öffne mit dem doppelschritt des bauern vor der dame": [
+    387771,
+    394716,
+    1
+  ],
+  "dein bauer kontrolliert e5 gleichzeitig öffnest du die diagonale für den läufer auf c1": [
+    394716,
+    408339,
+    1
+  ],
+  "schwarz besetzt d5 biete jetzt deinen c bauern an um den schwarzen bauern aus der mitte zu locken": [
+    408339,
+    424738,
+    1
+  ],
+  "das ist das damengambit wenn schwarz nimmt kontrolliert der d bauer das feld e4 nicht mehr": [
+    424738,
+    436584,
+    1
+  ],
+  "schwarz lehnt ab und deckt d5 welcher springer kann d5 von c3 aus zusätzlich angreifen": [
+    436584,
+    451749,
+    1
+  ],
+  "zwei weiße figuren greifen d5 an schwarz hat den bauern gedeckt entwickle als nächstes auch deinen königsflügel": [
+    451749,
+    470092,
+    1
+  ],
+  "londoner system": [
+    470092,
+    472814,
+    1
+  ],
+  "bring deinen läufer von c1 nach f4 bevor der eigene bauer auf e3 die diagonale versperrt danach kann ein stabiles bauerndreieck entstehen": [
+    472814,
+    496901,
+    1
+  ],
+  "die bauern auf c3 und e3 können später beide d4 schützen schau trotzdem vor jedem zug ob schwarz etwas angreift etwa b2 mit der dame auf b6": [
+    496901,
+    524888,
+    1
+  ],
+  "starte mit dem damenbauern zwei felder nach vorn": [
+    524888,
+    532096,
+    1
+  ],
+  "hol den läufer von c1 vor die bauernkette von wo aus schaut er über e5 bis nach c7": [
+    532096,
+    545275,
+    1
+  ],
+  "dieser frühe läuferzug ist typisch für das londoner system behalte b2 im blick denn der läufer deckt ihn jetzt nicht mehr": [
+    545275,
+    563064,
+    1
+  ],
+  "schwarz kontrolliert e4 zieh den e bauern ein feld vor damit deckst du d4 und öffnest dem anderen läufer den weg": [
+    563064,
+    582140,
+    1
+  ],
+  "dein läufer auf f4 steht frei entwickle nun den springer nach f3 und achte auf den gegenstoß c5": [
+    582140,
+    599451,
+    1
+  ],
+  "sizilianische verteidigung": [
+    599451,
+    603189,
+    1
+  ],
+  "schwarz antwortet auf e4 mit c5 der c bauer kontrolliert d4 von der seite das führt oft zu ganz unterschiedlichen plänen für weiß und schwarz": [
+    603189,
+    629806,
+    1
+  ],
+  "in der offenen sizilianischen partie tauscht schwarz den c bauern gegen den weißen d bauern auf der halboffenen c linie kann später ein schwarzer turm druck machen": [
+    629806,
+    654646,
+    1
+  ],
+  "weiß hat e4 gespielt kontrolliere d4 mit dem doppelschritt deines c bauern": [
+    654646,
+    665348,
+    1
+  ],
+  "das ist sizilianisch wenn weiß d4 spielt kann dein c bauer dort schlagen": [
+    665348,
+    676327,
+    1
+  ],
+  "weiß bereitet d4 vor spiele in diesem beispiel den d bauern ein feld vor um e5 zu kontrollieren": [
+    676327,
+    693155,
+    1
+  ],
+  "dein bauer kontrolliert e5 und macht dem läufer auf c8 platz": [
+    693155,
+    702554,
+    1
+  ],
+  "weiß fordert deinen c bauern heraus tausche ihn gegen den weißen zentrumsbauern": [
+    702554,
+    713926,
+    1
+  ],
+  "nach springer schlägt d4 kannst du mit dem springer nach f6 ziehen und e4 angreifen die c linie ist für dich halboffen": [
+    713926,
+    736016,
+    1
+  ],
+  "französische verteidigung": [
+    736016,
+    740145,
+    1
+  ],
+  "schwarz bereitet mit e6 den vorstoß d5 vor schiebt weiß seinen bauern bis e5 kannst du die weiße bauernkette an ihrer basis d4 angreifen": [
+    740145,
+    764208,
+    1
+  ],
+  "dein läufer auf c8 hat hinter e6 wenig platz versuche ihn später zu aktivieren oder gegen einen weißen läufer zu tauschen": [
+    764208,
+    782948,
+    1
+  ],
+  "weiß hat e4 gespielt bereite d5 vor indem du den bauern vor deinem könig nur ein feld vorziehst": [
+    782948,
+    797591,
+    1
+  ],
+  "das ist französisch dein bauer auf e6 kann einen eigenen bauern auf d5 schützen": [
+    797591,
+    810888,
+    1
+  ],
+  "weiß hat zwei bauern in der mitte welcher doppelschritt greift e4 direkt an": [
+    810888,
+    821791,
+    1
+  ],
+  "du greifst e4 an weiß kann den bauern decken tauschen oder nach vorne ziehen": [
+    821791,
+    832442,
+    1
+  ],
+  "weiß schiebt vor d4 stützt e5 greife d4 mit dem c bauern an": [
+    832442,
+    843990,
+    1
+  ],
+  "du greifst die basis der kette an mit dem springer nach c6 kannst du den druck auf d4 erhöhen": [
+    843990,
+    859449,
+    1
+  ],
+  "caro kann verteidigung": [
+    859449,
+    863054,
+    1
+  ],
+  "wie bei französisch will schwarz d5 spielen diesmal sichert der c bauer das feld so bleibt der weg für den läufer auf c8 frei": [
+    863054,
+    884834,
+    1
+  ],
+  "in der vorstoßvariante spielt weiß e5 bring den läufer nach f5 bevor du mit e6 seine diagonale blockierst": [
+    884834,
+    902149,
+    1
+  ],
+  "weiß hat e4 gespielt zieh deinen c bauern ein feld vor damit er d5 deckt": [
+    902149,
+    913560,
+    1
+  ],
+  "das ist caro kann dein c bauer kontrolliert d5 dein läufer auf c8 kann nach dem d bauernzug heraus": [
+    913560,
+    930536,
+    1
+  ],
+  "weiß greift nach dem zentrum setze den plan um und greife e4 mit dem d bauern an": [
+    930536,
+    944158,
+    1
+  ],
+  "der c bauer stützt d5 wenn weiß dort schlägt kannst du mit ihm zurücknehmen": [
+    944158,
+    955311,
+    1
+  ],
+  "weiß zieht vor entwickle den läufer von c8 auf die andere seite der künftigen bauernkette nach f5": [
+    955311,
+    972843,
+    1
+  ],
+  "jetzt kannst du e6 spielen ohne den läufer einzusperren achte auf einen möglichen angriff mit g4": [
+    972843,
+    990314,
+    1
+  ],
+  "stierkopf kurze hörner": [
+    990314,
+    994314,
+    1
+  ],
+  "zwei bauern in der mitte zwei springer dahinter und zwei läufer als hörner die kurzen hörner stehen auf c4 und f4": [
+    994314,
+    1013533,
+    1
+  ],
+  "das ist ein wunschbild wenn schwarz deinen bauern auf e4 angreift prüfe zuerst ob du ihn decken musst nach dem aufbau kannst du hier kurz rochieren": [
+    1013533,
+    1036436,
+    1
+  ],
+  "baue den stierkopf beginne mit dem doppelschritt des bauern vor deinem könig": [
+    1036436,
+    1048315,
+    1
+  ],
+  "e4 ist besetzt dein läufer auf f1 hat jetzt platz": [
+    1048315,
+    1056320,
+    1
+  ],
+  "schwarz lässt dir raum stelle den zweiten mittelbauern direkt neben den ersten": [
+    1056320,
+    1068224,
+    1
+  ],
+  "d4 und e4 bilden die mitte des stierkopfs": [
+    1068224,
+    1075681,
+    1
+  ],
+  "schwarz bereitet den läuferzug nach g7 vor welcher springer kann von c3 aus e4 decken": [
+    1075681,
+    1090207,
+    1
+  ],
+  "der springer auf c3 sichert e4": [
+    1090207,
+    1095562,
+    1
+  ],
+  "der schwarze läufer schaut bis d4 stelle den zweiten springer spiegelbildlich zum ersten auf": [
+    1095562,
+    1112246,
+    1
+  ],
+  "beide springer sind im spiel jeder schützt einen der mittelbauern": [
+    1112246,
+    1121831,
+    1
+  ],
+  "baue mit dem läufer von f1 das kurze horn auf c4": [
+    1121831,
+    1129728,
+    1
+  ],
+  "dein läufer auf c4 zielt auf f7": [
+    1129728,
+    1136072,
+    1
+  ],
+  "der läufer auf c1 soll das zweite kurze horn bilden welches feld liegt gegenüber von c4": [
+    1136072,
+    1148639,
+    1
+  ],
+  "die kurzen hörner stehen auf c4 und f4 c4 zielt auf f7 denk an die rochade": [
+    1148639,
+    1166389,
+    1
+  ],
+  "stierkopf lange hörner": [
+    1166389,
+    1170519,
+    1
+  ],
+  "zwei bauern in der mitte zwei springer dahinter und zwei läufer als hörner die langen hörner reichen bis b5 und g5": [
+    1170519,
+    1189011,
+    1
+  ],
+  "stell dir vor schwarz greift deinen läufer auf b5 mit a6 an kümmere dich zuerst um den läufer auch wenn das zweite horn noch fehlt": [
+    1189011,
+    1210544,
+    1
+  ],
+  "baue mit dem läufer von f1 das lange horn auf b5": [
+    1210544,
+    1220042,
+    1
+  ],
+  "von b5 aus greift der läufer den springer auf d7 an": [
+    1220042,
+    1228358,
+    1
+  ],
+  "der läufer auf c1 soll das zweite lange horn bilden welches feld liegt gegenüber von b5": [
+    1228358,
+    1243173,
+    1
+  ],
+  "die langen hörner stehen auf b5 und g5 dein läufer auf g5 greift sogar die dame an": [
+    1243173,
+    1258663,
+    1
+  ],
+  "die steinmauer": [
+    1258663,
+    1261273,
+    1
+  ],
+  "vier bauern bilden eine mauer im zickzack c3 und e3 stützen d4 die beiden spitzen d4 und f4 kontrollieren gemeinsam e5": [
+    1261273,
+    1285839,
+    1
+  ],
+  "dein springer kann später über f3 nach e5 hüpfen die mauer hat aber ein loch auf e4 der läufer auf c1 hat wenig platz und braucht einen eigenen plan": [
+    1285839,
+    1314035,
+    1
+  ],
+  "die halbe mauer steht welcher bauer kann von c3 aus den bauern d4 stützen": [
+    1314035,
+    1325649,
+    1
+  ],
+  "d4 ist jetzt doppelt durch bauern gedeckt": [
+    1325649,
+    1331586,
+    1
+  ],
+  "schwarz entwickelt den läufer welcher doppelschritt des f bauern gibt deiner mauer eine zweite spitze": [
+    1331586,
+    1346196,
+    1
+  ],
+  "die steinmauer steht d4 und f4 kontrollieren e5 achte auf e4 denn dort kann keiner deiner bauern mehr einen springer vertreiben": [
+    1346196,
+    1372687,
+    1
+  ],
+  "der igel": [
+    1372687,
+    1374867,
+    1
+  ],
+  "schwarz rollt sich zusammen vier bauern auf a6 b6 d6 und e6 bilden die stacheln der c bauer wurde gegen den weißen d bauern getauscht": [
+    1374867,
+    1407195,
+    1
+  ],
+  "weiß hat mehr platz hinter den stacheln kann schwarz seine figuren vorbereiten prüfe später ob ein vorstoß nach b5 oder d5 sicher ist": [
+    1407195,
+    1431270,
+    1
+  ],
+  "du spielst schwarz d6 und e6 stehen schon welcher bauernzug kontrolliert b5 vom brettrand aus": [
+    1431270,
+    1447651,
+    1
+  ],
+  "dein a bauer kontrolliert b5 dort können die weißen springer jetzt nicht gefahrlos landen": [
+    1447651,
+    1461336,
+    1
+  ],
+  "weiß rochiert rücke den nachbarn des a bauern ein feld vor damit öffnest du b7 für den läufer": [
+    1461336,
+    1478847,
+    1
+  ],
+  "alle vier stacheln sind da bring bald den läufer nach b7 und sorge für die sicherheit deines königs": [
+    1478847,
+    1494530,
+    1
+  ],
+  "das nilpferd": [
+    1494530,
+    1497329,
+    1
+  ],
+  "wie ein nilpferd unter wasser hält sich schwarz zurück die läufer stehen auf b7 und g7 die springer bleiben auf d7 und e7 hinter den bauern": [
+    0,
+    25584,
+    2
+  ],
+  "aus der deckung kannst du später mit e5 oder d5 die mitte angreifen achte auf weiße bauern die weit vorrücken du hast wenig platz zum ausweichen": [
+    25584,
+    49906,
+    2
+  ],
+  "du spielst schwarz die beiden läufer schauen schon über die langen diagonalen stelle den springer von b8 hinter den d bauern": [
+    49906,
+    71349,
+    2
+  ],
+  "der springer auf d7 hilft bei einem späteren vorstoß nach e5": [
+    71349,
+    82164,
+    2
+  ],
+  "weiß entwickelt den läufer bring den zweiten springer hinter deinen e bauern": [
+    82164,
+    92752,
+    2
+  ],
+  "das nilpferd ist komplett die springer können nicht mit einem bauernzug nach e5 oder d5 angegriffen werden schau jetzt wo du platz gewinnen kannst": [
+    92752,
+    115528,
+    2
+  ],
+  "narrenmatt abwehr": [
+    115528,
+    119587,
+    2
+  ],
+  "der f bauer hat die diagonale zum weißen könig geöffnet solange der g bauer noch auf g2 steht kann er ein schach auf h4 abblocken": [
+    119587,
+    141096,
+    2
+  ],
+  "prüfe vor jedem bauernzug am königsflügel wie du ein schach auf der diagonale h4 e1 beantworten würdest": [
+    141096,
+    157309,
+    2
+  ],
+  "lass den g bauern als schutz stehen entwickle den springer von b1 so dass er e4 deckt": [
+    157309,
+    171615,
+    2
+  ],
+  "von c3 aus hilft der springer in der mitte": [
+    171615,
+    179024,
+    2
+  ],
+  "der springer spielt mit der bauer auf g2 kann im notfall noch nach g3 ziehen": [
+    179024,
+    191434,
+    2
+  ],
+  "schach stelle einen bauern dazwischen und greife dabei die dame an": [
+    191434,
+    202605,
+    2
+  ],
+  "gerettet die dame muss sich um ihre eigene sicherheit kümmern der bauer auf h2 schützt g3": [
+    202605,
+    218669,
+    2
+  ],
+  "auf g4 ist dein bauer schon zu weit vorgerückt was kann die schwarze dame jetzt tun": [
+    218669,
+    231006,
+    2
+  ],
+  "matt auf f2 steht kein bauer mehr und der bauer auf g4 kann nicht zurück nach g3": [
+    231006,
+    244882,
+    2
+  ],
+  "narrenmatt angriff": [
+    244882,
+    249363,
+    2
+  ],
+  "die bauern auf f3 und g4 lassen eine diagonale offen wie setzt schwarz in einem zug matt": [
+    249363,
+    263645,
+    2
+  ],
+  "zieh die dame von d8 ans andere ende der freien diagonale zum könig": [
+    263645,
+    274978,
+    2
+  ],
+  "schäfermatt abwehr": [
+    274978,
+    278609,
+    2
+  ],
+  "die weiße dame zielt auf f7 der könig ist dort der einzige verteidiger sobald auch der läufer auf c4 angreift droht matt": [
+    278609,
+    300165,
+    2
+  ],
+  "ein angriff auf die dame hilft nur wenn er auch die mattdrohung stoppt achte darauf ob sich die dame von einer anderen seite wieder an f7 heranschleicht": [
+    300165,
+    322739,
+    2
+  ],
+  "dame und läufer zielen auf f7 schiebe einen bauern zwischen dame und f7 und greife damit die dame an": [
+    322739,
+    340498,
+    2
+  ],
+  "der bauer von g7 kann die diagonale auf g6 sperren": [
+    340498,
+    349419,
+    2
+  ],
+  "die diagonale ist zu deine bauern auf f7 und h7 schützen g6": [
+    349419,
+    361964,
+    2
+  ],
+  "die dame zielt schon wieder auf f7 blockiere die f linie mit dem springer von g8": [
+    361964,
+    377220,
+    2
+  ],
+  "jetzt passt der springerzug er blockiert die dame und bringt eine figur ins spiel": [
+    377220,
+    388702,
+    2
+  ],
+  "der springer jagt die dame aber f7 bleibt bedroht schau wo die dame landen kann": [
+    388702,
+    401116,
+    2
+  ],
+  "schäfermatt der läufer schützt die dame auf f7 der könig darf sie nicht nehmen": [
+    401116,
+    413510,
+    2
+  ],
+  "schäfermatt angriff": [
+    413510,
+    417518,
+    2
+  ],
+  "die dame schaut auf f7 wie kannst du mit deinem läufer einen zweiten angreifer dazuholen": [
+    417518,
+    431971,
+    2
+  ],
+  "die diagonale von c4 führt direkt nach f7": [
+    431971,
+    438822,
+    2
+  ],
+  "zwei angreifer gegen einen verteidiger schwarz muss f7 schützen": [
+    438822,
+    448664,
+    2
+  ],
+  "der springer greift die dame an wo kann sie mit matt zuschlagen": [
+    448664,
+    457190,
+    2
+  ],
+  "seekadettenmatt abwehr": [
+    457190,
+    461195,
+    2
+  ],
+  "der läufer auf g4 fesselt den springer an die dame weiß darf den springer trotzdem ziehen wer die dame nimmt lässt ein matt in zwei zügen zu": [
+    461195,
+    480994,
+    2
+  ],
+  "vor einem großen materialgewinn lohnt ein blick auf alle gegnerischen schachgebote hier kann schwarz den springer mit einem bauern schlagen und das matt verhindern": [
+    480994,
+    508183,
+    2
+  ],
+  "die weiße dame ist zu haben schlage stattdessen den gefährlichen springer auf e5 mit einem bauern": [
+    508183,
+    523042,
+    2
+  ],
+  "der bauer auf d6 kann den springer beseitigen": [
+    523042,
+    530253,
+    2
+  ],
+  "du hast den springer entfernt der den läufer auf f7 schützen sollte die mattkombination ist gestoppt": [
+    530253,
+    544906,
+    2
+  ],
+  "weiß nimmt den läufer entwickle den springer von g8 mit einem angriff auf die dame": [
+    544906,
+    558360,
+    2
+  ],
+  "die dame wird angegriffen weiß hat einen bauern gewonnen doch dein könig ist dem matt entkommen": [
+    558360,
+    573528,
+    2
+  ],
+  "du hast die dame gewonnen doch beide weißen springer und der läufer können jetzt gemeinsam mattsetzen": [
+    573528,
+    586870,
+    2
+  ],
+  "der springer auf e5 schützt den läufer dem könig bleibt nur e7": [
+    586870,
+    597360,
+    2
+  ],
+  "der könig steht mitten im brett welcher zug des springers von c3 setzt matt": [
+    597360,
+    608531,
+    2
+  ],
+  "seekadettenmatt der springer auf d5 gibt schach sein partner deckt d7 und f7 der läufer deckt e8 und e6": [
+    608531,
+    630197,
+    2
+  ],
+  "seekadettenmatt angriff": [
+    630197,
+    634141,
+    2
+  ],
+  "welcher springer kann auf e5 schlagen und dem schwarzen läufer dabei die dame anbieten": [
+    634141,
+    646139,
+    2
+  ],
+  "zieh den springer vor deiner dame von f3 weg": [
+    646139,
+    652764,
+    2
+  ],
+  "die dame ist ungedeckt nimmt schwarz das angebot an beginnt der mattangriff": [
+    652764,
+    663384,
+    2
+  ],
+  "die dame ist weg locke den könig mit einem läuferschach auf f7 aus seinem versteck": [
+    663384,
+    675489,
+    2
+  ],
+  "ablenkung": [
+    675489,
+    677628,
+    2
+  ],
+  "eine figur kann zwei aufgaben haben lenke sie mit schach von einer ab": [
+    677628,
+    686808,
+    2
+  ],
+  "die dame bewacht e8 und a7 wo schlägst du zuerst": [
+    686808,
+    695263,
+    2
+  ],
+  "der turm gibt schach die dame muss eingreifen": [
+    695263,
+    702250,
+    2
+  ],
+  "jetzt fehlt auf a7 die deckung wer nutzt das aus": [
+    702250,
+    709670,
+    2
+  ],
+  "du hast beide türme bekommen und nur einen verloren": [
+    709670,
+    717382,
+    2
+  ],
+  "hinlenkung": [
+    717382,
+    719729,
+    2
+  ],
+  "locke den könig auf ein feld das der springer zusammen mit der dame angreifen kann": [
+    719729,
+    731685,
+    2
+  ],
+  "wie lockst du den könig nach d8": [
+    731685,
+    737108,
+    2
+  ],
+  "du bietest den turm mit schach an": [
+    737108,
+    741999,
+    2
+  ],
+  "der könig nimmt finde die gabel": [
+    741999,
+    747638,
+    2
+  ],
+  "der springer greift könig und dame an": [
+    747638,
+    752885,
+    2
+  ],
+  "der könig weicht aus hol dir den lohn": [
+    752885,
+    758194,
+    2
+  ],
+  "für den turm hast du die dame und einen bauern bekommen": [
+    758194,
+    765392,
+    2
+  ],
+  "überlastung": [
+    765392,
+    768344,
+    2
+  ],
+  "prüfe ob ein verteidiger nach dem ersten rückschlag noch das zweite ziel erreicht": [
+    768344,
+    779265,
+    2
+  ],
+  "die dame deckt beide figuren welche kannst du mit schach nehmen": [
+    779265,
+    788508,
+    2
+  ],
+  "schwarz nimmt den turm auf a8 zurück": [
+    788508,
+    794334,
+    2
+  ],
+  "vorher deckte die dame b6 über c7 was hat sich geändert": [
+    794334,
+    803760,
+    2
+  ],
+  "auch der läufer fällt": [
+    803760,
+    806860,
+    2
+  ],
+  "der zwischenzug": [
+    806860,
+    809491,
+    2
+  ],
+  "bevor du eine figur schlägst prüfe ob du mit schach noch mehr gewinnen kannst": [
+    809491,
+    819128,
+    2
+  ],
+  "der turm steht auf d4 kannst du zuerst einen bauern mitnehmen": [
+    819128,
+    828837,
+    2
+  ],
+  "schach zwingt den könig zu einer antwort": [
+    828837,
+    834176,
+    2
+  ],
+  "der könig weicht aus was ist auf d4 geblieben": [
+    834176,
+    840845,
+    2
+  ],
+  "du hast turm und bauer erobert dein läufer steht noch auf f7": [
+    840845,
+    850908,
+    2
+  ],
+  "räumung mit tempo": [
+    850908,
+    854313,
+    2
+  ],
+  "räume die angriffslinie mit schach damit der gegner keine zeit zur abwehr hat": [
+    854313,
+    865127,
+    2
+  ],
+  "wer versperrt dem turm die e linie": [
+    865127,
+    870547,
+    2
+  ],
+  "der läufer gibt schach und räumt e4": [
+    870547,
+    875560,
+    2
+  ],
+  "der könig weicht aus nutze jetzt die offene linie": [
+    875560,
+    882691,
+    2
+  ],
+  "der turm erobert die dame mit schach": [
+    882691,
+    887304,
+    2
+  ],
+  "der könig nimmt bring den läufer aus der ecke ins zentrum": [
+    887304,
+    895559,
+    2
+  ],
+  "der läufer ist zurück du hast die dame für einen turm gewonnen": [
+    895559,
+    904502,
+    2
+  ],
+  "der spieß von hinten": [
+    904502,
+    908078,
+    2
+  ],
+  "steht der könig vor einer wertvollen figur kann ein schach den weg freiräumen": [
+    908078,
+    919656,
+    2
+  ],
+  "wo bekommt dein turm den könig vor die dame": [
+    919656,
+    925460,
+    2
+  ],
+  "der könig steht im schach": [
+    925460,
+    928789,
+    2
+  ],
+  "was steht dahinter": [
+    928789,
+    931659,
+    2
+  ],
+  "die dame fällt": [
+    931659,
+    934553,
+    2
+  ],
+  "bodens matt": [
+    934553,
+    937262,
+    2
+  ],
+  "zwei läufer auf sich kreuzenden diagonalen können einen könig einsperren öffne dafür die diagonale zum könig": [
+    937262,
+    955120,
+    2
+  ],
+  "du spielst schwarz wie lockst du b2 aus dem weg": [
+    955120,
+    962612,
+    2
+  ],
+  "die dame bietet sich mit schach an": [
+    962612,
+    967644,
+    2
+  ],
+  "der bauer nimmt welche diagonale führt jetzt bis c1": [
+    967644,
+    974886,
+    2
+  ],
+  "matt ein läufer gibt schach der andere nimmt b1 und c2": [
+    974886,
+    986818,
+    2
+  ],
+  "die bauerngabel vorbereiten": [
+    986818,
+    990978,
+    2
+  ],
+  "zwei wertvolle figuren auf derselben reihe können einem bauern zum opfer fallen": [
+    990978,
+    1001935,
+    2
+  ],
+  "wie lockst du den springer von b7 nach c5": [
+    1001935,
+    1009520,
+    2
+  ],
+  "der läufer nimmt den bauern": [
+    1009520,
+    1013410,
+    2
+  ],
+  "die figuren stehen jetzt nebeneinander wo ist die gabel": [
+    1013410,
+    1020817,
+    2
+  ],
+  "der bauer greift beide springer an nach einem springerschach musst du zuerst deinen könig retten": [
+    1020817,
+    1034347,
+    2
+  ],
+  "die zwickmühle": [
+    1034347,
+    1037101,
+    2
+  ],
+  "wechsle zwischen abzugs und turmschach dazwischen kann der turm material einsammeln": [
+    1037101,
+    1048488,
+    2
+  ],
+  "der läufer zielt auf h8 wie nimmst du b7 mit schach": [
+    1048488,
+    1057652,
+    2
+  ],
+  "der läufer gibt das schach": [
+    1057652,
+    1061174,
+    2
+  ],
+  "der könig geht nach g8 stell die ausgangslage wieder her": [
+    1061174,
+    1069223,
+    2
+  ],
+  "der läufer schützt den turm": [
+    1069223,
+    1072594,
+    2
+  ],
+  "der könig kehrt zurück was kannst du noch holen": [
+    1072594,
+    1080068,
+    2
+  ],
+  "auch der zweite bauer fällt mit abzugsschach": [
+    1080068,
+    1086392,
+    2
+  ],
+  "matt in drei zügen": [
+    1086392,
+    1089795,
+    2
+  ],
+  "schneide dem könig mit einem turm den rückweg ab der andere treibt ihn an den rand": [
+    1089795,
+    1100434,
+    2
+  ],
+  "gib mit dem a turm schach in dieser variante weicht der könig zweimal gerade zurück": [
+    1100434,
+    1111430,
+    2
+  ],
+  "eine reihe ist gesperrt": [
+    1111430,
+    1114874,
+    2
+  ],
+  "der könig weicht zurück setze die leiter fort": [
+    1114874,
+    1121377,
+    2
+  ],
+  "die türme wechseln sich ab": [
+    1121377,
+    1125377,
+    2
+  ],
+  "noch ein schritt": [
+    1125377,
+    1127572,
+    2
+  ],
+  "am rand gibt es kein entkommen": [
+    1127572,
+    1131594,
+    2
+  ],
+  "der ewige springer": [
+    1131594,
+    1134954,
+    2
+  ],
+  "ein vorposten ist ein gedecktes feld von dem kein feindlicher bauer deine figur vertreiben kann": [
+    1134954,
+    1149512,
+    2
+  ],
+  "welches feld im zentrum wird von zwei weißen bauern gedeckt": [
+    1149512,
+    1157324,
+    2
+  ],
+  "d5 ist sicher c5 und e5 können nicht rückwärts ziehen": [
+    1157324,
+    1168427,
+    2
+  ],
+  "der turm räumt d8 besetze mit deinem turm die halboffene b linie": [
+    1168427,
+    1180316,
+    2
+  ],
+  "der springer kontrolliert b6 und c7 der turm greift b7 an": [
+    1180316,
+    1191597,
+    2
+  ],
+  "den läufer befreien": [
+    1191597,
+    1194718,
+    2
+  ],
+  "ein läufer hinter eigenen bauern braucht eine freie diagonale suche den bauern der ihm im weg steht": [
+    1194718,
+    1211059,
+    2
+  ],
+  "welcher bauernzug öffnet dem läufer den weg und stützt e4": [
+    1211059,
+    1219897,
+    2
+  ],
+  "ein schritt genügt dein bauer schützt e4": [
+    1219897,
+    1226752,
+    2
+  ],
+  "schwarz entwickelt den läufer stelle deinen auf die e linie": [
+    1226752,
+    1234917,
+    2
+  ],
+  "von e3 schaut der läufer bis a7 und h6": [
+    1234917,
+    1242014,
+    2
+  ],
+  "die offene linie": [
+    1242014,
+    1245391,
+    2
+  ],
+  "eine offene linie ist eine straße suche am ende ein feld auf dem du etwas angreifen kannst": [
+    1245391,
+    1259562,
+    2
+  ],
+  "welcher turm erreicht die d linie und lässt den anderen turm hinter f2": [
+    1259562,
+    1269975,
+    2
+  ],
+  "auf der d linie steht kein bauer": [
+    1269975,
+    1274951,
+    2
+  ],
+  "schwarz wählt die c linie wo greifst du zwei bauern zugleich an": [
+    1274951,
+    1284244,
+    2
+  ],
+  "auf der siebten reihe greift der turm b7 und f7 an": [
+    1284244,
+    1294225,
+    2
+  ],
+  "einen freibauern blockieren": [
+    1294225,
+    1298449,
+    2
+  ],
+  "ein springer direkt vor einem freibauern blockiert ihn und kann trotzdem über ihn springen": [
+    1298449,
+    1309982,
+    2
+  ],
+  "stoppe den d bauern bevor er ins rollen kommt": [
+    1309982,
+    1315801,
+    2
+  ],
+  "d4 ist besetzt der bauer kann nicht vorwärts": [
+    1315801,
+    1323160,
+    2
+  ],
+  "der schwarze könig kommt näher führe deinen könig zur mitte": [
+    1323160,
+    1331035,
+    2
+  ],
+  "der könig nähert sich über e2 so kann er den springer später ablösen": [
+    1331035,
+    1341494,
+    2
+  ],
+  "den isolierten bauern belagern": [
+    1341494,
+    1346182,
+    2
+  ],
+  "ein isolierter bauer hat keine nachbarbauern blockiere ihn bevor du den druck erhöhst": [
+    1346182,
+    1358377,
+    2
+  ],
+  "wie blockierst du d5 mit dem turm": [
+    1358377,
+    1363517,
+    2
+  ],
+  "von d4 greift der turm den bauern direkt an": [
+    1363517,
+    1370825,
+    2
+  ],
+  "schwarz holt den könig beginne die springerreise über die zweite reihe": [
+    1370825,
+    1380427,
+    2
+  ],
+  "über f4 kann der springer ebenfalls d5 angreifen": [
+    1380427,
+    1388767,
+    2
+  ],
+  "die bauernkette angreifen": [
+    1388767,
+    1392848,
+    2
+  ],
+  "greife eine bauernkette am fuß an wenn ein bauer zurückschlägt hat er seinen alten platz verlassen": [
+    1392848,
+    1406557,
+    2
+  ],
+  "du spielst schwarz wie greifst du d4 von der seite an": [
+    1406557,
+    1414622,
+    2
+  ],
+  "c5 trifft d4 den stützpunkt von e5": [
+    1414622,
+    1422733,
+    2
+  ],
+  "weiß zieht den könig heran löse die spannung auf d4": [
+    1422733,
+    1430680,
+    2
+  ],
+  "der ursprüngliche d bauer fällt": [
+    1430680,
+    1435657,
+    2
+  ],
+  "c3 übernimmt seine aufgabe hole nun den könig zur mitte": [
+    1435657,
+    1444006,
+    2
+  ],
+  "d4 hat keinen c bauern mehr als rückhalt der könig kann sich über e7 nähern": [
+    1444006,
+    1455223,
+    2
+  ],
+  "raum gewinnen": [
+    1455223,
+    1457519,
+    2
+  ],
+  "ein vorstoß lohnt sich besonders wenn er platz schafft und gleichzeitig eine figur vertreibt": [
+    1457519,
+    1469460,
+    2
+  ],
+  "welcher bauer kann den springer mit unterstützung von c4 und e4 angreifen": [
+    1469460,
+    1480218,
+    2
+  ],
+  "d5 gewinnt raum und greift c6 an": [
+    1480218,
+    1485575,
+    2
+  ],
+  "der springer zieht sich zurück entwickle jetzt deine letzte figur": [
+    1485575,
+    1495684,
+    2
+  ],
+  "c3 stützt e4 behalte den rückhalt deiner bauernkette im blick": [
+    0,
+    10214,
+    3
+  ],
+  "das läuferpaar": [
+    10214,
+    13649,
+    3
+  ],
+  "zwei läufer ergänzen sich auf hellen und dunklen feldern öffne ihnen diagonalen": [
+    13649,
+    25792,
+    3
+  ],
+  "welcher tausch räumt d4 für die läufer": [
+    25792,
+    31737,
+    3
+  ],
+  "der bauer verlässt d4": [
+    31737,
+    35206,
+    3
+  ],
+  "schwarz nimmt zurück welcher läufer kann f7 ins visier nehmen": [
+    35206,
+    45414,
+    3
+  ],
+  "der helle läufer zielt auf f7 der andere kann nach g5": [
+    45414,
+    54547,
+    3
+  ],
+  "die schlechteste figur": [
+    54547,
+    57869,
+    3
+  ],
+  "suche die figur mit den wenigsten aufgaben plane für sie eine route mit zwei zügen": [
+    57869,
+    68995,
+    3
+  ],
+  "wie bringst du den randspringer über c4 in richtung zentrum": [
+    68995,
+    77491,
+    3
+  ],
+  "schon jetzt greift er e5 an": [
+    77491,
+    82230,
+    3
+  ],
+  "der turm deckt e5 finde den weg über e3 zum vorposten d5": [
+    82230,
+    93984,
+    3
+  ],
+  "von e3 aus erreicht der springer d5 und f5": [
+    93984,
+    101832,
+    3
+  ],
+  "zwei schwächen": [
+    101832,
+    104357,
+    3
+  ],
+  "greife weit auseinanderliegende ziele an wenn eines entkommt bleibt oft das andere zurück": [
+    104357,
+    118735,
+    3
+  ],
+  "auf welcher reihe kann dein turm zwei lose bauern angreifen": [
+    118735,
+    126286,
+    3
+  ],
+  "der turm greift gleichzeitig a5 und e5 an": [
+    126286,
+    133909,
+    3
+  ],
+  "der turm deckt den a bauern welches ziel ist geblieben": [
+    133909,
+    141619,
+    3
+  ],
+  "e5 fällt behalte jetzt den entfernten a bauern im blick": [
+    141619,
+    151631,
+    3
+  ],
+  "das griechische geschenk": [
+    151631,
+    155160,
+    3
+  ],
+  "vor einem läuferopfer auf h7 prüfst du ob springer und dame rechtzeitig nachkommen rechne auch mit einer ablehnung": [
+    155160,
+    173274,
+    3
+  ],
+  "wie lockst du den könig aus der deckung": [
+    173274,
+    178359,
+    3
+  ],
+  "der läufer bietet sich mit schach an": [
+    178359,
+    182943,
+    3
+  ],
+  "der könig nimmt welcher springer kann schach geben und zugleich die diagonale der dame räumen": [
+    182943,
+    196373,
+    3
+  ],
+  "der läufer auf c1 schützt g5": [
+    196373,
+    201844,
+    3
+  ],
+  "der könig geht zurück bring die dame auf die h linie": [
+    201844,
+    209812,
+    3
+  ],
+  "auf h7 droht matt der springer schützt die dame beim einschlag": [
+    209812,
+    221388,
+    3
+  ],
+  "der bauernhaken": [
+    221388,
+    224084,
+    3
+  ],
+  "ein weit vorgerückter bauer kann ein feld direkt vor dem gegnerischen könig decken prüfe ob der könig die dame dort schlagen darf": [
+    224084,
+    243586,
+    3
+  ],
+  "wo gibt deine dame ein gedecktes schach": [
+    243586,
+    249023,
+    3
+  ],
+  "matt f6 deckt g7 die dame nimmt dem könig auch h8 und f8": [
+    249023,
+    262160,
+    3
+  ],
+  "der turmschwenk": [
+    262160,
+    264922,
+    3
+  ],
+  "ein turm gelangt oft schneller über die dritte reihe zum könig als über die grundreihe": [
+    264922,
+    277253,
+    3
+  ],
+  "hebe den turm auf die höhe der dame": [
+    277253,
+    282244,
+    3
+  ],
+  "auf der dritten reihe kann der turm seitlich schwenken": [
+    282244,
+    289985,
+    3
+  ],
+  "schwarz hat ein luftloch geschaffen wie setzt du g7 unter druck": [
+    289985,
+    300364,
+    3
+  ],
+  "der turm zielt auf g7 prüfe auch die diagonale der dame nach h7": [
+    300364,
+    311765,
+    3
+  ],
+  "dame vor läufer": [
+    311765,
+    314465,
+    3
+  ],
+  "eine batterie besteht aus zwei figuren auf einer linie steht die dame vorn kann der läufer sie beim eindringen schützen": [
+    314465,
+    331093,
+    3
+  ],
+  "stelle die dame zwischen den läufer und h7": [
+    331093,
+    339174,
+    3
+  ],
+  "auf h7 droht die dame mit unterstützung des läufers einzudringen": [
+    339174,
+    349105,
+    3
+  ],
+  "f5 unterbricht die diagonale wechsle mit schach auf die nachbardiagonale": [
+    349105,
+    360519,
+    3
+  ],
+  "schach über e6 und f7 der bauernzug hat diese diagonale geöffnet": [
+    360519,
+    372567,
+    3
+  ],
+  "angriff bei langer rochade": [
+    372567,
+    376654,
+    3
+  ],
+  "bei entgegengesetzten rochaden kann hier der h bauer vorrücken ohne den eigenen könig zu entblößen vergleiche das tempo beider angriffe": [
+    376654,
+    396599,
+    3
+  ],
+  "welcher randbauer kommt in zwei schritten an g6 heran": [
+    396599,
+    403829,
+    3
+  ],
+  "der h bauer marschiert vor dem turm": [
+    403829,
+    408348,
+    3
+  ],
+  "schwarz beginnt auf der anderen seite stelle jetzt kontakt zu g6 her": [
+    408348,
+    419462,
+    3
+  ],
+  "wenn schwarz auf h5 nimmt öffnet sich die h linie für deinen turm": [
+    419462,
+    429764,
+    3
+  ],
+  "die hintertür": [
+    429764,
+    432674,
+    3
+  ],
+  "verdopple deine türme auf der offenen linie und rechne alle rückschläge durch": [
+    432674,
+    442720,
+    3
+  ],
+  "schwarz am zug wie zwingst du den turm auf a1 zum schlagen": [
+    442720,
+    453000,
+    3
+  ],
+  "der vordere turm gibt schach sein partner deckt ihn": [
+    453000,
+    460338,
+    3
+  ],
+  "weiß nimmt jetzt kommt der hintere turm": [
+    460338,
+    466456,
+    3
+  ],
+  "matt die drei eigenen bauern versperren dem könig den weg": [
+    466456,
+    476189,
+    3
+  ],
+  "das qualitätsopfer": [
+    476189,
+    479854,
+    3
+  ],
+  "der springer auf f6 hält h7 ist das matt sicher darfst du einen turm für den springer geben": [
+    479854,
+    494193,
+    3
+  ],
+  "die dame ist angegriffen kannst du den angreifer mit dem turm entfernen": [
+    494193,
+    504565,
+    3
+  ],
+  "jetzt fehlt der wächter von h7": [
+    504565,
+    510074,
+    3
+  ],
+  "der bauer nimmt zurück wo greift die dame ein": [
+    510074,
+    516848,
+    3
+  ],
+  "matt der läufer schützt die dame f8 ist besetzt": [
+    516848,
+    525396,
+    3
+  ],
+  "arabisches matt": [
+    525396,
+    528482,
+    3
+  ],
+  "beim arabischen matt deckt der springer den turm und nimmt dem könig ein fluchtfeld": [
+    528482,
+    538793,
+    3
+  ],
+  "welcher springersprung deckt h7 und g8": [
+    538793,
+    546314,
+    3
+  ],
+  "der springer steht bereit": [
+    546314,
+    549948,
+    3
+  ],
+  "schwarz greift den springer an wie kommst du dem angriff zuvor": [
+    549948,
+    558657,
+    3
+  ],
+  "matt g7 hält der turm g8 und h7 der springer": [
+    558657,
+    568461,
+    3
+  ],
+  "ein luftloch schaffen": [
+    568461,
+    571883,
+    3
+  ],
+  "vor dem angriff lohnt ein blick zurück ein freies feld kann ein matt auf der grundreihe verhindern": [
+    571883,
+    584932,
+    3
+  ],
+  "wie verhinderst du das drohende matt auf e1 mit dem h bauern": [
+    584932,
+    593375,
+    3
+  ],
+  "der könig hat jetzt einen ausgang": [
+    593375,
+    598220,
+    3
+  ],
+  "der turm kommt trotzdem nutze das freie feld": [
+    598220,
+    604919,
+    3
+  ],
+  "der könig ist entkommen dein turm bleibt auf der siebten reihe aktiv": [
+    604919,
+    614319,
+    3
+  ],
+  "gegenangriff mit schach": [
+    614319,
+    617776,
+    3
+  ],
+  "eine angegriffene figur muss nicht zurückweichen suche zuerst nach einem schach das noch stärker droht": [
+    617776,
+    635594,
+    3
+  ],
+  "der bauer auf c5 greift den turm an wo schlägt der turm zurück ohne den bauern zu nehmen": [
+    635594,
+    650917,
+    3
+  ],
+  "der turm gibt schach die dame auf d1 deckt ihn aus der ferne": [
+    650917,
+    660683,
+    3
+  ],
+  "schwarz nimmt mit der dame wer übernimmt jetzt": [
+    660683,
+    667181,
+    3
+  ],
+  "matt die dame folgt dem turm bis auf die grundreihe": [
+    667181,
+    676150,
+    3
+  ],
+  "zugzwang vor dem ziel": [
+    676150,
+    679721,
+    3
+  ],
+  "ein bauer kann einen wartezug liefern halte den könig nahe genug um ihn beim vorrücken zu schützen": [
+    679721,
+    694316,
+    3
+  ],
+  "weiche nach rechts auf die d linie aus und halte c7": [
+    694316,
+    702130,
+    3
+  ],
+  "dein könig kontrolliert c7 und d7": [
+    702130,
+    708521,
+    3
+  ],
+  "schwarz folgt gib den zug mit dem bauern ab": [
+    708521,
+    714606,
+    3
+  ],
+  "der schwarze könig muss weichen": [
+    714606,
+    719231,
+    3
+  ],
+  "er stellt sich vor den bauern schiebe ihn ohne schach auf die siebte reihe": [
+    719231,
+    729626,
+    3
+  ],
+  "schwarz muss nach b7 dein könig zieht nach d7 und sichert c8": [
+    729626,
+    741033,
+    3
+  ],
+  "das königsdreieck": [
+    741033,
+    744461,
+    3
+  ],
+  "wenn dein könig für denselben rückweg drei züge braucht und der andere nur zwei wechselt das zugrecht": [
+    744461,
+    761036,
+    3
+  ],
+  "spiele ein dreieck über e5 und d4 welche stellung möchtest du wieder erreichen": [
+    761036,
+    773998,
+    3
+  ],
+  "du weichst seitlich aus": [
+    773998,
+    777724,
+    3
+  ],
+  "schwarz greift c5 an decke ihn von der vierten reihe aus": [
+    777724,
+    786152,
+    3
+  ],
+  "der bauer ist sicher": [
+    786152,
+    789997,
+    3
+  ],
+  "schwarz kehrt nach d7 zurück schließe das dreieck": [
+    789997,
+    797356,
+    3
+  ],
+  "alles steht wie am anfang jetzt muss schwarz ziehen prüfe ob er c6 oder e6 freigibt": [
+    797356,
+    813113,
+    3
+  ],
+  "das quadrat des bauern": [
+    813113,
+    817086,
+    3
+  ],
+  "stell dir ein quadrat von a4 bis a8 und e8 vor erreichst du es rechtzeitig kannst du den bauern ohne hilfe einholen": [
+    817086,
+    838496,
+    3
+  ],
+  "du spielst schwarz nähere dich dem bauern diagonal über die sechste reihe": [
+    838496,
+    850458,
+    3
+  ],
+  "d6 liegt im quadrat": [
+    850458,
+    854182,
+    3
+  ],
+  "das quadrat schrumpft bleibe darin und nähere dich der c linie": [
+    854182,
+    864102,
+    3
+  ],
+  "c5 reicht gerade noch": [
+    864102,
+    867594,
+    3
+  ],
+  "der bauer rückt vor greife ihn von der seite an": [
+    867594,
+    874802,
+    3
+  ],
+  "selbst nach a7 kommt der könig rechtzeitig über b7 remis ist gesichert": [
+    874802,
+    886308,
+    3
+  ],
+  "drei gegen drei": [
+    886308,
+    889454,
+    3
+  ],
+  "zwei bauern können sich opfern damit der dritte durchkommt entscheidend ist welcher gegnerische bauer zuerst schlägt": [
+    889454,
+    905203,
+    3
+  ],
+  "welchen bauern schiebst du zwischen zwei schwarze bauern": [
+    905203,
+    912903,
+    3
+  ],
+  "b6 greift beide nachbarn an": [
+    912903,
+    917733,
+    3
+  ],
+  "der a bauer nimmt lenke nun b7 von der a linie weg": [
+    917733,
+    926325,
+    3
+  ],
+  "c6 bietet sich an": [
+    926325,
+    930695,
+    3
+  ],
+  "b7 nimmt auch den zweiten bauern welche bahn ist frei": [
+    930695,
+    937834,
+    3
+  ],
+  "der a bauer läuft durch vergleiche die wege beider seiten zur umwandlung": [
+    937834,
+    949396,
+    3
+  ],
+  "lucena die brücke": [
+    949396,
+    953473,
+    3
+  ],
+  "der eigene könig blockiert das umwandlungsfeld bereite auf der vierten reihe einen schutz gegen die seitlichen turmschachs vor": [
+    953473,
+    971674,
+    3
+  ],
+  "auf welcher reihe kann dein turm später die schachs abfangen": [
+    971674,
+    979062,
+    3
+  ],
+  "der turm wartet auf der vierten reihe": [
+    979062,
+    984173,
+    3
+  ],
+  "der gegner wartet ebenfalls räume c8 über d7": [
+    984173,
+    991977,
+    3
+  ],
+  "c8 ist frei und der könig deckt c7": [
+    991977,
+    998297,
+    3
+  ],
+  "schach von hinten weiche auf die e linie aus": [
+    998297,
+    1005041,
+    3
+  ],
+  "von d1 aus kann der turm c7 nicht schlagen": [
+    1005041,
+    1012048,
+    3
+  ],
+  "wieder schach nähere dich d4": [
+    1012048,
+    1017609,
+    3
+  ],
+  "der könig erreicht d5": [
+    1017609,
+    1021843,
+    3
+  ],
+  "noch ein schach baue die brücke": [
+    1021843,
+    1026515,
+    3
+  ],
+  "d4 blockiert das schach nach turmtausch nimmt dein könig zurück und der bauer läuft durch": [
+    1026515,
+    1038131,
+    3
+  ],
+  "philidor die sechste reihe": [
+    1038131,
+    1043221,
+    3
+  ],
+  "der verteidigende turm hält den könig von der sechsten reihe fern erst wenn der bauer vorrückt wechselt er nach hinten": [
+    1043221,
+    1060680,
+    3
+  ],
+  "schwarz hält remis auf welche reihe muss dein turm": [
+    1060680,
+    1068945,
+    3
+  ],
+  "der weiße könig kommt nicht nach vorn": [
+    1068945,
+    1073824,
+    3
+  ],
+  "der turm auf h7 stört dich nicht warte eine linie weiter": [
+    1073824,
+    1082078,
+    3
+  ],
+  "die sperre bleibt bestehen": [
+    1082078,
+    1085461,
+    3
+  ],
+  "der bauer ist vorgerückt und bietet seinem könig keinen schutz mehr wechsle auf die erste reihe": [
+    1085461,
+    1099548,
+    3
+  ],
+  "jetzt drohen schachs von hinten der könig findet vor seinem bauern kein versteck": [
+    1099548,
+    1109790,
+    3
+  ],
+  "der falsche läufer": [
+    1109790,
+    1112670,
+    3
+  ],
+  "beim randbauern zählt die farbe des eckfeldes ein läufer auf hellen feldern kann den könig aus der dunklen ecke h8 nicht vertreiben": [
+    1112670,
+    1134994,
+    3
+  ],
+  "du hast nur den könig wie näherst du dich der ecke über die siebte reihe": [
+    1134994,
+    1145201,
+    3
+  ],
+  "der könig nähert sich der ecke": [
+    1145201,
+    1149724,
+    3
+  ],
+  "der läufer kann h8 nicht angreifen nimm das umwandlungsfeld ein": [
+    1149724,
+    1159952,
+    3
+  ],
+  "bleib in der nähe von h8 die mehrfigur reicht hier nicht zum sieg": [
+    1159952,
+    1171571,
+    3
+  ],
+  "fernopposition": [
+    1171571,
+    1175015,
+    3
+  ],
+  "bei der opposition stehen die könige auf einer linie zwischen ihnen liegt eine ungerade zahl freier felder wer jetzt ziehen muss weicht oft zuerst aus": [
+    1175015,
+    1198126,
+    3
+  ],
+  "nimm die fernopposition auf der e linie": [
+    1198126,
+    1203487,
+    3
+  ],
+  "fünf freie felder trennen euch": [
+    1203487,
+    1208891,
+    3
+  ],
+  "schwarz geht auf die d linie folge ihm mit einem diagonalen schritt": [
+    1208891,
+    1220721,
+    3
+  ],
+  "nur noch drei felder abstand": [
+    1220721,
+    1225162,
+    3
+  ],
+  "wieder weicht schwarz seitlich aus nimm die direkte opposition": [
+    1225162,
+    1234767,
+    3
+  ],
+  "nur c5 liegt zwischen euch schwarz ist am zug": [
+    1234767,
+    1242105,
+    3
+  ],
+  "den könig abschneiden": [
+    1242105,
+    1245292,
+    3
+  ],
+  "ein turm kann eine ganze linie sperren der gegnerische könig muss dann zusehen wie dein könig den freibauern begleitet": [
+    1245292,
+    1261030,
+    3
+  ],
+  "wie hältst du den könig östlich der e linie": [
+    1261030,
+    1267004,
+    3
+  ],
+  "der turm baut einen zaun": [
+    1267004,
+    1270573,
+    3
+  ],
+  "schach auf der c linie tritt direkt vor den bauern": [
+    1270573,
+    1278677,
+    3
+  ],
+  "auf b5 schützt der könig den bauern der andere könig muss erst am turm vorbei": [
+    1278677,
+    1290328,
+    3
+  ],
+  "abtausch ins bauernendspiel": [
+    1290328,
+    1294745,
+    3
+  ],
+  "rechne vor dem turmtausch das bauernendspiel aus welcher könig kommt zuerst zum umwandlungsfeld": [
+    1294745,
+    1306952,
+    3
+  ],
+  "auch b7 mit schach ist stark für diesen plan tausche zuerst die türme": [
+    1306952,
+    1318377,
+    3
+  ],
+  "der turm bietet sich mit schach an": [
+    1318377,
+    1323441,
+    3
+  ],
+  "der könig nimmt welcher bauer kann jetzt bis auf die siebte reihe": [
+    1323441,
+    1332243,
+    3
+  ],
+  "der bauer ist nur noch einen schritt vom ziel entfernt": [
+    1332243,
+    1338918,
+    3
+  ],
+  "der könig weicht zurück sichere b8 vor der umwandlung mit deinem könig": [
+    1338918,
+    1349466,
+    3
+  ],
+  "b8 ist gedeckt jetzt kann schwarz die dame nicht mehr verhindern": [
+    1349466,
+    1359580,
+    3
+  ],
+  "prophylaxe": [
+    1359580,
+    1362235,
+    3
+  ],
+  "gib dem gegner gedanklich einen freien zug kannst du seinen plan stoppen und dabei deinen eigenen vorbereiten": [
+    1362235,
+    1380094,
+    3
+  ],
+  "der springer möchte nach d4 verhindere das mit einem bauern ohne e4 zu räumen": [
+    1380094,
+    1393089,
+    3
+  ],
+  "c3 beherrscht d4 und bereitet den eigenen vorstoß d4 vor": [
+    1393089,
+    1403638,
+    3
+  ],
+  "c3 ist besetzt entwickle den springer so dass er e4 deckt": [
+    1403638,
+    1415395,
+    3
+  ],
+  "der springer hat über d2 eine neue route er kann weiter nach f3": [
+    1415395,
+    1426391,
+    3
+  ],
+  "dauerschach statt niederlage": [
+    1426391,
+    1430190,
+    3
+  ],
+  "wenn du materiell hinten liegst suche ein schach das du immer wieder erneuern kannst dreimal dieselbe stellung mit demselben zugrecht ergibt in der schachburg remis": [
+    1430190,
+    1453606,
+    3
+  ],
+  "von welchem feld der g linie gibst du schach": [
+    1453606,
+    1459370,
+    3
+  ],
+  "die dame sperrt die g linie": [
+    1459370,
+    1464031,
+    3
+  ],
+  "wie gibst du von f6 aus wieder schach": [
+    1464031,
+    1469967,
+    3
+  ],
+  "auf der langen diagonale gibt es keinen sicheren unterschlupf": [
+    1469967,
+    1477708,
+    3
+  ],
+  "der könig ist zurück wiederhole das schach auf der g linie": [
+    1477708,
+    1486224,
+    3
+  ],
+  "zum zweiten mal steht die dame hier mit schach": [
+    1486224,
+    1492444,
+    3
+  ],
+  "zurück auf die diagonale": [
+    1492444,
+    1496772,
+    3
+  ],
+  "die dame bleibt außerhalb der reichweite des königs": [
+    0,
+    7850,
+    4
+  ],
+  "gib ein letztes mal schach auf g5": [
+    7850,
+    12874,
+    4
+  ],
+  "dreimal dieselbe stellung du rettest trotz des fehlenden turms ein remis": [
+    12874,
+    23363,
+    4
+  ],
+  "die pattrettung": [
+    23363,
+    26061,
+    4
+  ],
+  "kann dein könig gar nicht ziehen kann es sich lohnen die letzte bewegliche figur mit schach anzubieten": [
+    26061,
+    39038,
+    4
+  ],
+  "weiß kämpft ums remis wo kann der turm auf der b linie schach geben": [
+    39038,
+    50331,
+    4
+  ],
+  "der turm greift den könig an": [
+    50331,
+    54672,
+    4
+  ],
+  "schwarz weicht aus biete den turm direkt vor dem könig an": [
+    54672,
+    63180,
+    4
+  ],
+  "nach kxf2 oder dxf2 wäre es patt prüfe die drei felder neben h1": [
+    63180,
+    80657,
+    4
+  ],
+  "die dame wäre zu viel": [
+    80657,
+    84585,
+    4
+  ],
+  "eine neue dame nimmt manchmal ein fluchtfeld zu viel prüfe vor der umwandlung ob der gegner danach noch ziehen kann": [
+    84585,
+    101611,
+    4
+  ],
+  "die dame würde auch a6 kontrollieren welche figur lässt a6 frei": [
+    101611,
+    113317,
+    4
+  ],
+  "ein turm er sperrt die achte reihe lässt aber a6 offen": [
+    113317,
+    122840,
+    4
+  ],
+  "der könig hat nur a6 gib schach auf der a linie": [
+    122840,
+    130799,
+    4
+  ],
+  "matt der turm sperrt die a linie dein könig die drei fluchtfelder daneben": [
+    130799,
+    142503,
+    4
+  ],
+  "umwandlung mit schach": [
+    142503,
+    145797,
+    4
+  ],
+  "bei einem bauernrennen zählt jedes schach rechne auch den ersten zug nach der umwandlung aus": [
+    145797,
+    160184,
+    4
+  ],
+  "wage das rennen welcher bauer erreicht die letzte reihe mit schach": [
+    160184,
+    170126,
+    4
+  ],
+  "beide bauern sind dem ziel nahe": [
+    170126,
+    174555,
+    4
+  ],
+  "schwarz ist nur noch einen schritt entfernt verwandle mit schach": [
+    174555,
+    182024,
+    4
+  ],
+  "die neue dame gewinnt ein tempo": [
+    182024,
+    186715,
+    4
+  ],
+  "der könig muss ausweichen blockiere den schwarzen bauern auf seinem zielfeld": [
+    186715,
+    197089,
+    4
+  ],
+  "über die lange diagonale hat die dame h1 erreicht der bauer kommt nicht weiter": [
+    197089,
+    208709,
+    4
+  ],
+  "was bleibt nach dem tausch": [
+    208709,
+    212231,
+    4
+  ],
+  "wenn die damen getauscht werden frage dich schon vorher welche linie deinem turm danach gehört": [
+    212231,
+    224639,
+    4
+  ],
+  "wie bringst du die dame von der c linie mit einem angriff auf f7 ins spiel": [
+    224639,
+    237004,
+    4
+  ],
+  "die dame nimmt f7 ins visier": [
+    237004,
+    242154,
+    4
+  ],
+  "schwarz bietet den damentausch an nimm auf e6": [
+    242154,
+    249270,
+    4
+  ],
+  "der schwarze turm muss sich entscheiden": [
+    249270,
+    253930,
+    4
+  ],
+  "er nimmt zurück besetze die freie linie neben der e linie": [
+    253930,
+    262702,
+    4
+  ],
+  "von d1 aus kann der turm über d8 eindringen prüfe wie schwarz seine grundreihe deckt": [
+    262702,
+    277328,
+    4
+  ],
+  "ein reservetempo bewahren": [
+    277328,
+    281288,
+    4
+  ],
+  "ein doppelschritt verbraucht zwei mögliche bauernzüge auf einmal in königsstellungen kann genau dieser unterschied zählen": [
+    281288,
+    298517,
+    4
+  ],
+  "die könige stehen in opposition gib den zug mit dem a bauern ab und behalte einen weiteren schritt in reserve": [
+    298517,
+    313367,
+    4
+  ],
+  "der könig muss nicht ausweichen": [
+    313367,
+    317997,
+    4
+  ],
+  "schwarz macht es dir nach spiele auch auf dem anderen flügel nur einen schritt": [
+    317997,
+    328663,
+    4
+  ],
+  "beide bauern können noch einmal ziehen zähle vor dem nächsten tausch die verbleibenden wartezüge": [
+    328663,
+    341761,
+    4
+  ],
+  "den springer einsperren": [
+    341761,
+    345935,
+    4
+  ],
+  "prüfe die rückzugsfelder einer figur bevor du sie angreifst eigene bauern können dem gegner den weg versperren": [
+    345935,
+    362359,
+    4
+  ],
+  "treibe den randspringer mit einem gedeckten bauern zurück": [
+    362359,
+    370709,
+    4
+  ],
+  "b5 greift a6 an c7 ist besetzt und d3 bewacht c4": [
+    370709,
+    382047,
+    4
+  ],
+  "der springer zieht sich zurück auf welchem feld deckt dein springer b5": [
+    382047,
+    393046,
+    4
+  ],
+  "c3 sichert deinen raumgewinn der schwarze springer muss seine entwicklung neu beginnen": [
+    393046,
+    406224,
+    4
+  ],
+  "der entfernte freibauer": [
+    406224,
+    409606,
+    4
+  ],
+  "ein entfernter freibauer kann den könig weglocken der gewinn liegt dann auf dem anderen flügel": [
+    409606,
+    422596,
+    4
+  ],
+  "welcher bauer zwingt den könig zu einer langen reise": [
+    422596,
+    429607,
+    4
+  ],
+  "der a bauer bindet den könig": [
+    429607,
+    433778,
+    4
+  ],
+  "schwarz läuft los treibe den bauern noch einen schritt vor": [
+    433778,
+    441569,
+    4
+  ],
+  "die umwandlung rückt näher": [
+    441569,
+    445127,
+    4
+  ],
+  "der könig hat den flügel verlassen verbessere deinen könig richtung zentrum": [
+    445127,
+    455765,
+    4
+  ],
+  "der könig steht bereit auf einen bauernvorstoß zu reagieren rechne nach wie lange schwarz bis a6 braucht": [
+    455765,
+    472386,
+    4
+  ],
+  "der stille zug": [
+    472386,
+    475537,
+    4
+  ],
+  "ein stiller zug gibt kein schach und schlägt nichts suche ein feld von dem aus die dame alle fluchtwege abschneidet": [
+    475537,
+    492108,
+    4
+  ],
+  "matt in zwei wie sperrst du den könig ein ohne schach zu geben": [
+    492108,
+    501737,
+    4
+  ],
+  "die dame nimmt g8 und h7 der könig auf f6 kontrolliert g7": [
+    501737,
+    513168,
+    4
+  ],
+  "schwarz kann nur einen bauern ziehen auf welchem feld deckt dein könig die dame": [
+    513168,
+    523975,
+    4
+  ],
+  "matt ohne den schwarzen a bauern wäre dein erster zug patt gewesen": [
+    523975,
+    534169,
+    4
+  ],
+  "stell dir vor du lässt deinen gegner noch einmal ziehen was würde er sich schnappen wenn du eine figur rettest schau auch auf das feld das sie verlässt vielleicht hat sie dort jemanden bewacht": [
+    534169,
+    568411,
+    4
+  ],
+  "probier es mit einem springer in einer ecke hat er gerade zwei ziele in der mitte bis zu acht ein bauer im zentrum hilft deinen figuren solche guten plätze zu erreichen": [
+    568411,
+    595129,
+    4
+  ],
+  "am anfang steht der könig genau dort wo sich bald die wege für türme und damen öffnen mit der rochade bringst du ihn hinter bauern und den turm näher zur mitte prüfe vorher ob der könig im schach steht oder über ein angegriffenes feld müsste": [
+    595129,
+    632022,
+    4
+  ],
+  "zeig mit dem finger vom angreifer bis zu deinem könig ist auf diesem weg platz für einen helfer bei einem springer gibt es keinen solchen weg der springt einfach darüber": [
+    632022,
+    660924,
+    4
+  ],
+  "zwei drohungen aber nur ein zug zur antwort das ist deine chance schau zuerst ob dein springer nach dem sprung selbst geschlagen werden kann dann prüfe ob beide ziele wirklich gleichzeitig in gefahr sind": [
+    660924,
+    693570,
+    4
+  ],
+  "denk dir die vordere figur kurz weg was würde dein läufer dahinter treffen ist es der könig kann die figur die linie nicht einfach verlassen manchmal darf sie aber auf der linie entlangziehen": [
+    693570,
+    721939,
+    4
+  ],
+  "stell dir zwei figuren hintereinander vor die vordere ist so wichtig dass sie ausweichen muss folge ihrem weg mit den augen und prüfe ob sie beim ausweichen die hintere figur noch schützen kann": [
+    721939,
+    751089,
+    4
+  ],
+  "die bauern vor dem könig sind normalerweise seine beschützer hier stehen sie ihm im weg zähle seine ausgänge und prüfe auch ob noch jemand das schach abblocken kann": [
+    751089,
+    775533,
+    4
+  ],
+  "der doppelschritt soll einem bauern nicht erlauben an deinem bauern einfach vorbeizuhuschen stell ihn dir auf dem übersprungenen feld vor dort landest du beim schlagen wartest du einen zug ist die chance vorbei": [
+    775533,
+    807077,
+    4
+  ],
+  "bevor du eine dame wählst schau dir an wo der andere könig steht manchmal erreicht nur ein springer zwei wichtige felder auf einmal vergleiche die drohungen direkt nach der umwandlung": [
+    807077,
+    836339,
+    4
+  ],
+  "hier arbeiten zwei figuren zusammen die erste springt oder zieht zur seite und macht der zweiten freie sicht wenn beide den könig angreifen zählt nur noch wohin er ausweichen kann": [
+    836339,
+    864803,
+    4
+  ],
+  "rechne einmal rückwärts stell deine dame in gedanken schon auf das mattfeld wer könnte sie dort schlagen genau diese figur möchtest du vorher weglocken oder beseitigen": [
+    864803,
+    891989,
+    4
+  ],
+  "zwei könige dürfen nie direkt nebeneinander stehen deshalb kann dein könig eine tür versperren ohne das feld selbst zu betreten wer zuerst zur seite muss öffnet dem anderen oft den weg": [
+    891989,
+    917407,
+    4
+  ],
+  "ein turm vor dem eigenen bauern muss irgendwann platz machen von hinten kann er bei jedem schritt weiterhelfen achte darauf ob der andere turm von der seite schach geben kann": [
+    917407,
+    944437,
+    4
+  ],
+  "ein eingesperrter könig kann hinter seinen eigenen figuren ziemlich sicher aussehen ein springer darf über sie hinwegspringen suche das letzte freie feld und überlege wie du den gegner dazu bringst es selbst zu besetzen": [
+    944437,
+    979801,
+    4
+  ],
+  "schau zuerst auf die felder neben dem könig wenn der springer die ausgänge kontrolliert fehlt nur noch ein freier weg für den turm rechne vor dem opfer nach ob der könig wirklich am rand bleiben muss": [
+    979801,
+    1006778,
+    4
+  ],
+  "der läufer schaut schon früh zum könig während du deine figuren entwickelst das gibt deinem gegner etwas zu bedenken wenn er gut verteidigt nutze die zeit für deine rochade und die mitte": [
+    1006778,
+    1036457,
+    4
+  ],
+  "du kannst einen bauern auch angreifen indem du seinen beschützer bedrohst dein gegner muss dann zwei dinge im auge behalten bevor du tauschst prüfe ob seine dame danach einen bauern zurückgewinnen könnte": [
+    1036457,
+    1068364,
+    4
+  ],
+  "ein früher bauerntausch macht platz für schnelle figuren überlege schon vor dem tausch wer zurücknehmen soll ein springer entwickelt sich dabei eine früh herausgebrachte dame kann leicht zum ziel werden": [
+    1068364,
+    1098920,
+    4
+  ],
+  "stell dir vor schwarz nimmt den angebotenen bauern welches feld gibt er dafür in der mitte auf nutze den platz bevor du dich darum kümmerst deinen bauern wiederzubekommen": [
+    1098920,
+    1125412,
+    4
+  ],
+  "die reihenfolge entscheidet dein läufer möchte vor die bauernkette solange die tür noch offen ist danach können die bauern einander schützen ohne ihn einzusperren": [
+    1125412,
+    1151046,
+    4
+  ],
+  "weiß hat einen bauern in die mitte gestellt du greifst das feld daneben an tauscht weiß dort später kann dein turm auf der frei gewordenen linie druck machen vergiss dabei die sicherheit deines königs nicht": [
+    1151046,
+    1182019,
+    4
+  ],
+  "den bauern ganz vorne zu jagen kostet oft viel zeit schau wer ihn von hinten stützt wenn du diesen helfer angreifst muss weiß plötzlich um die ganze kette kämpfen": [
+    1182019,
+    1205214,
+    4
+  ],
+  "vergleiche den weg deines damenläufers vor und nach dem ersten bauernzug hier kann er noch hinaus nutze das bevor du seine diagonale später mit einem eigenen bauern versperrst": [
+    1205214,
+    1232686,
+    4
+  ],
+  "das bild hilft dir dich an gute plätze für deine figuren zu erinnern schau von den beiden hörnern aus bis zum gegnerischen lager wenn dort schon etwas droht darfst du den aufbau jederzeit unterbrechen": [
+    1232686,
+    1264376,
+    4
+  ],
+  "die langen hörner können gegnerische springer festhalten prüfe jeweils was hinter dem springer steht fehlt dort ein wichtiges ziel darf er oft einfach wegspringen": [
+    1264376,
+    1287411,
+    4
+  ],
+  "die spitzen der mauer halten ein feld für deinen springer frei schau aber auch auf die lücken ein gegnerischer springer könnte sich dort einnisten und dein eigener läufer braucht noch einen ausgang": [
+    1287411,
+    1321992,
+    4
+  ],
+  "deine figuren haben wenig platz aber die bauern decken wichtige felder warte auf den moment in dem ein bauernvorstoß zwei dinge zugleich schafft er soll eine gegnerische figur vertreiben und deinen figuren platz geben": [
+    1321992,
+    1355314,
+    4
+  ],
+  "deine läufer schauen aus der ferne auf die mitte beobachte wo die weißen bauern vorrücken sobald eine diagonale aufgeht kann aus dem ruhigen aufbau ein angriff werden": [
+    1355314,
+    1383173,
+    4
+  ],
+  "sieh dir die schräge linie zu deinem könig an wenn du den zweiten schutzbauern auch noch vorziehst bleibt kein helfer zum dazwischenziehen entwickle lieber eine figur während der schutz noch steht": [
+    1383173,
+    1414564,
+    4
+  ],
+  "der weiße könig kann kaum ausweichen weil ihm die eigenen figuren im weg stehen prüfe die schräge linie bis zum könig wo könnte weiß noch etwas dazwischenstellen": [
+    1414564,
+    1439832,
+    4
+  ],
+  "die frühe dame sieht gefährlich aus bevor du sie jagst suche das feld auf das auch der läufer schaut verteidige zuerst dieses feld und gewinne danach mit einem angriff auf die dame zeit": [
+    1439832,
+    1468935,
+    4
+  ],
+  "ein einzelner angriff auf einen gedeckten bauern reicht selten stell dir vor deine dame hätte ihn schon geschlagen welche zweite figur muss sie dann schützen damit der könig nicht zurückschlagen darf": [
+    1468935,
+    1498291,
+    4
+  ],
+  "eine geschenkte dame ist verdächtig lass sie in gedanken kurz stehen und suche die schachgebote von weiß wenn dein könig in gefahr ist kann der tausch einer kleinen figur viel wertvoller sein": [
+    0,
+    29020,
+    5
+  ],
+  "dein springer steht vor der dame er darf trotzdem ziehen denn dein könig bleibt sicher rechne beide antworten durch was passiert wenn schwarz die dame nimmt und was wenn er lieber den springer schlägt": [
+    29020,
+    59062,
+    5
+  ],
+  "verfolge die beiden wege der schwarzen dame solange sie dort bleibt kann sie auf beiden seiten zurückschlagen mit einem schach bestimmst du welche aufgabe sie zuerst erledigen muss prüfe danach wie weit sie vom zweiten ziel entfernt ist": [
+    59062,
+    96469,
+    5
+  ],
+  "dein springer hätte gern eine gabel aber der könig steht noch falsch suche zuerst das feld für die gabel und gehe in gedanken einen sprung zurück wo müsste der könig stehen damit das klappt": [
+    96469,
+    126925,
+    5
+  ],
+  "ein verteidiger kann auf zwei figuren gleichzeitig aufpassen ob er auch beide retten kann zeigt sich nach dem ersten tausch prüfe ob er von seinem neuen feld noch rechtzeitig zum zweiten ziel kommt": [
+    126925,
+    155399,
+    5
+  ],
+  "du siehst einen turm den du nehmen kannst halt kurz inne kannst du vorher etwas mit schach erobern das lohnt sich nur wenn der turm nach der antwort immer noch zu haben ist": [
+    155399,
+    182564,
+    5
+  ],
+  "manchmal steht dein bester helfer genau im weg ziehst du ihn einfach zur seite kann der gegner seine dame retten ziehst du ihn mit einer drohung weg muss er sich zuerst um den könig kümmern": [
+    182564,
+    209257,
+    5
+  ],
+  "schau vom standort der dame durch den weißen könig hindurch auf dieser linie suchst du ein feld für deinen turm rechne auch nach ob der könig beim ausweichen nahe genug an seiner dame bleiben kann": [
+    209257,
+    239275,
+    5
+  ],
+  "deine läufer schauen schräg auf den könig einer bewacht die ausgänge der andere braucht noch eine offene diagonale finde den bauern der im weg steht und gib ihm einen guten grund seinen platz zu verlassen": [
+    239275,
+    270701,
+    5
+  ],
+  "ein bauer kann zwei springer gleichzeitig angreifen wenn sie auf passenden feldern stehen überlege wo der andere springer nach einem tausch landen würde vorsicht ein schach kann ihm zeit zur flucht verschaffen": [
+    270701,
+    301646,
+    5
+  ],
+  "der läufer gibt schach sobald der turm wegzieht kehrt der turm mit schach zurück beginnt das spiel von vorn prüfe vor jedem neuen durchgang ob dein läufer noch sicher steht": [
+    301646,
+    328240,
+    5
+  ],
+  "ein turm bewacht die reihe hinter dem könig sein partner gibt von der seite schach dann tauschen die beiden ihre aufgaben kommt der könig einem turm zu nahe musst du zuerst abstand schaffen": [
+    328240,
+    354399,
+    5
+  ],
+  "stell dir den springer schon auf seinem wunschfeld vor prüfe die bauern rechts und links davon sind sie an ihm vorbeigelaufen können sie ihn dort nie mehr angreifen jetzt fehlt nur noch ein eigener bauer als rückhalt": [
+    354399,
+    385784,
+    5
+  ],
+  "schau auf die farbe der felder auf denen deine bauern stehen blockieren sie den läufer reicht manchmal ein einziger schritt suche einen bauernzug der zugleich den weg öffnet und einen freund in der mitte deckt": [
+    385784,
+    419548,
+    5
+  ],
+  "folge der freien linie bis ins gegnerische lager wo könnte dein turm seitlich gleich mehrere bauern erreichen wenn du zwei türme zur wahl hast prüfe welcher an seinem alten platz weniger gebraucht wird": [
+    419548,
+    450439,
+    5
+  ],
+  "bauern können geradeaus laufen aber nur schräg schlagen direkt vor dem bauern ist der springer deshalb vor ihm sicher von dort aus kann er über den bauern hinweg andere felder angreifen": [
+    450439,
+    477539,
+    5
+  ],
+  "kein nachbarbauer kann dem isolierten bauern helfen jede figur die ihn bewachen muss fehlt dem gegner anderswo hindere ihn am vorrücken und überlege dann wie du einen zweiten angreifer heranführst": [
+    477539,
+    511670,
+    5
+  ],
+  "der vordere bauer wirkt stark weil der nächste ihn deckt greifst du den hinteren an muss vielleicht ein weiterer bauer seinen platz verlassen schau nach dem tausch genau hin wer deckt die kette jetzt noch": [
+    511670,
+    543132,
+    5
+  ],
+  "ein bauer gewinnt raum wenn er dem gegner gute felder wegnimmt schau vor dem vorstoß auf beide nachbarbauern können sie ihn am neuen platz schützen dann kannst du die gewonnene zeit zur entwicklung nutzen": [
+    543132,
+    578255,
+    5
+  ],
+  "ein läufer bleibt sein ganzes leben auf derselben feldfarbe zusammen erreichen die beiden fast das ganze brett solange keine bauern im weg stehen suche einen tausch der gleich mehrere wege öffnet": [
+    578255,
+    611280,
+    5
+  ],
+  "zähle für jede deiner figuren wie viele nützliche felder sie erreichen kann beim randspringer lohnt sich ein kleiner umweg such dir erst sein wunschfeld und plane von dort aus rückwärts": [
+    611280,
+    642263,
+    5
+  ],
+  "einen einzelnen bauern kann ein turm gut bewachen zwei weit entfernte bauern machen ihm die arbeit schwer greife beide an und beobachte für welchen sich der verteidiger entscheidet dann wechselst du das ziel": [
+    642263,
+    673493,
+    5
+  ],
+  "dieses opfer lebt von der reihenfolge der läufer lockt den könig der springer gibt schach und räumt der dame den weg rechne vor dem ersten zug nach ob jeder helfer rechtzeitig ankommt der könig darf das geschenk auch ablehnen": [
+    673493,
+    710834,
+    5
+  ],
+  "für ein matt muss deine dame manchmal direkt neben den könig suche einen platz den schon ein eigener bauer bewacht dann prüfe jedes freie nachbarfeld des königs und jeden möglichen rückschlag": [
+    710834,
+    740973,
+    5
+  ],
+  "auf der ersten reihe steht der eigene könig dem turm im weg eine etage weiter oben kann der turm einen umweg machen suche eine freie reihe von der aus du direkt vor die gegnerischen bauern kommst": [
+    740973,
+    770850,
+    5
+  ],
+  "stell die dame vor den läufer sodass beide dasselbe ziel sehen was passiert wenn der gegner einen bauern dazwischenstellt schau auf das feld das der bauer gerade verlassen hat dort kann sich ein zweiter weg öffnen": [
+    770850,
+    801095,
+    5
+  ],
+  "beide könige stehen auf verschiedenen seiten jetzt beginnt ein wettlauf zähle für beide seiten die züge bis ein turm eine offene linie bekommt ein unnötiger bauernzug kann den entscheidenden unterschied machen": [
+    801095,
+    835934,
+    5
+  ],
+  "der erste turm darf geschlagen werden wenn der zweite sofort nachrückt decke in gedanken die beiden vorderen türme mit den händen ab wer beherrscht danach die grundreihe": [
+    835934,
+    859563,
+    5
+  ],
+  "die dame ist bedroht bevor du sie zurückziehst schau dir an was der angreifende springer noch bewacht fällt dieser verteidiger kann dein angriff die verlorenen punkte für den turm mehr als aufwiegen": [
+    859563,
+    889111,
+    5
+  ],
+  "der könig hat in der ecke nur drei nachbarfelder dein turm kann zwei davon kontrollieren für den rest brauchst du einen springer der gleichzeitig den turm vor dem könig schützt": [
+    889111,
+    914260,
+    5
+  ],
+  "dein turm ist weit weg und der gegner steht vor der grundreihe stell dir sein nächstes schach vor welcher deiner bauern muss einen schritt machen damit dein könig dann ein sicheres feld hat": [
+    914260,
+    939676,
+    5
+  ],
+  "dein turm ist angegriffen du könntest ihn in sicherheit bringen vielleicht kann er aber mit schach nach vorn fliehen schau welche deiner figuren ihn auf diesem weg von hinten unterstützt": [
+    939676,
+    965867,
+    5
+  ],
+  "stell dir dieselbe stellung einmal mit weiß und einmal mit schwarz am zug vor wer muss platz machen wenn dein könig schon gut steht kann ein bauernzug genügen um die entscheidung dem gegner zu überlassen": [
+    965867,
+    999097,
+    5
+  ],
+  "du möchtest dieselbe stellung noch einmal erreichen diesmal mit dem gegner am zug dein könig nimmt einen dreieckigen umweg beobachte ob der andere könig wirklich zurückkehrt oder dir schon vorher einen weg öffnet": [
+    999097,
+    1036473,
+    5
+  ],
+  "zähle wie viele schritte der bauer noch bis zur dame braucht genau so breit ist sein quadrat der könig darf diagonal laufen und so gleichzeitig näher an den bauern und an die letzte reihe kommen": [
+    1036473,
+    1065102,
+    5
+  ],
+  "auf jeder seite stehen drei bauern trotzdem kann einer durchbrechen stell dir vor ein schwarzer bauer schlägt schräg auf welcher linie fehlt er jetzt lenke auch seinen nachbarn ab bevor du dort losläufst": [
+    1065102,
+    1097506,
+    5
+  ],
+  "dein bauer ist fast am ziel aber dein könig steht ihm im weg sobald der könig herauskommt wird er mit schachs verfolgt stell deinen turm vorher so auf dass er sich später zwischen könig und fremden turm schieben kann": [
+    1097506,
+    1129270,
+    5
+  ],
+  "dein könig steht schon vor dem bauern dein turm hält den anderen könig auf abstand warte bis der bauer selbst vorrückt dann fehlt seinem könig der schutz vor den schachs die du von hinten geben kannst": [
+    1129270,
+    1157475,
+    5
+  ],
+  "vergleiche die farbe des läuferfeldes mit der ecke vor dem randbauern sind die farben verschieden hat der läufer dort keinen zugriff erreichst du die ecke rechtzeitig kann sogar ein einzelner könig die partie retten": [
+    1157475,
+    1186545,
+    5
+  ],
+  "stell dir die felder zwischen den königen als schritte vor bleibt nach jedem zugpaar eine ungerade zahl freier felder muss der gegner zuerst ausweichen achte auf bauernzüge mit denen er zeit gewinnen könnte": [
+    1186545,
+    1223289,
+    5
+  ],
+  "der gegnerische könig möchte zum freibauern laufen dein turm kann ihm eine ganze linie verbieten sobald der weg abgeschnitten ist hat dein eigener könig zeit den bauern zu begleiten": [
+    1223289,
+    1251705,
+    5
+  ],
+  "stelle dir das brett ohne türme vor auf welchem feld landet der gegnerische könig nach dem rückschlag zähle seine schritte bis zum bauern erst wenn dein könig den weg sichern kann lohnt sich der tausch": [
+    1251705,
+    1282361,
+    5
+  ],
+  "gib schwarz in gedanken einen zusätzlichen zug wo würde sein springer am meisten stören wenn dein bauernzug dieses feld bewacht prüfe noch ob dein eigener springer dann einen anderen guten weg ins spiel hat": [
+    1282361,
+    1313295,
+    5
+  ],
+  "deinem gegner gehört ein ganzer turm mehr du brauchst ihn gar nicht zurückzugewinnen wenn sein könig nie zur ruhe kommt suche zwei sichere felder für deine dame und prüfe ob der könig aus der schleife ausbrechen kann": [
+    1313295,
+    1345334,
+    5
+  ],
+  "dein könig steht nicht im schach kann aber nirgends hin nur dein turm hält die partie noch am laufen wenn der gegner ihn nimmt und kein zug mehr übrig bleibt ist die partie sofort remis was wenn er ihn stehen lässt": [
+    1345334,
+    1377612,
+    5
+  ],
+  "eine dame kann gerade und schräg ziehen hier würde gerade die zusätzliche diagonale dem könig den letzten ausweg nehmen überlege welche figur die letzte reihe beherrscht und genau ein fluchtfeld offen lässt": [
+    1377612,
+    1412736,
+    5
+  ],
+  "beide bauern sind fast am ziel entscheidend ist ob der andere könig nach deiner umwandlung ausweichen muss dieser eine extrazug kann reichen um mit der neuen dame noch den anderen bauern aufzuhalten": [
+    1412736,
+    1442309,
+    5
+  ],
+  "rechne beim damentausch einen zug weiter welche figur muss zurücknehmen während der andere turm damit beschäftigt ist kannst du vielleicht schon die nächste offene linie besetzen": [
+    1442309,
+    1467653,
+    5
+  ],
+  "deine bauern können beim ersten zug ein oder zwei felder gehen mit zwei kleinen schritten kannst du den gegner zweimal zum ziehen zwingen überlege wann du diesen zusätzlichen wartezug brauchen könntest": [
+    1467653,
+    1498812,
+    5
+  ],
+  "der springer am rand hat nur wenige ausgänge gehe sie vor deinem zug einzeln durch welche sind besetzt welche werden von deinen bauern bewacht und wohin könnte er mit einer eigenen drohung entkommen": [
+    0,
+    31643,
+    6
+  ],
+  "manchmal ist der wertvollste bauer derjenige der am weitesten weg steht läuft der könig zu ihm hinüber fehlt er bei seinen eigenen bauern vergleiche beide wege bevor du entscheidest wie weit dein bauer laufen soll": [
+    31643,
+    63409,
+    6
+  ],
+  "du brauchst kein sofortiges schach wenn du dem könig alle ausgänge nehmen kannst wichtig ist hier der gegnerische bauer solange er ziehen kann ist der eingesperrte könig noch nicht patt": [
+    63409,
+    92412,
+    6
+  ]
+}

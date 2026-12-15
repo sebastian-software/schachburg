@@ -259,3 +259,27 @@ button .symbol { pointer-events: none; flex: none; vertical-align: middle; }
 .member strong .symbol, #route strong .symbol { width: 16px; height: 16px; }
 #route strong { display: flex; }
 #route strong .won svg { fill: currentColor; }
+
+/* Gold follows the action that moves the game forward. */
+#guest {
+  background: var(--control, #263a61);
+}
+#addPlayer, nav #kids {
+  color: white;
+  border: 1px solid var(--edge);
+  background: var(--control, #263a61);
+}
+nav #kids svg, nav #school svg { color: var(--gold); }
+nav #school { color: white; }
+@media (max-width: 800px), (max-height: 540px) and (max-width: 1024px) {
+  header nav :is(#kids,#school) span { display: inline; }
+  header nav :is(#kids,#school) { gap: 5px; font-size: .9rem; }
+  header nav :is(#kids,#school) svg { width: 21px; }
+  #study:has(.teaching) { align-content: center; }
+  #study:has(.teaching) > button, #study .pair button { font-size: .96rem; }
+  #study:has(.teaching) > button { max-height: 48px; }
+}
+@media (max-width: 365px) {
+  header nav :is(#kids,#school) { flex-direction: column; gap: 0; font-size: .74rem; }
+  header nav :is(#kids,#school) svg { height: 20px; }
+}

@@ -86,11 +86,12 @@ for (const engine of [webkit, chromium]) {
     await p.evaluate(() => document.documentElement.classList.remove("sim"));
     await p.setViewportSize({ width: 393, height: 659 });
     assert.equal(await p.locator("header h1, button.level").count(), 0);
-    assert.equal(await p.locator("nav button").count(), 6);
+    assert.equal(await p.locator("nav button").count(), 5);
     assert.ok((await p.locator("#board button").first().boundingBox()).width >= 44);
     await tap(".level");
     assert.equal(await p.locator("dialog[open]").count(), 0);
-    for (const id of ["new", "style", "profiles"]) {
+    for (const id of ["new", "designs", "profiles"]) {
+      if (id === "designs") await tap("#gear");
       await tap("#" + id);
       await checkTargets(id);
       if (id === "new") { await tap("#guest"); await checkTargets("setup"); }

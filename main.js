@@ -14,19 +14,18 @@ import { narrator } from "./narrator.js";
 import { bindOffline } from "./offline.js";
 import { gameAudio } from "./soundtrack.js";
 import { identifyOpening } from "./openings.js";
-import { chapters, guide, topics, gameTopic, reviewTopic } from "./practice.js";
+import { explanations } from "./explanations.js";
+import { chapters, strategy, guide, topics, gameTopic, reviewTopic } from "./practice.js";
 import "@fontsource/fredoka/latin-600.css";
 import "@fontsource/nunito/latin-700.css";
 import "@fontsource/nunito/latin-800.css";
 import {
   createIcons,
   Map as MapIcon,
-  Palette,
   Settings,
   Volume2,
   VolumeX,
   Undo2,
-  RefreshCw,
   ScrollText,
   Lightbulb,
   Swords,
@@ -52,12 +51,10 @@ const icons = () =>
     nameAttr: "data-icon",
     icons: {
       Map: MapIcon,
-      Palette,
       Settings,
       Volume2,
       VolumeX,
       Undo2,
-      RefreshCw,
       ScrollText,
       Lightbulb,
       Swords,
@@ -107,12 +104,54 @@ function logTopic(key) {
   recent = [key, ...recent].slice(0, 5);
   logged = true;
 }
+function bindStrategy(c, auto = prefs.narrate) {
+  const button = $("#listenStrategy");
+  const idle = button.innerHTML;
+  let playing = false;
+  function reset() {
+    playing = false;
+    button.innerHTML = idle;
+  }
+  function stop() {
+    if (playing) voice.stop();
+    reset();
+    document.removeEventListener("visibilitychange", hidden);
+    dialog.removeEventListener("close", stop);
+  }
+  button.onclick = () => {
+    if (playing) {
+      voice.stop();
+      reset();
+      return;
+    }
+    if (!prefs.sound) {
+      button.textContent = "Bitte erst den Ton einschalten";
+      return;
+    }
+    matchVoice.cancel();
+    playing = true;
+    button.innerHTML = icon("VolumeX") + "Stopp";
+    const text = [c.rule, explanations[c.key], c.course == null ? c.example : c.ask].filter(Boolean).join(" ");
+    voice.play(null, text, ok => {
+      reset();
+      if (!ok) button.textContent = "Ton nicht verfügbar · Erneut versuchen";
+    });
+  };
+  function hidden() {
+    if (document.hidden) reset();
+  }
+  document.addEventListener("visibilitychange", hidden);
+  dialog.addEventListener("close", stop);
+  if (auto && prefs.sound) button.click();
+  return stop;
+}
 function openGuide(chapter) {
+  voice.stop();
   guide(modal, current().name, recent, learned, baseline(), (i) => {
     dialog.close();
     if (!study) openSchool(false, i);
     else study.chapter(i);
-  }, chapter);
+  }, chapter, bindStrategy);
 }
 function openSchool(reviewNow = false, chapter) {
   pauseClock();
@@ -123,6 +162,10 @@ function openSchool(reviewNow = false, chapter) {
     stars: current().stars,
     personal: chapters,
     openGuide,
+    explainStrategy(c) {
+      modal(c.title, `<div class="guidePage">${strategy(c)}<p>${c.course == null ? c.example : c.ask}</p></div>`,
+        () => bindStrategy(c, true));
+    },
     mastered(key) {
       if (!learned.includes(key)) {
         learned.push(key);
@@ -148,6 +191,7 @@ function openSchool(reviewNow = false, chapter) {
       draw();
     },
     exit() {
+      voice.stop();
       study = null;
       selected = null;
       render();
@@ -285,6 +329,7 @@ $("#kids").onclick = () => {
       draw();
     },
     exit() {
+      voice.stop();
       study = null;
       selected = null;
       render();
@@ -1022,10 +1067,6 @@ $("#undo").onclick = () => {
   }
   render();
 };
-$("#flip").onclick = () => {
-  prefs.flip = !prefs.flip;
-  render();
-};
 $("#sound").onclick = () => {
   prefs.sound = !prefs.sound;
   if (!prefs.sound) {
@@ -1266,7 +1307,7 @@ function setup() {
   );
 }
 $("#new").onclick = () => picker.newGame();
-$("#style").onclick = () =>
+const designs = () =>
   modal(
     "Brett und Figuren",
     '<div id="looks"><button id="aurora">' + icon("Sparkles") + 'Glitzerreich</button><button id="matchDay">' + icon("Ball") + 'Anpfiff</button><button id="monkeys">' + animal(8) + 'Affenbande</button><button id="friends">' + icon("Castle") + 'Burgfreunde</button><button id="festival">' + icon("Rainbow") + 'Farbenfest</button></div><div id="sample"></div><small id="tryGesture">Tippe eine Figur an, um sie in Bewegung zu sehen.</small>' +
@@ -1346,8 +1387,11 @@ $("#style").onclick = () =>
 $("#gear").onclick = () =>
   modal(
     "Einstellungen",
-    '<button id="designs">Brett und Figuren<br><small>Glitzerreich · Affenbande · Anpfiff · Farbenfest</small></button><button id="manage">Familienprofile</button>' +
-      '<section class="offline"><strong id="offlineState" role="status"></strong><button class="quiet" id="offlineRetry" type="button" hidden>Erneut laden</button><small id="appVersion"></small><small id="updateStatus" role="status"></small><button type="button" class="quiet" id="updateApp" hidden>Auf Updates prüfen</button></section>' +
+    `<div class="settingsLinks">
+       <button class="quiet" id="designs">${icon("Palette")}Brett und Figuren${icon("ChevronRight")}</button>
+       <button class="quiet" id="flip">${icon("RefreshCw")}Brett drehen</button>
+       <button class="quiet" id="manage">${icon("UserRound")}Familienprofile${icon("ChevronRight")}</button>
+     </div>` +
       `<section class="mixer">
         <label><input id="volume" type="checkbox" ${prefs.sound ? "checked" : ""}> Ton an</label>
         ${speechOptions("speechMode", prefs.tutor)}
@@ -1363,11 +1407,17 @@ $("#gear").onclick = () =>
         <small>Wenn du die Dame schlägst oder mattsetzt.</small>
         </fieldset>
       </section>` +
+      '<section class="offline"><strong id="offlineState" role="status"></strong><button class="quiet" id="offlineRetry" type="button" hidden>Erneut laden</button><small id="appVersion"></small><small id="updateStatus" role="status"></small><button type="button" class="quiet" id="updateApp" hidden>Auf Updates prüfen</button></section>' +
       '<details class="install"><summary>Auf dem iPhone installieren</summary><p>Tippe in Safari auf „Teilen“ und dann auf „Zu Home-Bildschirm hinzufügen“. Aktiviere „Als Web-App öffnen“ und tippe auf „Hinzufügen“.</p></details>' +
       '<p>Die Partie wird auf diesem Gerät gespeichert.</p><small>Schachregeln mit chess.js · <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js 19</a> · <a href="./Copying.txt">GPLv3</a> · <a href="./stockfish-source.tar.gz" download>Engine-Quellcode</a> · <a href="./nn-61e7af4bb97d.nnue" download>Netz</a> · <a href="./Licenses.txt">Lizenzen</a> · <a href="https://github.com/sebastian-software/schachburg">GitHub</a></small>',
     () => {
       bindOffline();
-      $("#designs").onclick = () => $("#style").click();
+      $("#designs").onclick = designs;
+      $("#flip").onclick = () => {
+        prefs.flip = !prefs.flip;
+        dialog.close();
+        render();
+      };
       $("#manage").onclick = family.menu;
       $("#speechMode").onchange = (e) => {
         setSpeech(e.target.value);

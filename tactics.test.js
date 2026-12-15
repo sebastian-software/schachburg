@@ -88,5 +88,5 @@ test("Sterne werden nur einmal vergeben, Hilfen führen zur Wiederholung", () =>
 test("Zu jedem Sprechtext gehört ein Offline-Clip", () => {
   const texts = JSON.parse(readFileSync("hugo.json"));
   for (const key of Object.keys(texts))
-    assert.ok(readFileSync("public/hugo-" + key + ".mp3").length > 3000, key);
+    assert.ok(readFileSync("public/hugo-" + key + ".ogg").includes("OpusHead"), key);
 });

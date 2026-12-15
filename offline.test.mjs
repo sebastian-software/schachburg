@@ -11,7 +11,7 @@ const types = {
   ".wasm": "application/wasm",
   ".css": "text/css",
   ".svg": "image/svg+xml",
-  ".mp3": "audio/mpeg",
+  ".ogg": "audio/ogg",
   ".png": "image/png",
   ".webmanifest": "application/manifest+json",
 };
@@ -168,7 +168,7 @@ for (const engine of [chromium, webkit]) {
     );
     console.log("cold start");
     const range = await p.evaluate(async () => {
-      const r = await fetch("./wood.mp3", { headers: { Range: "bytes=0-1" } });
+      const r = await fetch("./wood.ogg", { headers: { Range: "bytes=0-1" } });
       return [r.status, (await r.arrayBuffer()).byteLength];
     });
     assert.deepEqual(range, [206, 2]);
@@ -177,12 +177,13 @@ for (const engine of [chromium, webkit]) {
     await p.waitForFunction(() => window.player.currentTime > 0.3);
     await p.click("form button");
     for (const theme of ["jungle", "stadium", "lake", "moss"]) {
-      await p.click("#style");
+      await p.click("#gear");
+      await p.click("#designs");
       await p.selectOption("#theme", theme);
       await p.click("#doneStyle");
       await p.waitForFunction(
         (theme) =>
-          window.player.currentSrc.endsWith(theme + ".mp3") &&
+          window.player.currentSrc.endsWith(theme + ".ogg") &&
           window.player.currentTime > 0.15,
         theme,
       );
@@ -224,7 +225,7 @@ for (const engine of [chromium, webkit]) {
         const key = (await caches.keys()).find((k) =>
           k.startsWith("schachburg:"),
         );
-        await (await caches.open(key)).delete("./lake.mp3");
+        await (await caches.open(key)).delete("./lake.ogg");
       });
       await p.click("#gear");
       await p.waitForSelector("#offlineRetry");
@@ -236,7 +237,7 @@ for (const engine of [chromium, webkit]) {
           "Offline bereit",
       );
       assert.ok(
-        await p.evaluate(async () => !!(await caches.match("./lake.mp3"))),
+        await p.evaluate(async () => !!(await caches.match("./lake.ogg"))),
       );
       console.log("Repair OK");
     }

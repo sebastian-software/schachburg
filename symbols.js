@@ -1,12 +1,12 @@
 import {
-  createElement, Map, ArrowRight, RotateCcw, Volume2, VolumeX, Lightbulb,
+  createElement, Map, Palette, RefreshCw, ArrowRight, RotateCcw, Volume2, VolumeX, Lightbulb,
   X, Plus, UserRound, UserRoundPlus, ChevronRight, ChevronLeft, Sparkles,
   Castle, Rainbow, Eye, Shield, Gift, Zap, Crown, Footprints, Banana, Star,
   BrickWall, ArrowLeftRight, Check,
 } from "lucide";
 
 const symbols = {
-  Map, ArrowRight, RotateCcw, Volume2, VolumeX, Lightbulb, X, Plus,
+  Map, Palette, RefreshCw, ArrowRight, RotateCcw, Volume2, VolumeX, Lightbulb, X, Plus,
   UserRound, UserRoundPlus, ChevronRight, ChevronLeft, Sparkles, Castle,
   Rainbow, Eye, Shield, Gift, Zap, Crown, Footprints, Banana, Star, BrickWall,
   ArrowLeftRight, Check,

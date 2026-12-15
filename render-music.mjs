@@ -50,10 +50,10 @@ try {
         "-i",
         "pipe:0",
         "-c:a",
-        "libmp3lame",
+        "libopus",
         "-b:a",
-        "64k",
-        "public/" + theme + ".mp3",
+        "40k",
+        "public/" + theme + ".ogg",
       ],
       { input: Buffer.from(data, "base64") },
     );

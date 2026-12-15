@@ -55,14 +55,16 @@ for (const mobile of [false, true]) {
     await checkLongPress("#board small");
     await checkLongPress("#advice", false);
     await shot("castle");
-    await click("#style");
+    await click("#gear");
+    await click("#designs");
     await shot("teams");
     await click("#aurora");
     await p.reload();
     await p.waitForSelector("#board .magic");
     for (const side of ["w", "b"])
       assert.equal(await p.locator("#board .magic." + side).count(), 16);
-    await click("#style");
+    await click("#gear");
+    await click("#designs");
     assert.match(await p.innerText("#sample"), /Meerjungfrau/);
     await click("#festival");
     await shot("festival");
@@ -70,7 +72,8 @@ for (const mobile of [false, true]) {
     assert.equal(await p.locator("#board .festival.b").count(), 16);
     await p.reload();
     await p.waitForSelector("#board .festival");
-    await click("#style");
+    await click("#gear");
+    await click("#designs");
     assert.equal(await p.inputValue("#pieces"), "festival");
     await click("#friends");
     assert.equal(await p.locator("#board .squire").count(), 16);
@@ -112,7 +115,8 @@ for (const mobile of [false, true]) {
     await click("#matchDay");
     assert.equal(await p.locator(".kit").count(), 32);
     await shot("stadium");
-    await click("#style");
+    await click("#gear");
+    await click("#designs");
     assert.deepEqual(
       (await p.locator("#sample .demo").allTextContents()).map((s) => s.trim()),
       ["Bauer", "Turm", "Springer", "Läufer", "Dame", "König"],
@@ -154,7 +158,8 @@ for (const mobile of [false, true]) {
     await move("d7 d5 e4 d5");
     await p.waitForTimeout(235);
     await shot("kick");
-    await click("#style");
+    await click("#gear");
+    await click("#designs");
     await click("#monkeys");
     await p.reload();
     await p.waitForSelector("#board .animal");
@@ -190,9 +195,11 @@ for (const mobile of [false, true]) {
         if (i === 7) assert.equal(joint, null);
         else assert.ok(joint !== null && Math.abs(joint) < 0.1);
       });
+      await click("#gear");
       await click("#flip");
     }
-    await click("#style");
+    await click("#gear");
+    await click("#designs");
     assert.match(await p.innerText("#sample"), /Gorilla/);
     assert.match(await p.innerText("#sample"), /Schlange/);
     await shot("animals");
@@ -235,7 +242,8 @@ for (const mobile of [false, true]) {
     await move("e7");
     assert.equal(await animating("[data-s=e7] .head"), false);
     await p.emulateMedia({ reducedMotion: "no-preference" });
-    await click("#style");
+    await click("#gear");
+    await click("#designs");
     await click("#friends");
     await click("#new");
     await p.click("#guest");
@@ -255,7 +263,8 @@ for (const mobile of [false, true]) {
     assert.match(await p.innerText("#advice"), /Schachmatt/);
     await shot("warning");
     await click("#confirmMove");
-    await click("#style");
+    await click("#gear");
+    await click("#designs");
     await p.uncheck("#effects");
     await p.selectOption("#pieces", "monkeys");
     await click("#sample [data-role=k]");

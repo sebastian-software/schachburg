@@ -49,6 +49,7 @@ export function school({
   personal,
   remember,
   openGuide,
+  explainStrategy,
   mastered,
   solve,
   moves,
@@ -229,8 +230,12 @@ export function school({
   }
   function paint(flip, selected) {
     const back = button("leave", "Zur Partie");
-    $("#top").innerHTML =
-      '<span class="schoolName">Hugos Schachschule</span>' + back;
+    const topic = items === personal ? items[index]
+      : items === lessons ? personal.find(c => c.line === items[index].line) : null;
+    $("#top").innerHTML = '<span class="schoolName">' +
+      (topic ? button("why", icon("Volume2") + "Hugo erklärt") : "Hugos Schachschule") +
+      "</span>" + back;
+    if (topic) $("#why").onclick = () => explainStrategy(topic);
     $("#leave").onclick = close;
     if (loading) {
       $("#bottom").textContent = "Partieanalyse";

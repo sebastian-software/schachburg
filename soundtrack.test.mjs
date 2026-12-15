@@ -51,7 +51,8 @@ for (const mobile of [false, true]) {
     });
     await p.goto(process.env.GAME_URL || "http://127.0.0.1:4191/");
     await p.click("#guest");
-    await p.click("#style");
+    await p.click("#gear");
+    await p.click("#designs");
     await p.click("#monkeys");
     await p.click("#gear");
     await p.uncheck("#nativeMusic");

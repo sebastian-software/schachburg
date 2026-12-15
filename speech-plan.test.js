@@ -1,3 +1,6 @@
+import { schoolPhrases } from "./school-speech.js";
+import { chapters } from "./practice.js";
+import { explanations } from "./explanations.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -8,15 +11,29 @@ import { planSpeech } from "./speech-plan.js";
 
 const index = JSON.parse(readFileSync("voice-index.json"));
 const speech = (text) => assert.ok(planSpeech(text, index), text);
-test("The voice pack has contiguous playable MP3 frame ranges", () => {
-  const data = readFileSync("public/hugo-coach.bin");
-  let end = 0;
-  for (const [a, b] of Object.values(index)) {
-    assert.equal(a, end);
-    assert.ok(b > a && data[a] === 255 && (data[a + 1] & 224) === 224);
-    end = b;
+const school = JSON.parse(readFileSync("school-index.json"));
+test("All voice banks have contiguous standalone Ogg Opus streams", () => {
+  const banks = new Map();
+  for (const [a, b, bank] of [...Object.values(index), ...Object.values(school)]) {
+    const name = bank == null ? "coach" : "school-" + bank;
+    if (!banks.has(name)) banks.set(name, { end: 0, data: readFileSync("public/hugo-" + name + ".bin") });
+    const pack = banks.get(name);
+    assert.equal(a, pack.end);
+    assert.equal(pack.data.toString("ascii", a, a + 4), "OggS");
+    assert.equal(pack.data.toString("ascii", a + 28, a + 36), "OpusHead");
+    pack.end = b;
   }
-  assert.equal(end, data.length);
+  for (const {end, data} of banks.values()) assert.equal(end, data.length);
+});
+test("Hugo can explain every chapter and read its fixed prompts", () => {
+  const all = { ...index, ...school };
+  for (const text of schoolPhrases) assert.ok(planSpeech(text, all), text);
+  for (const c of chapters) {
+    assert.ok(explanations[c.key]?.length > 80, c.key);
+    assert.ok(planSpeech([c.rule, explanations[c.key], c.course == null ? c.example : c.ask].join(" "), all), c.key);
+    for (const note of c.notes)
+      assert.ok(planSpeech("Gut gefunden! Du bist dran. " + note, all), note);
+  }
 });
 test("Prefer whole sentences, never play part of a missing explanation", () => {
   assert.equal(

@@ -1,3 +1,4 @@
+import { explanations } from "./explanations.js";
 import { academy, courses } from "./academy.js";
 import { icon, patternIcon } from "./symbols.js";
 import { Chess } from "chess.js";
@@ -163,7 +164,12 @@ const prompts = {
 
 const section = c => c.course != null ? "academy" : c.trap ? "traps" : c.pattern ? "patterns" : c.opening ? "openings" : advanced.includes(c) ? "advanced" : "basics";
 const color = c => c.fen.split(" ")[1] === "b" ? "Schwarz" : "Weiß";
-export function guide(modal, name, recent, learned, elo, play, chapter) {
+export function strategy(c) {
+  return `<button id="listenStrategy" class="quiet">${icon("Volume2")}Anhören</button>
+    <p>${c.rule}</p><p>${explanations[c.key]}</p>`;
+}
+
+export function guide(modal, name, recent, learned, elo, play, chapter, bindStrategy) {
   const next = recommend(recent, learned, elo);
   const count = recent.filter((key) => key === next.key).length;
   const why = count && prompts[next.key]
@@ -233,23 +239,25 @@ export function guide(modal, name, recent, learned, elo, play, chapter) {
           const pieces = new Chess(c.fen).board().flat().filter(Boolean);
           const preview = diagram({ pieces, squares: pieces.map(p => p.square), black: color(c) === "Schwarz" });
           modal(c.title, `<div class="guidePage"><h3>${courses[course][0]} · ${color(c)} am Zug</h3>
-            <p>${c.rule}</p>${preview}<p>${c.ask}</p>
+            ${strategy(c)}${preview}<p>${c.ask}</p>
             <small>Du spielst ${(c.line.length+1)/2} ${c.line.length === 1 ? "Zug" : "Züge"}. Hugo zeigt eine mögliche Antwortfolge. Andere Pläne können ebenfalls gut sein.</small></div>
             <button id="tryChapter">Mit ${color(c)} üben</button>
             <button class="quiet" id="contents">Zur Meisterakademie</button>`, () => {
-            document.querySelector("#tryChapter").onclick = () => play(i);
-            document.querySelector("#contents").onclick = () => { list(); group("academy"); };
+            const stop = bindStrategy(c);
+            document.querySelector("#tryChapter").onclick = () => { stop(); play(i); };
+            document.querySelector("#contents").onclick = () => { stop(); list(); group("academy"); };
           });
           return;
         }
-        modal(c.title, `<div class="guidePage"><p>${c.rule}</p>${c.pattern ? `<h3>Zielbild · ${color(c)}</h3>${diagram(c)}` : c.opening ? `<h3>Deine Seite · ${color(c)}</h3>
+        modal(c.title, `<div class="guidePage">${strategy(c)}${c.pattern ? `<h3>Zielbild · ${color(c)}</h3>${diagram(c)}` : c.opening ? `<h3>Deine Seite · ${color(c)}</h3>
             <p class="notation">${c.notation}</p>
             <small>S = Springer · L = Läufer · x = schlägt · O-O = kurze Rochade</small>
             <h3>Worauf du achten kannst</h3>` : "<h3>Am Brett</h3>"}<p>${c.example}</p></div>
           <button id="tryChapter">${c.trap ? (c.failure ? "Abwehren" : "Angreifen") + " mit " + color(c) : "Auf dem Brett ausprobieren"}</button>
           <button class="quiet" id="contents">Zur Kapitelübersicht</button>`, () => {
-          document.querySelector("#tryChapter").onclick = () => play(i);
-          document.querySelector("#contents").onclick = () => { list(); group(section(c)); };
+          const stop = bindStrategy(c);
+          document.querySelector("#tryChapter").onclick = () => { stop(); play(i); };
+          document.querySelector("#contents").onclick = () => { stop(); list(); group(section(c)); };
         });
       };
     });

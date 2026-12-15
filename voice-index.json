@@ -1,1410 +1,1410 @@
 {
   "hallo ich bin hugo erobere mit deinen bauern die mitte": [
     0,
-    23232
+    8131
   ],
   "schachmatt weiß gewinnt": [
-    23232,
-    33984
+    8131,
+    12076
   ],
   "schachmatt schwarz gewinnt": [
-    33984,
-    44928
+    12076,
+    16069
   ],
   "pass auf": [
-    44928,
-    52224
+    16069,
+    18399
   ],
   "auf": [
-    52224,
-    58368
+    18399,
+    20387
   ],
   "schau auf": [
-    58368,
-    65856
+    20387,
+    23052
   ],
   "schau auf das frei gewordene feld": [
-    65856,
-    78528
+    23052,
+    27643
   ],
   "und": [
-    78528,
-    81984
+    27643,
+    28940
   ],
   "vorsicht": [
-    81984,
-    88896
+    28940,
+    31085
   ],
   "in gefahr": [
-    88896,
-    98304
+    31085,
+    34206
   ],
   "schach und gabel": [
-    98304,
-    106752
+    34206,
+    36944
   ],
   "doppelangriff": [
-    106752,
-    113280
+    36944,
+    38962
   ],
   "du greifst": [
-    113280,
-    120384
+    38962,
+    41482
   ],
   "von": [
-    120384,
-    126720
+    41482,
+    43805
   ],
   "greifst du": [
-    126720,
-    133440
+    43805,
+    46224
   ],
   "teamarbeit von": [
-    133440,
-    142272
+    46224,
+    49363
   ],
   "doppelangriff auf": [
-    142272,
-    151104
+    49363,
+    52533
   ],
   "schach von": [
-    151104,
-    159552
+    52533,
+    55610
   ],
   "abzugsschach von": [
-    159552,
-    169344
+    55610,
+    59134
   ],
   "weiß muss sofort reagieren": [
-    169344,
-    181056
+    59134,
+    63023
   ],
   "schwarz muss sofort reagieren": [
-    181056,
-    193536
+    63023,
+    67235
   ],
   "gut gefunden": [
-    193536,
-    201792
+    67235,
+    69954
   ],
   "das ist auch meine idee": [
-    201792,
-    211968
+    69954,
+    73338
   ],
   "auch das ist matt schau dir jetzt meine lösung an": [
-    211968,
-    234816
+    73338,
+    80917
   ],
   "du hast": [
-    234816,
-    239424
+    80917,
+    82669
   ],
   "probiert": [
-    239424,
-    246528
+    82669,
+    84894
   ],
   "nach": [
-    246528,
-    252864
+    84894,
+    86802
   ],
   "kann schwarz mit": [
-    252864,
-    261504
+    86802,
+    89830
   ],
   "kann weiß mit": [
-    261504,
-    268992
+    89830,
+    92619
   ],
   "mattsetzen": [
-    268992,
-    278400
+    92619,
+    95322
   ],
   "zurückschlagen": [
-    278400,
-    287232
+    95322,
+    97945
   ],
   "spiele die variante schritt für schritt ab": [
-    287232,
-    307008
+    97945,
+    104070
   ],
   "finde den nächsten zug": [
-    307008,
-    318528
+    104070,
+    107977
   ],
   "jetzt droht matt": [
-    318528,
-    326976
+    107977,
+    110674
   ],
   "achtung": [
-    326976,
-    332928
+    110674,
+    112533
   ],
   "kann jetzt die dame schlagen": [
-    332928,
-    344640
+    112533,
+    116604
   ],
   "kann jetzt den turm schlagen": [
-    344640,
-    355584
+    116604,
+    120225
   ],
   "kann jetzt den springer schlagen": [
-    355584,
-    368640
+    120225,
+    124823
   ],
   "kann jetzt den läufer schlagen": [
-    368640,
-    381120
+    124823,
+    129054
   ],
   "kann jetzt den bauern schlagen": [
-    381120,
-    394752
+    129054,
+    133854
   ],
   "falls jetzt": [
-    394752,
-    401856
+    133854,
+    136439
   ],
   "stockfish ist nicht verfügbar der klassische gegner übernimmt": [
-    401856,
-    427968
+    136439,
+    145314
   ],
   "bauer von e2 nach e4 damit besetzt du die mitte": [
-    427968,
-    452352
+    145314,
+    153334
   ],
   "bauer von d2 nach d4 damit besetzt du die mitte": [
-    452352,
-    475968
+    153334,
+    161479
   ],
   "bauer von d7 nach d5 damit besetzt du die mitte": [
-    475968,
-    499776
+    161479,
+    169680
   ],
   "bauer von e7 nach e5 damit besetzt du die mitte": [
-    499776,
-    522048
+    169680,
+    177614
   ],
   "springer von g1 nach f3 so bringst du eine figur ins spiel": [
-    522048,
-    552576
+    177614,
+    188466
   ],
   "springer von b1 nach c3 so bringst du eine figur ins spiel": [
-    552576,
-    583488
+    188466,
+    199388
   ],
   "springer von g8 nach f6 so bringst du eine figur ins spiel": [
-    583488,
-    613632
+    199388,
+    210050
   ],
   "springer von b8 nach c6 so bringst du eine figur ins spiel": [
-    613632,
-    644928
+    210050,
+    221002
   ],
   "patt beide seiten spielen unentschieden": [
-    644928,
-    665088
+    221002,
+    227620
   ],
   "remis durch stellungswiederholung": [
-    665088,
-    679104
+    227620,
+    232574
   ],
   "remis die figuren reichen nicht mehr für ein matt": [
-    679104,
-    703872
+    232574,
+    240806
   ],
   "remis nach der 50 züge regel": [
-    703872,
-    718848
+    240806,
+    245900
   ],
   "ich suche einen guten zug für dich": [
-    718848,
-    731712
+    245900,
+    250577
   ],
   "dein gegner denkt nach welche deiner figuren sind geschützt": [
-    731712,
-    757056
+    250577,
+    258987
   ],
   "schach rette deinen könig": [
-    757056,
-    769344
+    258987,
+    263047
   ],
   "bauern ziehen geradeaus und schlagen schräg": [
-    769344,
-    786240
+    263047,
+    268782
   ],
   "zwei felder gerade eins zur seite du kannst sogar über figuren springen": [
-    786240,
-    818112
+    268782,
+    279762
   ],
   "läufer ziehen schräg und bleiben auf ihrer feldfarbe": [
-    818112,
-    837696
+    279762,
+    286602
   ],
   "türme ziehen geradeaus oder zur seite": [
-    837696,
-    853056
+    286602,
+    291944
   ],
   "die dame kann gerade und schräg ziehen": [
-    853056,
-    868032
+    291944,
+    296980
   ],
   "der könig darf nie auf ein bedrohtes feld ziehen": [
-    868032,
-    885696
+    296980,
+    303178
   ],
   "ist angegriffen und ungedeckt kannst du helfen": [
-    885696,
-    905856
+    303178,
+    310273
   ],
   "wurde geschlagen kannst du sicher zurückschlagen": [
-    905856,
-    927936
+    310273,
+    317501
   ],
   "die kurze rochade ist möglich": [
-    927936,
-    942144
+    317501,
+    321824
   ],
   "bring einen springer oder läufer ins spiel": [
-    942144,
-    959040
+    321824,
+    327629
   ],
   "welche felder greift die figur auf": [
-    959040,
-    973248
+    327629,
+    332811
   ],
   "an prüfe das vor deinem zug": [
-    973248,
-    984576
+    332811,
+    336607
   ],
   "das ist schachmatt": [
-    984576,
-    993216
+    336607,
+    339375
   ],
   "so gibst du schach": [
-    993216,
-    1001280
+    339375,
+    341887
   ],
   "damit schlägst du eine figur": [
-    1001280,
-    1012992
+    341887,
+    345850
   ],
   "bei der rochade bringst du den könig in sicherheit": [
-    1012992,
-    1032576
+    345850,
+    352525
   ],
   "damit besetzt du die mitte": [
-    1032576,
-    1042944
+    352525,
+    355788
   ],
   "so bringst du eine figur ins spiel": [
-    1042944,
-    1057344
+    355788,
+    360795
   ],
   "welche felder kontrollierst du danach": [
-    1057344,
-    1070400
+    360795,
+    365195
   ],
   "dein könig steht im schach wie kommst du da raus": [
-    1070400,
-    1092096
+    365195,
+    372477
   ],
   "steht allein kannst du die figur retten oder decken": [
-    1092096,
-    1113984
+    372477,
+    379829
   ],
   "wie kommst du in die mitte": [
-    1113984,
-    1123968
+    379829,
+    383194
   ],
   "du kannst jetzt rochieren": [
-    1123968,
-    1133760
+    383194,
+    386361
   ],
   "welche figur wartet noch hinten": [
-    1133760,
-    1146048
+    386361,
+    390609
   ],
   "was kannst du schlagen": [
-    1146048,
-    1155072
+    390609,
+    393594
   ],
   "schachmatt der könig hat keinen ausweg mehr": [
-    1155072,
-    1173312
+    393594,
+    399836
   ],
   "patt der andere könig hat keinen zug und steht nicht im schach das ist ein remis": [
-    1173312,
-    1210752
+    399836,
+    412412
   ],
   "danach reichen die figuren nicht mehr zum matt das ist ein remis": [
-    1210752,
-    1233984
+    412412,
+    420563
   ],
   "wäre schachmatt findest du schutz": [
-    1233984,
-    1249920
+    420563,
+    425858
   ],
   "kann schlagen": [
-    1249920,
-    1256832
+    425858,
+    428043
   ],
   "der tausch kostet material": [
-    1256832,
-    1270464
+    428043,
+    432781
   ],
   "wer könnte die figur decken": [
-    1270464,
-    1281408
+    432781,
+    436450
   ],
   "gut versteckt dein könig verlässt die mitte und der turm kommt ins spiel": [
-    1281408,
-    1315968
+    436450,
+    448412
   ],
   "an kann der gegner beide retten": [
-    1315968,
-    1331136
+    448412,
+    453509
   ],
   "schach dein gegner muss zuerst seinen könig retten": [
-    1331136,
-    1355136
+    453509,
+    461532
   ],
   "an wie könnte dein gegner die figur schützen": [
-    1355136,
-    1377792
+    461532,
+    468871
   ],
   "deckst du die figur auf": [
-    1377792,
-    1388160
+    468871,
+    472642
   ],
   "du kontrollierst": [
-    1388160,
-    1395840
+    472642,
+    475525
   ],
   "so kämpfst du um die mitte": [
-    1395840,
-    1406016
+    475525,
+    478886
   ],
   "du besetzt die mitte wer hilft deiner figur dort zu bleiben": [
-    1406016,
-    1430592
+    478886,
+    487405
   ],
   "du schlägst eine figur was kann dein gegner als nächstes tun": [
-    1430592,
-    1454016
+    487405,
+    495576
   ],
   "welchen plan hast du auf": [
-    1454016,
-    1465920
+    495576,
+    499718
   ],
   "denk an die mitte deine figuren und deinen könig": [
-    1465920,
-    1486656
+    499718,
+    506829
   ],
   "du hast mattgesetzt findest du den letzten zug noch einmal": [
-    1486656,
-    1511424
+    506829,
+    515340
   ],
   "diesen zug fand auch stockfish stark erinnerst du dich an die idee": [
-    1511424,
-    1534656
+    515340,
+    523433
   ],
   "hier kann der gegner nach deinem zug mattsetzen wie schützt du deinen könig": [
-    1534656,
-    1564800
+    523433,
+    533814
   ],
   "hier ist ein matt möglich mit welchem zug beginnt der angriff": [
-    1564800,
-    1586880
+    533814,
+    541503
   ],
   "hier lohnt sich ein zweiter blick prüfe schachgebote schlagzüge und drohungen": [
-    1586880,
-    1620288
+    541503,
+    552870
   ],
   "hier gibt es eine weitere idee welchen zug würdest du heute spielen": [
-    1620288,
-    1646784
+    552870,
+    561879
   ],
   "geschlagen": [
-    1646784,
-    1653120
+    561879,
+    563907
   ],
   "matt der könig kann weder fliehen noch den angriff abwehren": [
-    1653120,
-    1680000
+    563907,
+    572693
   ],
   "patt kein zug ist möglich aber der könig steht nicht im schach": [
-    1680000,
-    1707648
+    572693,
+    581674
   ],
   "die partie endet remis": [
-    1707648,
-    1717440
+    581674,
+    584917
   ],
   "doppelschach nur ein königszug kann jetzt helfen": [
-    1717440,
-    1738944
+    584917,
+    592151
   ],
   "das schach hat vorrang": [
-    1738944,
-    1750272
+    592151,
+    595844
   ],
   "kann eine antwort beides schützen": [
-    1750272,
-    1763904
+    595844,
+    600505
   ],
   "die rochade bringt den könig aus der mitte und den turm ins spiel": [
-    1763904,
-    1789248
+    600505,
+    609448
   ],
   "ist angegriffen": [
-    1789248,
-    1797504
+    609448,
+    612146
   ],
   "wer deckt die figur": [
-    1797504,
-    1806720
+    612146,
+    615152
   ],
   "keine andere figur deckt sie": [
-    1806720,
-    1818624
+    615152,
+    619176
   ],
   "die figur deckt jetzt": [
-    1818624,
-    1826688
+    619176,
+    622109
   ],
   "dort droht ein schlag": [
-    1826688,
-    1836864
+    622109,
+    625504
   ],
   "von hier aus kontrolliert die figur": [
-    1836864,
-    1852416
+    625504,
+    630971
   ],
   "so kämpft sie um die mitte": [
-    1852416,
-    1862976
+    630971,
+    634482
   ],
   "die figur besetzt ein zentrumfeld wer kann sie dort vertreiben": [
-    1862976,
-    1885056
+    634482,
+    642306
   ],
   "der könig findet auf": [
-    1885056,
-    1892928
+    642306,
+    645217
   ],
   "ein sicheres feld welche felder bleiben ihm zum ausweichen": [
-    1892928,
-    1914816
+    645217,
+    652841
   ],
   "der bauer räumt": [
-    1914816,
-    1923072
+    652841,
+    655925
   ],
   "welche figur kann den freien weg nutzen": [
-    1923072,
-    1938048
+    655925,
+    661057
   ],
   "welche wege sind jetzt offen": [
-    1938048,
-    1949376
+    661057,
+    664834
   ],
   "beendet die partie was fehlt nach dem zug von": [
-    1949376,
-    1966656
+    664834,
+    671038
   ],
   "du schlägst die angreifende figur": [
-    1966656,
-    1980672
+    671038,
+    675878
   ],
   "dein schach zwingt den gegner zu einer anderen antwort": [
-    1980672,
-    2002176
+    675878,
+    683454
   ],
   "damit verhinderst du den angriff": [
-    2002176,
-    2014272
+    683454,
+    687520
   ],
   "ist jetzt nicht mehr möglich": [
-    2014272,
-    2026368
+    687520,
+    690909
   ],
   "der angriff auf": [
-    2026368,
-    2035776
+    690909,
+    694085
   ],
   "trifft jetzt eine weniger wertvolle figur oder geht ins leere": [
-    2035776,
-    2058048
+    694085,
+    701927
   ],
   "kommt hast du eine antwort": [
-    2058048,
-    2067648
+    701927,
+    705109
   ],
   "schlägt zurück": [
-    2067648,
-    2076480
+    705109,
+    707975
   ],
   "bringt den könig in sicherheit": [
-    2076480,
-    2088576
+    707975,
+    712095
   ],
   "blockiert das schach": [
-    2088576,
-    2097984
+    712095,
+    715094
   ],
   "wie kannst du die mattgefahr abwenden": [
-    2097984,
-    2113920
+    715094,
+    720520
   ],
   "ein matt ist möglich wie beginnt dein angriff": [
-    2113920,
-    2131200
+    720520,
+    726514
   ],
   "dein damaliger zug erlaubte einen schlag ohne direkten rückschlag was kannst du besser spielen": [
-    2131200,
-    2167104
+    726514,
+    739620
   ],
   "prüfe schachgebote schlagzüge und drohungen welche idee findest du": [
-    2167104,
-    2200704
+    739620,
+    750747
   ],
   "was greift dein gegner an": [
-    2200704,
-    2212608
+    750747,
+    754848
   ],
   "kannst du sicher zurückschlagen": [
-    2212608,
-    2226432
+    754848,
+    759693
   ],
   "welche figur kannst du verbessern": [
-    2226432,
-    2239296
+    759693,
+    764092
   ],
   "wer kontrolliert die mitte": [
-    2239296,
-    2249472
+    764092,
+    767540
   ],
   "was ist dein plan": [
-    2249472,
-    2257920
+    767540,
+    770361
   ],
   "brauchst du einen tipp": [
-    2257920,
-    2267904
+    770361,
+    773640
   ],
   "was plant dein gegner": [
-    2267904,
-    2277888
+    773640,
+    777005
   ],
   "welche figur braucht hilfe": [
-    2277888,
-    2289216
+    777005,
+    780801
   ],
   "schachmatt du hast gewonnen stark gespielt": [
-    2289216,
-    2309184
+    780801,
+    787668
   ],
   "wow eine springergabel": [
-    2309184,
-    2322048
+    787668,
+    791679
   ],
   "schach und gabel stark": [
-    2322048,
-    2335872
+    791679,
+    796236
   ],
   "gut rochiert": [
-    2335872,
-    2343744
+    796236,
+    798631
   ],
   "da fällt die dame": [
-    2343744,
-    2352384
+    798631,
+    801428
   ],
   "die dame ist weg": [
-    2352384,
-    2360832
+    801428,
+    804155
   ],
   "stark erobert": [
-    2360832,
-    2369088
+    804155,
+    806794
   ],
   "geschafft bauernumwandlung": [
-    2369088,
-    2384256
+    806794,
+    811764
   ],
   "achtung mattgefahr": [
-    2384256,
-    2395584
+    811764,
+    815410
   ],
   "vorsicht deine dame": [
-    2395584,
-    2407104
+    815410,
+    819439
   ],
   "dein turm ist in gefahr": [
-    2407104,
-    2416512
+    819439,
+    822499
   ],
   "pass auf deinen läufer auf": [
-    2416512,
-    2428608
+    822499,
+    826527
   ],
   "vorsicht dein springer": [
-    2428608,
-    2439936
+    826527,
+    829859
   ],
   "schachmatt kopf hoch wir üben zusammen weiter": [
-    2439936,
-    2463168
+    829859,
+    837644
   ],
   "oje eine figur verloren": [
-    2463168,
-    2474112
+    837644,
+    841411
   ],
   "damentausch": [
-    2474112,
-    2481984
+    841411,
+    843901
   ],
   "zwei auf einmal doppelangriff": [
-    2481984,
-    2495808
+    843901,
+    848513
   ],
   "puh gerade noch gerettet": [
-    2495808,
-    2508480
+    848513,
+    852960
   ],
   "im vorbeigehen geschnappt": [
-    2508480,
-    2520000
+    852960,
+    856822
   ],
   "könig und dame was für eine gabel": [
-    2520000,
-    2536704
+    856822,
+    862515
   ],
   "doppelschach": [
-    2536704,
-    2545152
+    862515,
+    865200
   ],
   "ein turm für einen bauern": [
-    2545152,
-    2557440
+    865200,
+    869410
   ],
   "überraschung keine dame": [
-    2557440,
-    2569536
+    869410,
+    873472
   ],
   "du hast auf zeit gewonnen gut gemacht": [
-    2569536,
-    2584896
+    873472,
+    878666
   ],
   "deine zeit ist abgelaufen kopf hoch": [
-    2584896,
-    2601216
+    878666,
+    884400
   ],
   "zeit abgelaufen weiß gewinnt": [
-    2601216,
-    2613888
+    884400,
+    888654
   ],
   "zeit abgelaufen schwarz gewinnt": [
-    2613888,
-    2629440
+    888654,
+    893955
   ],
   "zeit abgelaufen remis der einzelne könig kann nicht mattsetzen": [
-    2629440,
-    2654784
+    893955,
+    902685
   ],
   "dein gegner spielt eine springergabel": [
-    2654784,
-    2669376
+    902685,
+    907754
   ],
   "dein gegner wandelt einen bauern um": [
-    2669376,
-    2684928
+    907754,
+    913246
   ],
   "deine dame wurde geschlagen": [
-    2684928,
-    2696640
+    913246,
+    917208
   ],
   "zieh den bauern vor deinem könig zwei felder vor welche zwei figuren bekommen dadurch platz": [
-    2696640,
-    2733120
+    917208,
+    929907
   ],
   "schau auf die diagonalen der dame und des läufers auf f1": [
-    2733120,
-    2759616
+    929907,
+    939184
   ],
   "jetzt haben dame und läufer freie wege der bauer auf e4 greift außerdem d5 und f5 an": [
-    2759616,
-    2804736
+    939184,
+    955187
   ],
   "schwarz besetzt ebenfalls die mitte wie kannst du den bauern auf e5 angreifen und dabei eine figur ins spiel bringen": [
-    2804736,
-    2850816
+    955187,
+    971224
   ],
   "der springer greift e5 an und räumt g1 für die rochade suche nach zügen die zwei dinge zugleich schaffen": [
-    2850816,
-    2901120
+    971224,
+    988886
   ],
   "bring den weißen könig hinter die bauern auf der rechten seite wie ziehen könig und turm in einem zug": [
-    2901120,
-    2944128
+    988886,
+    1003692
   ],
   "bei der kurzen rochade geht der könig zwei felder in richtung h1": [
-    2944128,
-    2976384
+    1003692,
+    1015058
   ],
   "der könig steht hinter drei bauern der turm ist von h1 nach f1 gesprungen das ist die kurze rochade": [
-    2976384,
-    3025152
+    1015058,
+    1032213
   ],
   "schwarz rochiert lang der turm auf d8 hat jetzt eine freie bahn wie kannst du ihm einen turm entgegenstellen": [
-    3025152,
-    3072000
+    1032213,
+    1048476
   ],
   "beide türme schauen sich auf der offenen d linie an nach einem tausch kann dein turm von a1 zurückschlagen": [
-    3072000,
-    3122880
+    1048476,
+    1065981
   ],
   "kannst du mit einem sprung gleichzeitig den schwarzen könig und den turm angreifen": [
-    3122880,
-    3155904
+    1065981,
+    1077624
   ],
   "suche ein feld von dem der springer sowohl a8 als auch e8 erreicht": [
-    3155904,
-    3187968
+    1077624,
+    1088895
   ],
   "eine gabel der könig steht im schach schwarz muss das schach abwehren und hat keine zeit den turm zu retten": [
-    3187968,
-    3233472
+    1088895,
+    1104603
   ],
   "der könig ist ausgewichen welche figur steht noch in reichweite des springers": [
-    3233472,
-    3264192
+    1104603,
+    1115340
   ],
   "der springer hat den turm gewonnen hier bleibt trotzdem nur ein remis denn könig und springer allein können nicht mattsetzen": [
-    3264192,
-    3320064
+    1115340,
+    1134431
   ],
   "könig und dame stehen in einer reihe wo kann der turm schach geben sodass dahinter die dame wartet": [
-    3320064,
-    3361536
+    1134431,
+    1148704
   ],
   "schau auf die siebte reihe der könig versperrt seiner dame den weg": [
-    3361536,
-    3391296
+    1148704,
+    1158551
   ],
   "der könig steht vor der dame er muss aus der schusslinie dieses muster heißt spieß": [
-    3391296,
-    3425856
+    1158551,
+    1170409
   ],
   "jetzt ist die ganze reihe frei was kann der turm am anderen ende schlagen": [
-    3425856,
-    3455808
+    1170409,
+    1180795
   ],
   "du hast die dame gewonnen wenn zwei wertvolle figuren auf einer linie stehen lohnt sich ein zweiter blick": [
-    3455808,
-    3499968
+    1180795,
+    1195732
   ],
   "die eigenen bauern sperren den schwarzen könig ein findest du das matt in einem zug": [
-    3499968,
-    3531456
+    1195732,
+    1206813
   ],
   "der turm kann die ganze achte reihe kontrollieren": [
-    3531456,
-    3549696
+    1206813,
+    1213664
   ],
   "schachmatt der turm deckt die ganze reihe ab auf f7 g7 und h7 stehen die eigenen bauern darum ist ein fluchtfeld für den könig oft so wichtig": [
-    3549696,
-    3623232
+    1213664,
+    1239283
   ],
   "bauer auf": [
-    3623232,
-    3629760
+    1239283,
+    1241644
   ],
   "bauer von": [
-    3629760,
-    3636480
+    1241644,
+    1244097
   ],
   "könig auf": [
-    3636480,
-    3644160
+    1244097,
+    1246788
   ],
   "könig von": [
-    3644160,
-    3649728
+    1246788,
+    1248882
   ],
   "dame auf": [
-    3649728,
-    3656640
+    1248882,
+    1251322
   ],
   "dame von": [
-    3656640,
-    3664320
+    1251322,
+    1254132
   ],
   "turm auf": [
-    3664320,
-    3672000
+    1254132,
+    1256578
   ],
   "turm von": [
-    3672000,
-    3676992
+    1256578,
+    1258516
   ],
   "läufer auf": [
-    3676992,
-    3682944
+    1258516,
+    1260684
   ],
   "läufer von": [
-    3682944,
-    3690240
+    1260684,
+    1263329
   ],
   "springer auf": [
-    3690240,
-    3696768
+    1263329,
+    1265701
   ],
   "springer von": [
-    3696768,
-    3705024
+    1265701,
+    1268761
   ],
   "zu dame": [
-    3705024,
-    3710400
+    1268761,
+    1270775
   ],
   "der bauer verwandelt sich in eine dame": [
-    3710400,
-    3725760
+    1270775,
+    1276217
   ],
   "zu läufer": [
-    3725760,
-    3731328
+    1276217,
+    1278265
   ],
   "der bauer verwandelt sich in einen läufer": [
-    3731328,
-    3747840
+    1278265,
+    1283730
   ],
   "zu turm": [
-    3747840,
-    3753984
+    1283730,
+    1285988
   ],
   "der bauer verwandelt sich in einen turm": [
-    3753984,
-    3770880
+    1285988,
+    1291768
   ],
   "zu springer": [
-    3770880,
-    3777024
+    1291768,
+    1294072
   ],
   "der bauer verwandelt sich in einen springer": [
-    3777024,
-    3792000
+    1294072,
+    1299202
   ],
   "a1": [
-    3792000,
-    3799296
+    1299202,
+    1301794
   ],
   "nach a1": [
-    3799296,
-    3807936
+    1301794,
+    1304839
   ],
   "a2": [
-    3807936,
-    3816192
+    1304839,
+    1307771
   ],
   "nach a2": [
-    3816192,
-    3824832
+    1307771,
+    1310834
   ],
   "a3": [
-    3824832,
-    3831360
+    1310834,
+    1313222
   ],
   "nach a3": [
-    3831360,
-    3838656
+    1313222,
+    1316006
   ],
   "a4": [
-    3838656,
-    3846528
+    1316006,
+    1318635
   ],
   "nach a4": [
-    3846528,
-    3855360
+    1318635,
+    1321608
   ],
   "a5": [
-    3855360,
-    3862464
+    1321608,
+    1324096
   ],
   "nach a5": [
-    3862464,
-    3868992
+    1324096,
+    1326476
   ],
   "a6": [
-    3868992,
-    3875712
+    1326476,
+    1328896
   ],
   "nach a6": [
-    3875712,
-    3884160
+    1328896,
+    1332041
   ],
   "a7": [
-    3884160,
-    3891072
+    1332041,
+    1334543
   ],
   "nach a7": [
-    3891072,
-    3899136
+    1334543,
+    1337533
   ],
   "a8": [
-    3899136,
-    3908160
+    1337533,
+    1340666
   ],
   "nach a8": [
-    3908160,
-    3916224
+    1340666,
+    1343521
   ],
   "b1": [
-    3916224,
-    3922368
+    1343521,
+    1345800
   ],
   "nach b1": [
-    3922368,
-    3930048
+    1345800,
+    1348607
   ],
   "b2": [
-    3930048,
-    3935040
+    1348607,
+    1350440
   ],
   "nach b2": [
-    3935040,
-    3943872
+    1350440,
+    1353820
   ],
   "b3": [
-    3943872,
-    3951744
+    1353820,
+    1356369
   ],
   "nach b3": [
-    3951744,
-    3959616
+    1356369,
+    1359502
   ],
   "b4": [
-    3959616,
-    3966912
+    1359502,
+    1362217
   ],
   "nach b4": [
-    3966912,
-    3973440
+    1362217,
+    1364635
   ],
   "b5": [
-    3973440,
-    3980928
+    1364635,
+    1366447
   ],
   "nach b5": [
-    3980928,
-    3987648
+    1366447,
+    1368847
   ],
   "b6": [
-    3987648,
-    3993792
+    1368847,
+    1371101
   ],
   "nach b6": [
-    3993792,
-    4001856
+    1371101,
+    1374070
   ],
   "b7": [
-    4001856,
-    4010112
+    1374070,
+    1377070
   ],
   "nach b7": [
-    4010112,
-    4017600
+    1377070,
+    1380372
   ],
   "b8": [
-    4017600,
-    4024128
+    1380372,
+    1382712
   ],
   "nach b8": [
-    4024128,
-    4032576
+    1382712,
+    1385771
   ],
   "c1": [
-    4032576,
-    4041984
+    1385771,
+    1388946
   ],
   "nach c1": [
-    4041984,
-    4049088
+    1388946,
+    1391542
   ],
   "c2": [
-    4049088,
-    4055616
+    1391542,
+    1393868
   ],
   "nach c2": [
-    4055616,
-    4063872
+    1393868,
+    1396702
   ],
   "c3": [
-    4063872,
-    4071552
+    1396702,
+    1399379
   ],
   "nach c3": [
-    4071552,
-    4081728
+    1399379,
+    1403011
   ],
   "c4": [
-    4081728,
-    4089792
+    1403011,
+    1405934
   ],
   "nach c4": [
-    4089792,
-    4098048
+    1405934,
+    1408948
   ],
   "c5": [
-    4098048,
-    4106496
+    1408948,
+    1411712
   ],
   "nach c5": [
-    4106496,
-    4116864
+    1411712,
+    1415207
   ],
   "c6": [
-    4116864,
-    4123968
+    1415207,
+    1417797
   ],
   "nach c6": [
-    4123968,
-    4132800
+    1417797,
+    1420902
   ],
   "c7": [
-    4132800,
-    4140864
+    1420902,
+    1423650
   ],
   "nach c7": [
-    4140864,
-    4148736
+    1423650,
+    1426595
   ],
   "c8": [
-    4148736,
-    4157376
+    1426595,
+    1429731
   ],
   "nach c8": [
-    4157376,
-    4165248
+    1429731,
+    1432589
   ],
   "d1": [
-    4165248,
-    4173888
+    1432589,
+    1435668
   ],
   "nach d1": [
-    4173888,
-    4184064
+    1435668,
+    1439220
   ],
   "d2": [
-    4184064,
-    4191552
+    1439220,
+    1441542
   ],
   "nach d2": [
-    4191552,
-    4201920
+    1441542,
+    1445141
   ],
   "d3": [
-    4201920,
-    4208832
+    1445141,
+    1447615
   ],
   "nach d3": [
-    4208832,
-    4216512
+    1447615,
+    1450380
   ],
   "d4": [
-    4216512,
-    4224000
+    1450380,
+    1452697
   ],
   "nach d4": [
-    4224000,
-    4231296
+    1452697,
+    1455313
   ],
   "d5": [
-    4231296,
-    4239552
+    1455313,
+    1458003
   ],
   "nach d5": [
-    4239552,
-    4249728
+    1458003,
+    1461467
   ],
   "d6": [
-    4249728,
-    4257024
+    1461467,
+    1464013
   ],
   "nach d6": [
-    4257024,
-    4267584
+    1464013,
+    1467602
   ],
   "d7": [
-    4267584,
-    4273728
+    1467602,
+    1469860
   ],
   "nach d7": [
-    4273728,
-    4281216
+    1469860,
+    1472626
   ],
   "d8": [
-    4281216,
-    4287552
+    1472626,
+    1474909
   ],
   "nach d8": [
-    4287552,
-    4295232
+    1474909,
+    1477719
   ],
   "e1": [
-    4295232,
-    4303872
+    1477719,
+    1480650
   ],
   "nach e1": [
-    4303872,
-    4314816
+    1480650,
+    1484415
   ],
   "e2": [
-    4314816,
-    4321728
+    1484415,
+    1486906
   ],
   "nach e2": [
-    4321728,
-    4328448
+    1486906,
+    1489366
   ],
   "e3": [
-    4328448,
-    4335360
+    1489366,
+    1491843
   ],
   "nach e3": [
-    4335360,
-    4344000
+    1491843,
+    1494852
   ],
   "e4": [
-    4344000,
-    4354176
+    1494852,
+    1498383
   ],
   "nach e4": [
-    4354176,
-    4364544
+    1498383,
+    1502031
   ],
   "e5": [
-    4364544,
-    4369728
+    1502031,
+    1503916
   ],
   "nach e5": [
-    4369728,
-    4376832
+    1503916,
+    1506450
   ],
   "e6": [
-    4376832,
-    4385472
+    1506450,
+    1509389
   ],
   "nach e6": [
-    4385472,
-    4393344
+    1509389,
+    1512323
   ],
   "e7": [
-    4393344,
-    4399872
+    1512323,
+    1514738
   ],
   "nach e7": [
-    4399872,
-    4408896
+    1514738,
+    1517661
   ],
   "e8": [
-    4408896,
-    4417920
+    1517661,
+    1520867
   ],
   "nach e8": [
-    4417920,
-    4426176
+    1520867,
+    1523799
   ],
   "f1": [
-    4426176,
-    4432896
+    1523799,
+    1526219
   ],
   "nach f1": [
-    4432896,
-    4440192
+    1526219,
+    1528905
   ],
   "f2": [
-    4440192,
-    4446528
+    1528905,
+    1531606
   ],
   "nach f2": [
-    4446528,
-    4454592
+    1531606,
+    1534482
   ],
   "f3": [
-    4454592,
-    4460736
+    1534482,
+    1536755
   ],
   "nach f3": [
-    4460736,
-    4469568
+    1536755,
+    1539984
   ],
   "f4": [
-    4469568,
-    4477440
+    1539984,
+    1542747
   ],
   "nach f4": [
-    4477440,
-    4486464
+    1542747,
+    1546446
   ],
   "f5": [
-    4486464,
-    4497024
+    1546446,
+    1550014
   ],
   "nach f5": [
-    4497024,
-    4507008
+    1550014,
+    1553500
   ],
   "f6": [
-    4507008,
-    4513536
+    1553500,
+    1555825
   ],
   "nach f6": [
-    4513536,
-    4522368
+    1555825,
+    1558924
   ],
   "f7": [
-    4522368,
-    4530624
+    1558924,
+    1561701
   ],
   "nach f7": [
-    4530624,
-    4538112
+    1561701,
+    1564424
   ],
   "f8": [
-    4538112,
-    4545600
+    1564424,
+    1567073
   ],
   "nach f8": [
-    4545600,
-    4552896
+    1567073,
+    1569595
   ],
   "g1": [
-    4552896,
-    4560576
+    1569595,
+    1572147
   ],
   "nach g1": [
-    4560576,
-    4570560
+    1572147,
+    1575666
   ],
   "g2": [
-    4570560,
-    4577088
+    1575666,
+    1578014
   ],
   "nach g2": [
-    4577088,
-    4583808
+    1578014,
+    1580509
   ],
   "g3": [
-    4583808,
-    4589184
+    1580509,
+    1582440
   ],
   "nach g3": [
-    4589184,
-    4597824
+    1582440,
+    1585617
   ],
   "g4": [
-    4597824,
-    4604160
+    1585617,
+    1587969
   ],
   "nach g4": [
-    4604160,
-    4611648
+    1587969,
+    1590744
   ],
   "g5": [
-    4611648,
-    4620864
+    1590744,
+    1593692
   ],
   "nach g5": [
-    4620864,
-    4630464
+    1593692,
+    1596694
   ],
   "g6": [
-    4630464,
-    4637952
+    1596694,
+    1599238
   ],
   "nach g6": [
-    4637952,
-    4646784
+    1599238,
+    1602356
   ],
   "g7": [
-    4646784,
-    4655040
+    1602356,
+    1604829
   ],
   "nach g7": [
-    4655040,
-    4662336
+    1604829,
+    1607565
   ],
   "g8": [
-    4662336,
-    4669632
+    1607565,
+    1610130
   ],
   "nach g8": [
-    4669632,
-    4677312
+    1610130,
+    1612905
   ],
   "h1": [
-    4677312,
-    4685184
+    1612905,
+    1615594
   ],
   "nach h1": [
-    4685184,
-    4693056
+    1615594,
+    1618492
   ],
   "h2": [
-    4693056,
-    4699776
+    1618492,
+    1620714
   ],
   "nach h2": [
-    4699776,
-    4706496
+    1620714,
+    1623169
   ],
   "h3": [
-    4706496,
-    4712640
+    1623169,
+    1625440
   ],
   "nach h3": [
-    4712640,
-    4719360
+    1625440,
+    1628396
   ],
   "h4": [
-    4719360,
-    4725120
+    1628396,
+    1630608
   ],
   "nach h4": [
-    4725120,
-    4733952
+    1630608,
+    1633127
   ],
   "h5": [
-    4733952,
-    4742592
+    1633127,
+    1636036
   ],
   "nach h5": [
-    4742592,
-    4749504
+    1636036,
+    1638498
   ],
   "h6": [
-    4749504,
-    4757760
+    1638498,
+    1641335
   ],
   "nach h6": [
-    4757760,
-    4766784
+    1641335,
+    1644389
   ],
   "h7": [
-    4766784,
-    4771968
+    1644389,
+    1646363
   ],
   "nach h7": [
-    4771968,
-    4781760
+    1646363,
+    1649671
   ],
   "h8": [
-    4781760,
-    4789632
+    1649671,
+    1652319
   ],
   "nach h8": [
-    4789632,
-    4797696
+    1652319,
+    1655208
   ]
 }

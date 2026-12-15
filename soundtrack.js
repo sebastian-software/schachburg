@@ -203,7 +203,7 @@ export function gameAudio(onState) {
     }
     if (mediaTheme !== settings.theme || player.error) {
       mediaTheme = settings.theme;
-      player.src = "./" + mediaTheme + ".mp3";
+      player.src = "./" + mediaTheme + ".ogg";
       pending = false;
     }
     if (player.paused && !pending) {

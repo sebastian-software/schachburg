@@ -95,7 +95,7 @@ async function partial(response, range) {
   return new Response(bytes.slice(start, end + 1), {
     status: 206,
     headers: {
-      "Content-Type": "audio/mpeg",
+      "Content-Type": "audio/ogg",
       "Accept-Ranges": "bytes",
       "Content-Length": String(end - start + 1),
       "Content-Range": `bytes ${start}-${end}/${size}`,
@@ -110,7 +110,7 @@ async function serve(request, key) {
     await cache.put(key, response.clone()).catch(() => {});
   }
   const range = request.headers.get("Range");
-  if (range && key.endsWith(".mp3")) return partial(response, range);
+  if (range && key.endsWith(".ogg")) return partial(response, range);
   return response;
 }
 self.addEventListener("fetch", (event) => {

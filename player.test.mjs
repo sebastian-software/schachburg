@@ -48,11 +48,12 @@ for (const engine of [webkit, chromium]) {
     await p.waitForFunction(() => window.player.paused);
     await p.tap("#startMusic");
     await p.tap("form button");
-    await p.tap("#style");
+    await p.tap("#gear");
+    await p.tap("#designs");
     await p.tap("#monkeys");
     await p.waitForFunction(
       () =>
-        window.player.currentSrc.endsWith("jungle.mp3") &&
+        window.player.currentSrc.endsWith("jungle.ogg") &&
         window.player.currentTime > 0.4,
     );
     await p.tap("#sound");
