@@ -15,10 +15,10 @@ function bull(long) {
       : "Das ist ein Wunschbild. Wenn Schwarz deinen Bauern auf E4 angreift, prüfe zuerst, ob du ihn decken musst. Nach dem Aufbau kannst du hier kurz rochieren.",
     targets: "d4 e4 c3 f3 " + (long ? "b5 g5" : "c4 f4"),
     setup: "",
-    ask: "Baue den Stierkopf. Beginne mit dem Doppelschritt des Bauern vor deinem König.",
+    ask: "Bauen wir einen Stierkopf! Lass zuerst den Bauern vor deinem König zwei Felder vorlaufen.",
     moves: [
       ["e4", "E4 ist besetzt. Dein Läufer auf F1 hat jetzt Platz."],
-      ["d6", "Schwarz lässt dir Raum. Stelle den zweiten Mittelbauern direkt neben den ersten."],
+      ["d6", "Du hast Platz für einen zweiten Bauern in der Mitte. Stell ihn direkt neben den ersten."],
       ["d4", "D4 und E4 bilden die Mitte des Stierkopfs."],
       ["g6", "Schwarz bereitet den Läuferzug nach G7 vor. Welcher Springer kann von C3 aus E4 decken?"],
       ["Nc3", "Der Springer auf C3 sichert E4."],
@@ -40,7 +40,7 @@ export const patterns = [
     example: "Dein Springer kann später über F3 nach E5 hüpfen. Die Mauer hat aber ein Loch auf E4. Der Läufer auf C1 hat wenig Platz und braucht einen eigenen Plan.",
     targets: "c3 d4 e3 f4",
     setup: "d4 d5 e3 Nf6 Bd3 e6",
-    ask: "Die halbe Mauer steht. Welcher Bauer kann von C3 aus den Bauern D4 stützen?",
+    ask: "Die halbe Mauer steht schon! Welcher Bauer kann von C3 aus D4 schützen?",
     moves: [
       ["c3", "D4 ist jetzt doppelt durch Bauern gedeckt."],
       ["Bd6", "Schwarz entwickelt den Läufer. Welcher Doppelschritt des F-Bauern gibt deiner Mauer eine zweite Spitze?"],
@@ -53,7 +53,7 @@ export const patterns = [
     example: "Weiß hat mehr Platz. Hinter den Stacheln kann Schwarz seine Figuren vorbereiten. Prüfe später, ob ein Vorstoß nach B5 oder D5 sicher ist.",
     targets: "a6 b6 d6 e6",
     setup: "e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nf6 Nc3 d6 Be2",
-    ask: "Du spielst Schwarz. D6 und E6 stehen schon. Welcher Bauernzug kontrolliert B5 vom Brettrand aus?",
+    ask: "Du bist Schwarz. Zwei Stacheln stehen schon auf D6 und E6. Welcher Bauer am Rand kann B5 bewachen?",
     moves: [
       ["a6", "Dein A-Bauer kontrolliert B5. Dort können die weißen Springer jetzt nicht gefahrlos landen."],
       ["O-O", "Weiß rochiert. Rücke den Nachbarn des A-Bauern ein Feld vor. Damit öffnest du B7 für den Läufer."],
@@ -66,7 +66,7 @@ export const patterns = [
     example: "Aus der Deckung kannst du später mit E5 oder D5 die Mitte angreifen. Achte auf weiße Bauern, die weit vorrücken. Du hast wenig Platz zum Ausweichen.",
     targets: "a6 b6 d6 e6 g6 h6 b7 g7 d7 e7",
     setup: "e4 g6 d4 Bg7 Nc3 d6 Nf3 e6 Be2 b6 O-O Bb7 Re1 a6 a4 h6 h3",
-    ask: "Du spielst Schwarz. Die beiden Läufer schauen schon über die langen Diagonalen. Stelle den Springer von B8 hinter den D-Bauern.",
+    ask: "Du bist Schwarz. Deine Läufer sind schon bereit. Wie kommt dein Springer von B8 hinter den D-Bauern?",
     moves: [
       ["Nd7", "Der Springer auf D7 hilft bei einem späteren Vorstoß nach E5."],
       ["Be3", "Weiß entwickelt den Läufer. Bring den zweiten Springer hinter deinen E-Bauern."],

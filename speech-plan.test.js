@@ -32,7 +32,7 @@ test("Hugo can explain every chapter and read its fixed prompts", () => {
     assert.ok(explanations[c.key]?.length > 80, c.key);
     assert.ok(planSpeech([c.rule, explanations[c.key], c.course == null ? c.example : c.ask].join(" "), all), c.key);
     for (const note of c.notes)
-      assert.ok(planSpeech("Gut gefunden! Du bist dran. " + note, all), note);
+      assert.ok(planSpeech("Gut gesehen! Du bist dran. " + note, all), note);
   }
 });
 test("Prefer whole sentences, never play part of a missing explanation", () => {
@@ -54,13 +54,13 @@ test("Hints, game review and exercises have complete spoken variants", () => {
     speech(item.ask);
     const position = new Chess(item.fen);
     speech(label(position.move(item.line[0])) + ". " + item.hint);
-    for (const note of item.notes) speech("Gut gefunden! " + note);
+    for (const note of item.notes) speech("Gut gesehen! " + note);
   }
   for (const text of [
     "Schach und Gabel! Du greifst E8 und A8 an. Kann der Gegner beide retten?",
     "Nach Bauer F2 → F3 kann Schwarz mit Dame D8 → H4 mattsetzen.",
     "Falls jetzt Dame von D8 nach H4 kommt, hast du eine Antwort! Bauer G2 → G3 blockiert das Schach.",
-    "Pass auf! Turm auf B5 ist angegriffen und ungedeckt. Kannst du helfen?",
+    "Pass auf! Turm auf B5 steht allein. Wer kann helfen?",
     "Bauer E7 → E8 (Dame). Das ist Schachmatt!",
   ])
     speech(text);
@@ -251,4 +251,29 @@ test("Only the game result waits for a running comment", () => {
   voice.busy = false;
   voice.next();
   assert.deepEqual(said, ["Matt"]);
+});
+
+test("Hugo has a whole recording for every match comment and can combine school feedback", () => {
+  const comments = JSON.parse(readFileSync("reactions.json"));
+  for (const text of Object.values(comments).flat())
+    assert.equal(planSpeech(text, index)?.length, 1, text);
+  const all = { ...index, ...school };
+  for (const c of chapters) {
+    const position = new Chess(c.fen);
+    for (const [step, lan] of c.line.entries()) {
+      const move = position.move(lan);
+      if (step % 2) continue;
+      const hint = c.course != null ? c.notes[step] : step === 2
+        ? "Schau auf " + lan.slice(0, 2) + "."
+        : c.opening || c.pattern ? c.notes[0] : c.hint;
+      const text = label(move) + ". " + hint;
+      assert.ok(planSpeech(text, all), text);
+    }
+  }
+  for (const text of [
+    "Probier’s mal mit der Figur auf E5.",
+    "Das geht auch! Probier’s mal von C3.",
+    "Versuch’s mal von A1.",
+    "Auf G4 hat dein Gegner zugeschlagen. Kannst du sicher zurückschlagen?",
+  ]) assert.ok(planSpeech(text, all), text);
 });

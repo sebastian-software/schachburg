@@ -3,7 +3,7 @@
 export const explanations = {
   protect: "Stell dir vor, du lässt deinen Gegner noch einmal ziehen. Was würde er sich schnappen? Wenn du eine Figur rettest, schau auch auf das Feld, das sie verlässt. Vielleicht hat sie dort jemanden bewacht.",
   center: "Probier es mit einem Springer. In einer Ecke hat er gerade zwei Ziele, in der Mitte bis zu acht. Ein Bauer im Zentrum hilft deinen Figuren, solche guten Plätze zu erreichen.",
-  castle: "Am Anfang steht der König genau dort, wo sich bald die Wege für Türme und Damen öffnen. Mit der Rochade bringst du ihn hinter Bauern und den Turm näher zur Mitte. Prüfe vorher, ob der König im Schach steht oder über ein angegriffenes Feld müsste.",
+  castle: "Am Anfang steht der König genau dort, wo sich bald die Wege für Türme und Damen öffnen. Mit der Rochade bringst du ihn hinter Bauern und den Turm näher zur Mitte. Der Weg zum Turm muss frei sein. Dein König darf weder im Schach stehen noch über ein angegriffenes Feld ziehen oder dort landen.",
   defend: "Zeig mit dem Finger vom Angreifer bis zu deinem König. Ist auf diesem Weg Platz für einen Helfer? Bei einem Springer gibt es keinen solchen Weg. Der springt einfach darüber.",
   tactics: "Zwei Drohungen, aber nur ein Zug zur Antwort. Das ist deine Chance. Schau zuerst, ob dein Springer nach dem Sprung selbst geschlagen werden kann. Dann prüfe, ob beide Ziele wirklich gleichzeitig in Gefahr sind.",
   pin: "Denk dir die vordere Figur kurz weg. Was würde dein Läufer dahinter treffen? Ist es der König, kann die Figur die Linie nicht einfach verlassen. Manchmal darf sie aber auf der Linie entlangziehen.",

@@ -43,7 +43,7 @@ export function mission(game) {
     };
   if (moves.some((m) => m.isKingsideCastle() || m.isQueensideCastle()))
     return {
-      text: "Du kannst jetzt rochieren.",
+      text: "Wie wär’s mit einer Rochade?",
       squares: ["e" + rank],
     };
   const home = pieces.filter(
@@ -54,7 +54,7 @@ export function mission(game) {
   );
   if (home.length)
     return {
-      text: "Welche Figur wartet noch hinten?",
+      text: "Wer wartet hinten noch auf seinen ersten Zug?",
       squares: home.map((p) => p.square),
     };
   return {
@@ -95,7 +95,7 @@ export function preview(game, lan) {
         mate.from +
         " nach " +
         mate.to +
-        " wäre Schachmatt. Findest du Schutz?",
+        " wäre matt. Wie kannst du das verhindern?",
       [mate.lan],
       true,
     );
@@ -120,7 +120,7 @@ export function preview(game, lan) {
           r.from +
           " kann schlagen. " +
           (back
-            ? "Der Tausch kostet Material."
+            ? "Bei dem Tausch gibst du mehr her, als du bekommst."
             : "Wer könnte die Figur decken?"),
         [r.lan],
         true,
@@ -203,7 +203,7 @@ export function preview(game, lan) {
     );
   if (middle.includes(m.to))
     return info(
-      "Du besetzt die Mitte. Wer hilft deiner Figur, dort zu bleiben?",
+      "Jetzt bist du mittendrin! Wer kann deine Figur dort schützen?",
     );
   if (m.captured)
     return info(
@@ -212,6 +212,6 @@ export function preview(game, lan) {
   return info(
     "Welchen Plan hast du auf " +
       m.to +
-      "? Denk an die Mitte, deine Figuren und deinen König.",
+      "? Schau mal zur Mitte. Wer könnte dir dort helfen?",
   );
 }

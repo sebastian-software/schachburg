@@ -301,7 +301,7 @@ function announceAdvice() {
     threat && Object.keys(names).find((key) => names[key] === threat[1]);
   const short = piece
     ? comments[piece][0]
-    : text.includes("wurde geschlagen")
+    : text.endsWith("Kannst du sicher zurückschlagen?")
       ? "Kannst du sicher zurückschlagen?"
       : text;
   matchVoice.suggest(
@@ -499,12 +499,12 @@ function coach(task) {
   if (plan) return plan.text;
   if (end()) return end();
   if (warning) return warning;
-  if (thinking) return "Ich suche einen guten Zug für dich …";
+  if (thinking) return "Moment, ich schau mal …";
   if (tip) return tip.text;
   if (!player())
-    return "Dein Gegner denkt nach … Welche deiner Figuren sind geschützt?";
+    return "Wir haben kurz Zeit. Wer passt auf deine Figuren auf?";
   if (task) return task.text;
-  if (game.inCheck()) return "Schach! Rette deinen König.";
+  if (game.inCheck()) return "Schach! Wie bringst du deinen König in Sicherheit?";
   if (selected)
     return (
       names[game.get(selected).type] +
@@ -514,14 +514,14 @@ function coach(task) {
       {
         p: "Bauern ziehen geradeaus und schlagen schräg.",
         n: "Zwei Felder gerade, eins zur Seite. Du kannst sogar über Figuren springen!",
-        b: "Läufer ziehen schräg und bleiben auf ihrer Feldfarbe.",
+        b: "Dein Läufer zieht schräg. Schau mal, er bleibt immer auf derselben Farbe!",
         r: "Türme ziehen geradeaus oder zur Seite.",
         q: "Die Dame kann gerade und schräg ziehen.",
-        k: "Der König darf nie auf ein bedrohtes Feld ziehen.",
+        k: "Dein König darf nur dorthin, wo er sicher ist.",
       }[game.get(selected).type]
     );
   const last = history().at(-1);
-  if (!last) return "Hallo! Ich bin Hugo. Erobere mit deinen Bauern die Mitte.";
+  if (!last) return "Hallo, ich bin Hugo! Welcher Bauer darf zuerst in die Mitte?";
   const danger = boardSquares()
     .filter(
       (s) =>
@@ -536,13 +536,13 @@ function coach(task) {
       names[game.get(danger).type] +
       " auf " +
       danger +
-      " ist angegriffen und ungedeckt. Kannst du helfen?"
+      " steht allein. Wer kann helfen?"
     );
   if (last.captured)
     return (
-      "Auf " + last.to + " wurde geschlagen. Kannst du sicher zurückschlagen?"
+      "Auf " + last.to + " hat dein Gegner zugeschlagen. Kannst du sicher zurückschlagen?"
     );
-  if (game.moves().includes("O-O")) return "Die kurze Rochade ist möglich.";
+  if (game.moves().includes("O-O")) return "Wie wär’s mit der kurzen Rochade?";
   const ply = game.history().length;
   if (
     ply === (friend() || game.turn() === "w" ? 2 : 3) &&
@@ -554,12 +554,12 @@ function coach(task) {
           m.from[1] === (game.turn() === "w" ? "1" : "8"),
       )
   )
-    return "Bring einen Springer oder Läufer ins Spiel.";
+    return "Springer oder Läufer? Wen holst du als Nächstes raus?";
   const prompts = [
-    "Was greift dein Gegner an?",
-    "Wer kontrolliert die Mitte?",
-    "Welche Figur kannst du verbessern?",
-    "Was ist dein Plan?",
+    "Was hat dein Gegner im Blick?",
+    "Wer hat in der Mitte mehr zu sagen?",
+    "Welche deiner Figuren hätte gern mehr Platz?",
+    "Was hast du als Nächstes vor?",
   ];
   return prompts[(friend() ? ply : Math.floor(ply / 2)) % prompts.length];
 }
@@ -656,9 +656,9 @@ function render() {
       ? (+prefs.level ? "Stockfish" : levelName())
       : friend() ? colors[c] : "Du";
     const finished = active && end();
-    const status = active
-      ? finished || (game.inCheck() ? "Schach! " : "") + (bot ? "Denkt nach …" : "Am Zug")
-      : "";
+    const status = !active ? "" : finished
+      ? game.isCheckmate() ? "Schachmatt" : "Partie vorbei"
+      : (game.inCheck() ? "Schach! " : "") + (bot ? "Denkt nach …" : "Am Zug");
     $(id).innerHTML =
       `<span class="avatar ${bot ? "bot" : ""}"><i data-icon="${bot ? "Bot" : "UserRound"}"></i></span>` +
       `<span class="playerName">${name}</span>` +

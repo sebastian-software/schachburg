@@ -49,7 +49,7 @@ for (const mobile of [true, false]) {
       for (const [i, lan] of moves.entries()) {
         if (i) await click("#forward");
         await move(lan);
-        assert.match(await page.innerText(".speech p"), /Gut gefunden/);
+        assert.match(await page.innerText(".speech p"), /Gut gesehen/);
       }
       await click("#personal");
       assert.ok(await page.locator("[data-chapter]").filter({hasText:title}).locator("span svg").isVisible());

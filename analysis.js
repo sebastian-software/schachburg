@@ -22,25 +22,25 @@ export const lessons = [
   {
     title: "Die Mitte erobern",
     fen: new Chess().fen(),
-    ask: "Zieh den Bauern vor deinem König zwei Felder vor. Welche zwei Figuren bekommen dadurch Platz?",
-    hint: "Schau auf die Diagonalen der Dame und des Läufers auf f1.",
+    ask: "Zieh den Bauern vor deinem König zwei Felder vor. Wer hat jetzt Platz?",
+    hint: "Schau mal, wer neben deinem König steht. Können Dame und Läufer schon schräg nach vorne ziehen?",
     line: ["e2e4", "e7e5", "g1f3"],
     notes: [
-      "Jetzt haben Dame und Läufer freie Wege. Der Bauer auf e4 greift außerdem d5 und f5 an.",
-      "Schwarz besetzt ebenfalls die Mitte. Wie kannst du den Bauern auf e5 angreifen und dabei eine Figur ins Spiel bringen?",
-      "Der Springer greift e5 an und räumt g1 für die Rochade. Suche nach Zügen, die zwei Dinge zugleich schaffen!",
+      "Siehst du die beiden Wege? Dame und Läufer können jetzt raus. Dein Bauer auf E4 passt auf D5 und F5 auf.",
+      "Schwarz spielt auch in der Mitte. Wen kannst du jetzt rausholen, um den Bauern auf E5 anzugreifen?",
+      "Zwei Dinge auf einmal! Dein Springer greift E5 an und macht G1 für die Rochade frei.",
     ],
     arrows: [["d1h5", "f1a6"], ["e5d4", "e5f4"], ["f3e5"]],
   },
   {
     title: "Der König zieht um",
     fen: "r3k2r/ppp2ppp/8/8/8/8/PPP2PPP/R3K2R w KQkq - 0 1",
-    ask: "Bring den weißen König hinter die Bauern auf der rechten Seite. Wie ziehen König und Turm in einem Zug?",
-    hint: "Bei der kurzen Rochade geht der König zwei Felder in Richtung h1.",
+    ask: "Dein König möchte nach rechts hinter die Bauern. Wie nimmst du den Turm gleich mit?",
+    hint: "Zieh deinen König zwei Felder in Richtung H1. Der Turm kommt von allein mit!",
     line: ["e1g1", "e8c8", "f1d1"],
     notes: [
-      "Der König steht hinter drei Bauern. Der Turm ist von h1 nach f1 gesprungen. Das ist die kurze Rochade.",
-      "Schwarz rochiert lang. Der Turm auf d8 hat jetzt eine freie Bahn. Wie kannst du ihm einen Turm entgegenstellen?",
+      "Schau, dein König steht hinter drei Bauern. Und der Turm ist von H1 nach F1 gehüpft. Das war die kurze Rochade!",
+      "Schwarz hat lang rochiert. Siehst du den Turm auf D8? Welchen deiner Türme kannst du ihm gegenüberstellen?",
       "Beide Türme schauen sich auf der offenen d-Linie an. Nach einem Tausch kann dein Turm von a1 zurückschlagen.",
     ],
     arrows: [["h1f1"], ["d8d1"], ["d1d8", "a1d1"]],
@@ -48,25 +48,25 @@ export const lessons = [
   {
     title: "Die Springergabel",
     fen: "r3k3/8/8/3N4/8/8/8/6K1 w - - 0 1",
-    ask: "Kannst du mit einem Sprung gleichzeitig den schwarzen König und den Turm angreifen?",
-    hint: "Suche ein Feld, von dem der Springer sowohl a8 als auch e8 erreicht.",
+    ask: "Ein Sprung, zwei Ziele! Von wo aus greift dein Springer König und Turm an?",
+    hint: "Von wo aus hüpft dein Springer nach A8 und auch nach E8?",
     line: ["d5c7", "e8d7", "c7a8"],
     notes: [
-      "Eine Gabel! Der König steht im Schach. Schwarz muss das Schach abwehren und hat keine Zeit, den Turm zu retten.",
-      "Der König ist ausgewichen. Welche Figur steht noch in Reichweite des Springers?",
-      "Der Springer hat den Turm gewonnen. Hier bleibt trotzdem nur ein Remis, denn König und Springer allein können nicht mattsetzen.",
+      "Das ist eine Gabel! Schwarz muss erst den König retten. Für den Turm bleibt keine Zeit.",
+      "Der König ist weg. Wen kannst du dir jetzt mit dem Springer schnappen?",
+      "Den Turm hast du! Und siehst du, warum es trotzdem unentschieden ist? König und Springer allein schaffen kein Matt.",
     ],
     arrows: [["c7e8", "c7a8"], ["c7a8"], []],
   },
   {
     title: "Der Spieß",
     fen: "8/4k2q/8/8/8/8/8/R5K1 w - - 0 1",
-    ask: "König und Dame stehen in einer Reihe. Wo kann der Turm Schach geben, sodass dahinter die Dame wartet?",
+    ask: "Schau mal, König und Dame stehen in einer Reihe. Wo gibt dein Turm dem König Schach?",
     hint: "Schau auf die siebte Reihe. Der König versperrt seiner Dame den Weg.",
     line: ["a1a7", "e7e6", "a7h7"],
     notes: [
-      "Der König steht vor der Dame. Er muss aus der Schusslinie. Dieses Muster heißt Spieß.",
-      "Jetzt ist die ganze Reihe frei. Was kann der Turm am anderen Ende schlagen?",
+      "Der König muss zur Seite. Und dahinter wartet die Dame! Diesen Trick nennt man Spieß.",
+      "Jetzt ist der Weg frei. Wen sieht dein Turm am anderen Ende der Reihe?",
       "Du hast die Dame gewonnen! Wenn zwei wertvolle Figuren auf einer Linie stehen, lohnt sich ein zweiter Blick.",
     ],
     arrows: [["a7e7", "e7h7"], ["a7h7"], []],
@@ -74,11 +74,11 @@ export const lessons = [
   {
     title: "Matt auf der Grundreihe",
     fen: "6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1",
-    ask: "Die eigenen Bauern sperren den schwarzen König ein. Findest du das Matt in einem Zug?",
+    ask: "Seine eigenen Bauern stehen dem König im Weg. Schaffst du das Matt in einem Zug?",
     hint: "Der Turm kann die ganze achte Reihe kontrollieren.",
     line: ["e1e8"],
     notes: [
-      "Schachmatt! Der Turm deckt die ganze Reihe ab. Auf f7, g7 und h7 stehen die eigenen Bauern. Darum ist ein Fluchtfeld für den König oft so wichtig.",
+      "Schachmatt! Dein Turm hat die ganze Reihe im Griff. Die drei schwarzen Bauern stehen ihrem König im Weg. Ein einziger freier Ausgang hätte ihn gerettet!",
     ],
     arrows: [["e8h8"]],
   },
@@ -161,16 +161,16 @@ export function review(moves, results, side) {
     const danger = reply?.line[0] && reply.score > 90000 && best.score > -90000;
     const line = best.line;
     const prompt = m.san.endsWith("#")
-      ? "Du hast mattgesetzt! Findest du den letzten Zug noch einmal?"
+      ? "Hier hast du gewonnen! Weißt du noch, wie du mattgesetzt hast?"
       : same
-        ? "Diesen Zug fand auch Stockfish stark. Erinnerst du dich an die Idee?"
+        ? "Dein Zug hat mir gefallen! Was hattest du da vor?"
         : danger
-          ? "Hier kann der Gegner nach deinem Zug mattsetzen. Wie schützt du deinen König?"
+          ? "Hier droht dir ein Matt. Wie könntest du deinen König retten?"
           : best.score > 90000
-            ? "Hier ist ein Matt möglich. Mit welchem Zug beginnt der Angriff?"
+            ? "Du kannst hier mattsetzen! Findest du den ersten Zug?"
             : loss >= 100
-              ? "Hier lohnt sich ein zweiter Blick. Prüfe Schachgebote, Schlagzüge und Drohungen."
-              : "Hier gibt es eine weitere Idee. Welchen Zug würdest du heute spielen?";
+              ? "Schauen wir noch mal zusammen. Kannst du Schach geben, etwas schlagen oder einen Angriff vorbereiten?"
+              : "Ich hab noch eine Idee. Was würdest du jetzt spielen?";
     return [
       {
         fen: m.before,
@@ -232,7 +232,7 @@ export function explain(position, m) {
     );
   else if (position.isDraw()) text.push("Die Partie endet remis.");
   else if (attacks.length > 1)
-    text.push("Doppelschach! Nur ein Königszug kann jetzt helfen.");
+    text.push("Gleich zweimal Schach! Jetzt muss der König selbst ausweichen.");
   else if (targets.length > 1)
     text.push(
       "Doppelangriff auf " +
@@ -281,7 +281,7 @@ export function explain(position, m) {
     if (defended) {
       arrows.push(m.to + defended.square);
       text.push(
-        "Die Figur deckt jetzt " + defended.square + ". Dort droht ein Schlag.",
+        "Die Figur deckt jetzt " + defended.square + ". Dort kann gleich eine Figur fallen.",
       );
     } else if (center.length) {
       arrows.push(...center.map((s) => m.to + s));
@@ -292,7 +292,7 @@ export function explain(position, m) {
       );
     } else if (["e4", "e5", "d4", "d5"].includes(m.to))
       text.push(
-        "Die Figur besetzt ein Zentrumfeld. Wer kann sie dort vertreiben?",
+        "Jetzt steht die Figur mitten auf dem Brett. Wer kann sie da vertreiben?",
       );
     else if (m.piece === "k")
       text.push(

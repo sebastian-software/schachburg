@@ -180,7 +180,7 @@ export function school({
       sound(true);
       select(index, "line", step + 1);
       feedback =
-        study.practice ? "Gut gefunden! " : "Das ist auch meine Idee! ";
+        study.practice ? "Gut gesehen! " : "Genau, so hätte ich auch gespielt! ";
       refresh();
     } else if (step === 0 && lan === item.failure?.line[0]) {
       select(index, "failure", 1);
@@ -188,13 +188,13 @@ export function school({
       const attempt = new Chess(position.fen());
       const move = attempt.move(lan);
       const mate = attempt.moves({ verbose: true }).find(m => m.san.endsWith("#"));
-      const retry = "Für Hugos Plan ziehe von " + item.line[step].slice(0, 2).toUpperCase() + ".";
+      const retry = "Probier’s mal mit der Figur auf " + item.line[step].slice(0, 2).toUpperCase() + ".";
       feedback = move.san.endsWith("#") ? "Auch das ist Matt! " + retry
         : mate ? "Vorsicht! " + label(mate) + " wäre matt. " + retry
         : attempt.isStalemate() ? "Das wäre Patt. " + retry : retry;
       refresh();
     } else if (item.opening || item.pattern) {
-      feedback = "Auch dieser Zug ist möglich. Für diese Variante suche einen Zug von " +
+      feedback = "Das geht auch! Probier’s mal von " +
         item.line[step].slice(0, 2) + ".";
       refresh();
     } else {
@@ -204,13 +204,13 @@ export function school({
         test.moves({ verbose: true }).find((r) => r.san.includes("#")) ||
         test.moves({ verbose: true }).find((r) => r.to === m.to && r.captured);
       if (item.trap && !reply?.san.endsWith("#") && !m.san.endsWith("#")) {
-        feedback = "Für diese Variante probiere einen Zug von " +
+        feedback = "Versuch’s mal von " +
           item.line[step].slice(0, 2) + ".";
         refresh();
         return;
       }
       feedback = m.san.endsWith("#")
-        ? "Auch das ist Matt! Schau dir jetzt meine Lösung an."
+        ? "Auch matt! Magst du noch einen anderen Weg sehen?"
         : reply
           ? "Nach " +
             label(m) +
@@ -261,7 +261,7 @@ export function school({
       ? variationInfo.notes?.[step - 1] || note.text
       : mode === "line"
         ? item.ask
-        : "Spiele die Variante Schritt für Schritt ab.";
+        : "Schauen wir uns die Züge zusammen an.";
     if (guided && study.canMove && step) text = "Du bist dran. " + text;
     if (feedback && study.canMove) text = "";
     if (show)
@@ -277,7 +277,7 @@ export function school({
         ? variationInfo.arrows?.[step - 1] || note.arrows
         : [];
     if (!guided && step === 2 && study.canMove && !feedback)
-      text += " Finde den nächsten Zug!";
+      text += " Wie geht’s weiter?";
     if (step && !lines.length && !practice) lines.push(m.lan);
     if (!selected) arrows(lines, practice ? study.blackBelow : flip);
     if (item.pattern && step === item.line.length)
@@ -358,7 +358,7 @@ export function school({
          .join("") +
        "</div>"
  }
- <p>${custom ? item.rule : practice ? "Spiele den ersten Zug auf dem Brett. Für eine selbst gefundene Lösung bekommst du einen Stern." : mode === "actual" ? "So habt ihr in der Partie gespielt." : mode === "consequence" ? "So könnte die andere Seite auf den gespielten Zug reagieren." : item.same ? "Dein Zug und Hugos Vorschlag stimmen überein." : item.loss >= 100 ? "◆ Hier sieht Stockfish eine Chance, deine Stellung zu verbessern." : "Vergleiche die beiden Pläne. Auch andere Züge können gut sein."}</p>
+ <p>${custom ? item.rule : practice ? "Probier deinen Zug auf dem Brett aus. Findest du ihn selbst, gibt’s einen Stern!" : mode === "actual" ? "So habt ihr gespielt." : mode === "consequence" ? "Schau mal, so könnte dein Gegner antworten." : item.same ? "Wir hatten beide dieselbe Idee!" : item.loss >= 100 ? "◆ Hier hab ich noch eine Idee für dich. Magst du sie ausprobieren?" : "Vergleich mal unsere Pläne. Welcher gefällt dir besser?"}</p>
  <div class="pair">${button("earlier", icon("ChevronLeft") + "Vorherige" + (practice ? "" : "r Zug"), index === 0)}${button("later", (practice ? "Nächste" : "Nächster Zug") + icon("ChevronRight"), index === items.length - 1)}</div>
  </section>
  ${button("personal", custom && final && !assisted && !failure ? icon("Check") + "Zum Guide" : "Schach-Guide")}
