@@ -4,6 +4,8 @@
 
 Schach für Computer und Smartphone mit Professor Hugo, Hugos Lernreise, Schachschule und Partieanalyse. Die Engine rechnet direkt im Browser.
 
+[Projektdokumentation](docs/README.md) · [Ziele](docs/ziele.md) · [Architektur](docs/architektur.md) · [Entscheidungen (ADRs)](docs/adr/README.md)
+
 ## Hugos Lernreise
 
 Die Karte neben dem Profil startet den Kinderbereich. Eine laufende Partie pausiert währenddessen. Die ersten fünf Übungen beginnen mit dem Antippen einer bedrohten Figur. Danach geht es ums Retten, Decken, sichere Schlagen, Springergabeln und Matt. In den Aufgaben zum Decken und zur Gabel spielt Schwarz eine Antwort und das Kind führt die Idee zu Ende. Die Glühbirne hilft in zwei Schritten. Tippe auf Hugo, um ihn noch einmal zu hören.
@@ -36,7 +38,7 @@ Die Sprachaufnahmen wurden mit [ElevenLabs](https://elevenlabs.io/) erzeugt. Zum
 
 Öffne die Schachburg in Safari. Wähle „Teilen“ → „Zu Home-Bildschirm hinzufügen“, aktiviere „Als Web-App öffnen“ und tippe auf „Hinzufügen“. Die App startet dann ohne die Browserleisten. Öffne die App einmal über das neue Symbol mit Internetverbindung. Warte unter dem Zahnrad auf „Offline bereit“. Lokal gespeicherte Daten können in der Web-App und in Safari getrennt sein.
 
-Beim ersten Start speichert die App rund 17,2 MB auf dem Gerät. Danach funktionieren Partien, Stockfish, Hugo, Schachschule, Analyse, Designs und Musik ohne Netz. Lokale Profile funktionieren weiter. Der optionale Familienabgleich und externe Links brauchen eine Verbindung. Wenn iOS Website-Daten entfernt oder das Paket unvollständig ist, die App online öffnen und bei Bedarf „Erneut laden“ antippen.
+Beim ersten Start speichert die App rund 17,4 MB auf dem Gerät. Danach funktionieren Partien, Stockfish, Hugo, Schachschule, Analyse, Designs und Musik ohne Netz. Lokale Profile funktionieren weiter. Der optionale Familienabgleich und externe Links brauchen eine Verbindung. Wenn iOS Website-Daten entfernt oder das Paket unvollständig ist, die App online öffnen und bei Bedarf „Erneut laden“ antippen.
 
 Der Produktionsbuild erzeugt einen Service Worker mit Prüfsummen für die Spieldateien. Er läuft über HTTPS oder auf localhost. Unter dem Zahnrad stehen die laufende Version (auf GitHub Pages die kurze Commit-ID) und „Auf Updates prüfen“. Die App prüft beim erneuten Start, bei wiederhergestellter Verbindung und beim Zurückkehren in die App nach mindestens 15 Minuten seit der letzten Prüfung. Ein goldener Punkt am Zahnrad meldet ein vollständig geladenes Update. „Jetzt aktualisieren“ lädt dieses Fenster mit der neuen Version neu. Die lokal gespeicherte Partie bleibt erhalten. Ohne Antippen wechselt die App nach dem Schließen aller alten Fenster zur neuen Version. Zum Testen nach `npm run build` mit Playwright `node offline.test.mjs` ausführen.
 
