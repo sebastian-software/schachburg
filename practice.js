@@ -1,3 +1,4 @@
+import { academy, courses } from "./academy.js";
 import { icon, patternIcon } from "./symbols.js";
 import { Chess } from "chess.js";
 import { traps } from "./traps.js";
@@ -86,6 +87,7 @@ export const chapters = [
   ...openings,
   ...patterns,
   ...traps,
+  ...academy,
 ];
 
 export function topics(saved) {
@@ -126,6 +128,12 @@ export function reviewTopic(items) {
 }
 
 export function recommend(recent, learned, elo = 1000) {
+  if (elo >= 1500 || advanced.every(c => learned.includes(c.key))) {
+    const target = courses.findLastIndex(([, rating]) => rating <= elo);
+    const pending = academy.filter(c => !learned.includes(c.key));
+    const pick = pending.find(c => c.course === target) ?? pending[0];
+    if (pick) return pick;
+  }
   if (elo > 1000) {
     const focus = {
       protect: "defender", tactics: "doubleCheck", mate: "smother",
@@ -153,7 +161,7 @@ const prompts = {
   tactics: "Welche zwei Figuren könntest du mit einem Zug angreifen?",
 };
 
-const section = c => c.trap ? "traps" : c.pattern ? "patterns" : c.opening ? "openings" : advanced.includes(c) ? "advanced" : "basics";
+const section = c => c.course != null ? "academy" : c.trap ? "traps" : c.pattern ? "patterns" : c.opening ? "openings" : advanced.includes(c) ? "advanced" : "basics";
 const color = c => c.fen.split(" ")[1] === "b" ? "Schwarz" : "Weiß";
 export function guide(modal, name, recent, learned, elo, play, chapter) {
   const next = recommend(recent, learned, elo);
@@ -165,8 +173,9 @@ export function guide(modal, name, recent, learned, elo, play, chapter) {
       : advanced.includes(next)
         ? "Denk drei Halbzüge voraus. Was spielst du, wie antwortet Schwarz und wie geht dein Plan dann weiter?"
         : "Probiere den Zug selbst, bevor du dir die Lösung anschaust.";
+  let course = chapter?.course ?? next.course ?? 0;
   const list = () => modal("Hugos Schach-Guide", `
-    <div class="explanation"><img src="./hugo.svg" alt="Hugo"><p id="welcome"></p></div>
+    <div class="explanation"><img src="./hugo.svg" alt="Hugo"><p id="guideWelcome"></p></div>
     <button id="suggested">Jetzt üben · ${next.title}</button>
     <div class="guideHead">Nachschlagen <span>${learned.length} / ${chapters.length} gelöst</span></div>
     <div class="guideTabs">
@@ -175,29 +184,42 @@ export function guide(modal, name, recent, learned, elo, play, chapter) {
       <button class="quiet" id="openings">Eröffnungen</button>
       <button class="quiet" id="advanced">Über 1000 Elo</button>
       <button class="quiet" id="traps">Eröffnungsfallen</button>
+      <button class="quiet" id="academy">Meisterakademie</button>
     </div>
+    <label id="courseChoice" hidden>Trainingsbereich
+      <select id="course">${courses.map(([title, rating], i) => {
+        const solved = academy.filter(c => c.course === i && learned.includes(c.key)).length;
+        return '<option value="' + i + '">' + title + ' · ' + rating + '+ · ' + solved + '/10</option>';
+      }).join("")}</select>
+    </label>
     <div id="openingIntro" hidden>
       <p>Wer kontrolliert die Mitte? Welche Figur kann mitspielen? Wie kommt mein König in Sicherheit?</p>
 
     </div>
     <div class="guideList">${chapters.map((c,i) =>
-      '<button class="quiet" data-chapter="'+i+'"><span>'+(learned.includes(c.key) ? icon("Check") : c.pattern ? patternIcon(c.key) : i+1)+'</span>'+c.title+
-      (c.opening || c.pattern || c.trap ? '<small>'+color(c)+'</small>' : '')+'<b>'+icon("ChevronRight")+'</b></button>').join("")}</div>`, () => {
+      '<button class="quiet" data-chapter="'+i+'"><span>'+(learned.includes(c.key) ? icon("Check") : c.pattern ? patternIcon(c.key) : c.course != null ? academy.indexOf(c)%10+1 : i+1)+'</span>'+c.title+
+      (c.opening || c.pattern || c.trap || c.course != null ? '<small>'+color(c)+'</small>' : '')+'<b>'+icon("ChevronRight")+'</b></button>').join("")}</div>`, () => {
     const tabs = document.querySelectorAll(".guideTabs button");
+    const select = document.querySelector("#course");
+    select.value = String(course);
+    select.onchange = () => { course = Number(select.value); group("academy"); };
     function group(id) {
+      const master = id === "academy";
+      document.querySelector("#courseChoice").hidden = !master;
       tabs.forEach(b => b.setAttribute("aria-pressed", b.id === id));
       document.querySelector("#openingIntro").hidden = id !== "openings";
-      const tip = id === "traps"
+      const tip = master ? courses[course][2] : id === "traps"
         ? "Versuche zuerst die Abwehr. Dann wechsle die Seite und finde selbst das Matt."
         : id === "openings"
         ? "Probiere Italienisch, Spanisch und Schottisch. Was ändert sich beim dritten weißen Zug?"
         : id === "patterns"
           ? "Fang mit den kurzen Hörnern an. Schau vor jedem Zug, ob dein Gegner etwas droht."
           : why;
-      document.querySelector("#welcome").textContent = (name ? "Hallo " + name + "! " : "Hallo! ") + tip;
-      document.querySelector("#suggested").hidden = id === "openings" || id === "patterns" || id === "traps";
+      document.querySelector("#guideWelcome").textContent = (name ? "Hallo " + name + "! " : "Hallo! ") + tip;
+      document.querySelector("#suggested").hidden = master || id === "openings" || id === "patterns" || id === "traps";
       document.querySelectorAll("[data-chapter]").forEach(b => {
-        b.hidden = section(chapters[Number(b.dataset.chapter)]) !== id;
+        const item = chapters[Number(b.dataset.chapter)];
+        b.hidden = section(item) !== id || (master && item.course !== course);
       });
     }
     tabs.forEach(b => b.onclick = () => group(b.id));
@@ -207,6 +229,19 @@ export function guide(modal, name, recent, learned, elo, play, chapter) {
     document.querySelectorAll("[data-chapter]").forEach((button) => {
       button.onclick = () => {
         const i = Number(button.dataset.chapter), c = chapters[i];
+        if (c.course != null) {
+          const pieces = new Chess(c.fen).board().flat().filter(Boolean);
+          const preview = diagram({ pieces, squares: pieces.map(p => p.square), black: color(c) === "Schwarz" });
+          modal(c.title, `<div class="guidePage"><h3>${courses[course][0]} · ${color(c)} am Zug</h3>
+            <p>${c.rule}</p>${preview}<p>${c.ask}</p>
+            <small>Du spielst ${(c.line.length+1)/2} ${c.line.length === 1 ? "Zug" : "Züge"}. Hugo zeigt eine mögliche Antwortfolge. Andere Pläne können ebenfalls gut sein.</small></div>
+            <button id="tryChapter">Mit ${color(c)} üben</button>
+            <button class="quiet" id="contents">Zur Meisterakademie</button>`, () => {
+            document.querySelector("#tryChapter").onclick = () => play(i);
+            document.querySelector("#contents").onclick = () => { list(); group("academy"); };
+          });
+          return;
+        }
         modal(c.title, `<div class="guidePage"><p>${c.rule}</p>${c.pattern ? `<h3>Zielbild · ${color(c)}</h3>${diagram(c)}` : c.opening ? `<h3>Deine Seite · ${color(c)}</h3>
             <p class="notation">${c.notation}</p>
             <small>S = Springer · L = Läufer · x = schlägt · O-O = kurze Rochade</small>

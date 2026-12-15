@@ -183,6 +183,15 @@ export function school({
       refresh();
     } else if (step === 0 && lan === item.failure?.line[0]) {
       select(index, "failure", 1);
+    } else if (item.course != null) {
+      const attempt = new Chess(position.fen());
+      const move = attempt.move(lan);
+      const mate = attempt.moves({ verbose: true }).find(m => m.san.endsWith("#"));
+      const retry = "Für Hugos Plan ziehe von " + item.line[step].slice(0, 2).toUpperCase() + ".";
+      feedback = move.san.endsWith("#") ? "Auch das ist Matt! " + retry
+        : mate ? "Vorsicht! " + label(mate) + " wäre matt. " + retry
+        : attempt.isStalemate() ? "Das wäre Patt. " + retry : retry;
+      refresh();
     } else if (item.opening || item.pattern) {
       feedback = "Auch dieser Zug ist möglich. Für diese Variante suche einen Zug von " +
         item.line[step].slice(0, 2) + ".";
@@ -237,7 +246,7 @@ export function school({
       practice = study.practice,
       failure = mode === "failure",
       variationInfo = failure ? item.failure : item,
-      guided = item.opening || item.pattern || item.trap,
+      guided = item.opening || item.pattern || item.trap || item.course != null,
       seq = variation(item, mode);
     const m = position.history({ verbose: true }).at(-1);
     const note =
@@ -254,7 +263,7 @@ export function school({
       text =
         label(position.moves({ verbose: true }).find((m) => m.lan === seq[step])) +
         ". " +
-        (step === 2
+        (item.course != null ? item.notes[step] : step === 2
           ? "Schau auf " + item.line[2].slice(0, 2) + "."
           : item.opening || item.pattern ? item.notes[0] : item.hint);
     const lines = show

@@ -81,7 +81,7 @@ for (const engine of [webkit, chromium]) {
       assert.ok(await p.isVisible("#personal svg"));
       await tap("#personal");
     }
-    assert.match(await p.innerText(".guideHead"),/6 \/ 35/);
+    assert.match(await p.innerText(".guideHead"),/6 \/ 85/);
     await tap("dialog form button");
     await tap("#leave");
     assert.equal(await p.locator("#moves span").count(),0);

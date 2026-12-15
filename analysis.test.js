@@ -208,3 +208,34 @@ test("Jede Abwehr verhindert das Matt der passenden Angriffsübung", () => {
     assert.equal(missed.fen(), attacker.fen());
   }
 });
+
+import { academy, courses } from "./academy.js";
+test("Meisterakademie hat fünf vollständige Kurse und eindeutige Fortschrittsschlüssel", () => {
+  assert.equal(new Set(chapters.map(c => c.key)).size, chapters.length);
+  assert.equal(academy.length, 50);
+  for (const [i, [, elo]] of courses.entries()) {
+    const group = academy.filter(c => c.course === i);
+    assert.equal(group.length, 10);
+    if (elo >= 1500) assert.equal(recommend([], [group[0].key], elo), group[1]);
+  }
+  for (const c of academy) {
+    const g = new Chess(c.fen);
+    const enemy = g.turn() === "w" ? "b" : "w";
+    const king = g.board().flat().find(p => p?.color === enemy && p.type === "k");
+    assert.ok(!g.isAttacked(king.square, g.turn()), c.key);
+    assert.equal(c.line.length % 2, 1, c.key);
+    assert.equal(c.arrows.length, c.line.length);
+    for (const arrow of c.arrows.flat()) assert.match(arrow, /^[a-h][1-8][a-h][1-8]$/);
+    for (const move of c.line) g.move(move);
+    if (["boden","ladder","hook","backDoor","exchange","arabian","counter","rookOnly","quiet"]
+      .includes(c.key.slice(8))) assert.ok(g.isCheckmate(), c.key);
+    if (c.key === "academy-perpetual") assert.ok(g.isThreefoldRepetition());
+    if (c.key === "academy-stalemateNet") {
+      for (const reply of ["Qxf2","Kxf2"]) {
+        g.move(reply);
+        assert.ok(g.isStalemate());
+        g.undo();
+      }
+    }
+  }
+});

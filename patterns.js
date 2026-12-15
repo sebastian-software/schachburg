@@ -89,7 +89,7 @@ export const patterns = [
 
 // Keep the diagram oriented like the exercise, including for Black.
 export function diagram(item) {
-  const black = item.pieces[0].color === "b";
+  const black = item.black ?? (item.pieces[0].color === "b");
   let html = "";
   for (let i = 0; i < 64; i++) {
     const n = black ? 63 - i : i;
