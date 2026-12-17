@@ -791,10 +791,12 @@ function draw() {
   explainSquares($("#advice"), coach(task), prefs.tutor && !selected && !plan);
   labelMarks();
   announceAdvice();
-  $("#training").hidden = !(exploring() && !end());
+  $("#training").hidden = !!end() || !(exploring() || (training && !friend()));
   $("#training").textContent = plan
     ? "Vorschau · Noch nicht gezogen"
-    : "Zuglupe · Üben ohne Elo";
+    : exploring()
+      ? "Zuglupe · Üben ohne Elo"
+      : "Training · ohne Elo";
   $("#hint").disabled = !!end() || !player() || thinking;
   $("#hint").setAttribute("aria-pressed", !!tip);
   $("#hint").lastChild.textContent = tip ? "Tipp ausblenden" : "Tipp zeigen";
@@ -1258,7 +1260,36 @@ board.onclick = (e) => {
   const s = e.target.closest("[data-s]")?.dataset.s;
   if (s) choose(s);
 };
-$("#undo").onclick = () => {
+// Before a hint or take-back first makes a rated game unrated, say so once.
+const quietKey = () => "schachburg.unratedNotice." + (current().id || "guest");
+function unrate(reason, label, go) {
+  let quiet = false;
+  try {
+    quiet = !!localStorage.getItem(quietKey());
+  } catch {}
+  if (friend() || training || result || quiet) return go();
+  modal(
+    "Ohne Elo weiterspielen?",
+    "<p>" + reason + " zählt die Partie nicht für deine Elo.</p>" +
+      '<label><input id="quietUnrated" type="checkbox"> Nicht mehr fragen</label>' +
+      '<button id="unrate">' + label + "</button>" +
+      '<button id="keepRated" class="quiet">Mit Elo weiterspielen</button>',
+    () => {
+      const close = (ok) => () => {
+        if ($("#quietUnrated").checked)
+          try {
+            localStorage.setItem(quietKey(), "1");
+          } catch {}
+        dialog.close();
+        if (ok) go();
+      };
+      $("#unrate").onclick = close(true);
+      $("#keepRated").onclick = close(false);
+    },
+  );
+}
+$("#undo").onclick = () => unrate("Mit Zurücknehmen", "Zug zurücknehmen", takeBack);
+function takeBack() {
   clear();
   training = true;
   if (logged) recent.shift();
@@ -1272,7 +1303,7 @@ $("#undo").onclick = () => {
     clock?.undo();
   }
   render();
-};
+}
 $("#sound").onclick = () => {
   prefs.sound = !prefs.sound;
   if (!prefs.sound) {
@@ -1288,6 +1319,10 @@ $("#hint").onclick = () => {
     draw();
     return;
   }
+  unrate("Mit Tipp", "Tipp zeigen", showHint);
+};
+function showHint() {
+  if (tip || !!end() || !player() || thinking) return;
   selected = null;
   lastRead = null;
   thinking = true;
@@ -1327,7 +1362,7 @@ $("#hint").onclick = () => {
     };
     draw();
   });
-};
+}
 function modal(title, html, bind) {
   pauseClock();
   $("#title").textContent = title;
