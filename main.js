@@ -1290,6 +1290,8 @@ function unrate(reason, label, go) {
 }
 $("#undo").onclick = () => unrate("Mit Zurücknehmen", "Zug zurücknehmen", takeBack);
 function takeBack() {
+  // The opponent may have ended the game while the notice was open.
+  if ($("#undo").disabled) return;
   clear();
   training = true;
   if (logged) recent.shift();
@@ -1303,6 +1305,7 @@ function takeBack() {
     clock?.undo();
   }
   render();
+  $("#coach").scrollTop = 0;
 }
 $("#sound").onclick = () => {
   prefs.sound = !prefs.sound;
@@ -1361,6 +1364,7 @@ function showHint() {
         why,
     };
     draw();
+    $("#coach").scrollTop = 0;
   });
 }
 function modal(title, html, bind) {

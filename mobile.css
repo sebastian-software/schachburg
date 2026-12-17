@@ -240,9 +240,12 @@
   }
   #assist button,
   #decision button {
+    min-width: 0;
     min-height: 44px;
     height: auto;
     line-height: 1.1;
+    hyphens: auto;
+    overflow-wrap: anywhere;
   }
   #log {
     display: contents;

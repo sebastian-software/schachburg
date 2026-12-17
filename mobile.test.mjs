@@ -100,6 +100,17 @@ for (const engine of [webkit, chromium]) {
           .concat(document.documentElement.scrollHeight > innerHeight + 1 ? ["scroll"] : []),
       );
       assert.deepEqual(outside, [], "text" + width);
+      // The longest assist label must wrap inside Hugo's panel.
+      const wide = await p.evaluate(() => {
+        const label = document.querySelector("#hint").lastChild;
+        const text = label.textContent;
+        label.textContent = "Tipp ausblenden";
+        const coach = document.querySelector("#coach");
+        const over = coach.scrollWidth > coach.clientWidth + 1;
+        label.textContent = text;
+        return over;
+      });
+      assert.equal(wide, false, "assist fits at " + width);
       await p.locator("#hint").scrollIntoViewIfNeeded();
       const reachable = await p.evaluate(() => {
         const hint = document.querySelector("#hint").getBoundingClientRect();
