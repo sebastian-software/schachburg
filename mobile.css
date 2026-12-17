@@ -952,7 +952,7 @@
   body:not(.learning) {
     --board: min(
       calc(var(--usable) - 11px),
-      calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 310px)
+      calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 30px - min(46vw, 280px))
     );
     grid-template-rows: 48px auto minmax(0, 1fr) auto;
   }
