@@ -38,11 +38,9 @@ export function welcome({ players, current, choose, create, canCreate, pause, re
     starting = false;
     missed = null;
     setup();
-    const p = current();
     const row = document.createElement("p");
     row.className = "whoPlays";
-    row.innerHTML = (p.id ? animal(p.avatar) : icon("UserRound")) + "<b></b>";
-    row.querySelector("b").textContent = p.name || "Gast";
+    row.innerHTML = "<span></span><b></b>";
     const change = document.createElement("button");
     change.id = "switchPlayer";
     change.className = "quiet";
@@ -53,6 +51,15 @@ export function welcome({ players, current, choose, create, canCreate, pause, re
     };
     row.append(change);
     document.querySelector("#options").prepend(row);
+    who();
+  }
+  // Show the current player in the setup, also after a rename in another tab.
+  function who() {
+    const row = modal.open && modal.querySelector(".whoPlays");
+    if (!row) return;
+    const p = current();
+    row.querySelector("span").innerHTML = p.id ? animal(p.avatar) : icon("UserRound");
+    row.querySelector("b").textContent = p.name || "Gast";
   }
   function show(start) {
     starting = start;
@@ -120,5 +127,5 @@ export function welcome({ players, current, choose, create, canCreate, pause, re
   window.addEventListener("pageshow", schedule);
   window.addEventListener("focus", schedule);
   schedule();
-  return { newGame, refresh: () => { if (panel.open) show(starting); } };
+  return { newGame, refresh: () => { if (panel.open) show(starting); who(); } };
 }

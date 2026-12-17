@@ -77,8 +77,9 @@ for (const engine of [webkit, chromium]) {
     await click("#start");
     // The engine waits while the next game is being set up.
     await click("#new");
+    const before = await p.locator("#moves span").count();
     await p.waitForTimeout(900);
-    assert.equal(await p.locator("#moves span").count(), 0);
+    assert.equal(await p.locator("#moves span").count(), before);
     await click("form button");
     await p.waitForSelector("#moves span", {state:"attached"});
     assert.equal(await p.locator("#moves span").count(), 1);

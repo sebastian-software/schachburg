@@ -307,6 +307,9 @@ nav #school { color: white; }
   gap: 10px;
   margin: 0;
 }
+#options .whoPlays span {
+  display: flex;
+}
 #options .whoPlays .symbol {
   width: 28px;
   height: 28px;
