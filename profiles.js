@@ -521,7 +521,8 @@ export function profiles({ modal, activate, apply, showRating }) {
     if (
       event.key !== key ||
       !event.newValue ||
-      event.newValue !== localStorage.getItem(key)
+      event.newValue !== localStorage.getItem(key) ||
+      event.newValue === persisted
     )
       return;
     persisted = event.newValue;

@@ -1668,8 +1668,8 @@ window.addEventListener("storage", (e) => {
     e.newValue === localStorage.getItem(e.key) &&
     e.newValue !== JSON.stringify(snapshot())
   ) {
-    // Open dialogs, like a promotion choice, belong to the replaced position.
-    dialog.close();
+    // A promotion choice belongs to the replaced position.
+    if (dialog.querySelector("[data-m]")) dialog.close();
     load();
   }
 });
