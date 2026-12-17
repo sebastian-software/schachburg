@@ -31,7 +31,7 @@ Der Befehl stellt `dist` selbst unter `http://127.0.0.1:4173/` bereit und beende
 | `GAME_URL` | Adresse des Spiels, Standard `http://127.0.0.1:4173/`. Server und Tests verwenden denselben Wert. Eine Adresse außerhalb dieses Rechners wird ohne lokalen Server getestet. |
 | `CHROME`, `WEBKIT` | Optionaler Pfad zu einer eigenen Chromium- oder WebKit-Programmdatei statt der von Playwright installierten. |
 
-`npm run test:e2e` führt `offline.test.mjs` mit dem gemeinsamen Server aus. Ohne `GAME_URL` startet `node offline.test.mjs` einen eigenen Server, simuliert zusätzlich ein Update und repariert eine fehlende Datei. Dieser Reparaturschritt schlägt derzeit häufig fehl. Vermutlich lädt der Service Worker die Datei schon, bevor Playwright ihn wieder online schaltet. Für den Geräteabgleich gibt es [eigene Tests mit temporärer Datenbank](../backend/README.md#tests-ohne-cloud-zugang).
+`offline.test.mjs` startet ohne `GAME_URL` einen eigenen Server, simuliert ein Update und repariert eine fehlende Datei. Dieser Reparaturschritt schlägt derzeit häufig fehl. Vermutlich lädt der Service Worker die Datei schon, bevor Playwright ihn wieder online schaltet. `npm run test:e2e` lässt ihn deshalb mit `SKIP_OFFLINE_REPAIR` aus. Ein direkter Aufruf von `node offline.test.mjs` prüft ihn mit. Für den Geräteabgleich gibt es [eigene Tests mit temporärer Datenbank](../backend/README.md#tests-ohne-cloud-zugang).
 
 Die Dateien `public/stockfish-19-lite-single.*` stammen unverändert aus dem npm-Paket stockfish 19.0.2. Das Paket ist keine Abhängigkeit des Projekts. Für einen Versionswechsel `npm pack stockfish@<Version>` ausführen, die Dateien aus `package/bin` übernehmen und den Worker-Pfad mitziehen.
 

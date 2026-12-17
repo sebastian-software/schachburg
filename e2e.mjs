@@ -14,6 +14,8 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 
 const url = new URL(process.env.GAME_URL || "http://127.0.0.1:4173/");
+const local = ["127.0.0.1", "localhost"].includes(url.hostname);
+const args = process.argv.slice(2);
 const types = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",
@@ -39,7 +41,8 @@ async function serve() {
     try {
       const path = decodeURIComponent(new URL(req.url, url).pathname);
       const file = path.endsWith("/") ? path + "index.html" : path;
-      if (file.split("/").includes("..")) throw Error("outside dist");
+      if (file.includes("\\") || file.split("/").includes(".."))
+        throw Error("outside dist");
       const body = await readFile("dist" + file);
       res.writeHead(200, {
         "Content-Type": types[extname(file)] || "application/octet-stream",
@@ -56,19 +59,17 @@ async function serve() {
 }
 
 function run(file) {
-  // offline.test.mjs starts its own server without GAME_URL to simulate an
-  // update and repair a damaged cache. The repair step often fails, probably
-  // because the service worker refetches before Playwright reconnects it, so
-  // the suite shares the dist server here and skips those two steps.
-  const child = spawn(process.execPath, [file], {
-    stdio: "inherit",
-    env: { ...process.env, GAME_URL: url.href },
-  });
+  // offline.test.mjs needs its own server to simulate an update, so it runs
+  // without GAME_URL and skips only its unreliable cache repair step.
+  const env = { ...process.env, GAME_URL: url.href };
+  if (file === "offline.test.mjs" && local) {
+    delete env.GAME_URL;
+    env.SKIP_OFFLINE_REPAIR = "1";
+  }
+  const child = spawn(process.execPath, [file], { stdio: "inherit", env });
   return new Promise((resolve) => child.on("close", (code) => resolve(code === 0)));
 }
 
-const args = process.argv.slice(2);
-const local = ["127.0.0.1", "localhost"].includes(url.hostname);
 if (args[0] === "serve") {
   await serve();
   console.log("Serving dist on " + url.href);
@@ -83,9 +84,11 @@ if (args[0] === "serve") {
     ];
   if (shard) {
     const [index, total] = shard.slice(8).split("/").map(Number);
+    if (!(Number.isInteger(index) && Number.isInteger(total) && index >= 1 && index <= total))
+      throw Error("Use --shard=i/n with 1 <= i <= n, not " + shard);
     files = files.filter((_, i) => i % total === index - 1);
   }
-  const server = local && (await serve());
+  const server = local ? await serve() : undefined;
   const failed = [];
   for (const file of files) {
     const start = Date.now();
