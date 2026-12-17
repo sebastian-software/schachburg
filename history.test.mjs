@@ -84,7 +84,6 @@ for (const engine of [webkit, chromium]) {
         await p.keyboard.press("Escape");
       }
       await p.click("#new");
-      await p.click("#guest");
       await p.waitForSelector("#start");
     }
   } finally {

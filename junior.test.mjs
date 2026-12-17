@@ -75,6 +75,15 @@ for (const engine of [webkit, chromium]) {
         window.lastAudio.currentTime > 0.2,
     );
     await shot("first");
+    // Hugo's task is the button's name and is announced through one lasting live region.
+    assert.equal(await p.getAttribute("#repeat", "aria-label"), null);
+    const told = await p.innerText("#repeat span");
+    assert.equal(
+      await p.evaluate(() => document.querySelector("body > [aria-live]").textContent),
+      told,
+    );
+    assert.match(await p.innerText("#continue"), /Überspringen/);
+    assert.equal(await p.innerText("#leave"), "Zur Partie");
     if (mobile) {
       for (const [width, height] of [
         [320, 568],
@@ -137,6 +146,11 @@ for (const engine of [webkit, chromium]) {
     await click("[data-bonus='1']");
     await move("c3g7");
     await p.waitForSelector(".won");
+    // Repainting the panel keeps keyboard focus on the pressed button.
+    await p.focus("#helpKid");
+    await p.keyboard.press("Enter");
+    await p.waitForSelector("#continue.skip");
+    assert.equal(await p.evaluate(() => document.activeElement.id), "helpKid");
     await click("#leave");
     assert.equal(await p.locator("#board .piece").count(), 32);
     await p.reload();

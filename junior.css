@@ -76,9 +76,14 @@
   color: #073d3b;
   box-shadow: 0 4px #319780;
 }
-#study #helpKid {
-  background: #72501e;
-  border-color: #ffc85d;
+#study #helpKid:not(.again) {
+  color: #40280b;
+  background: var(--gold);
+  border-color: #ffdf89;
+}
+#study .kidActions #continue.skip {
+  font-size: 1.05rem;
+  color: white;
 }
 #route,
 #adventures {
@@ -282,4 +287,39 @@ nav #school { color: white; }
 @media (max-width: 365px) {
   header nav :is(#kids,#school) { flex-direction: column; gap: 0; font-size: .74rem; }
   header nav :is(#kids,#school) svg { height: 20px; }
+}
+
+/* Exits and small badges still need a 44 px touch target. */
+#leave {
+  min-height: 44px;
+}
+.myElo {
+  position: relative;
+}
+.myElo::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, (100% - 44px) / 2) 0;
+}
+#options .whoPlays {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+#options .whoPlays .symbol {
+  width: 28px;
+  height: 28px;
+  color: var(--gold);
+}
+#options .whoPlays b {
+  flex: 1;
+  font: 600 1.15rem Fredoka;
+  overflow-wrap: anywhere;
+}
+#options .whoPlays button {
+  width: auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 12px;
 }

@@ -5,7 +5,7 @@ const key = "schachburg.lastChoice";
 export function welcome({ players, current, choose, create, canCreate, pause, resume, setup }) {
   const panel = document.querySelector("#welcome");
   const modal = document.querySelector("dialog");
-  let last = 0, timer, starting = false;
+  let last = 0, timer, starting = false, missed;
   try { last = Number(sessionStorage.getItem(key)) || 0; } catch {}
 
   function active() {
@@ -20,14 +20,43 @@ export function welcome({ players, current, choose, create, canCreate, pause, re
     if (!last || left <= 0 || left > timeout) show(false);
     else timer = setTimeout(schedule, left);
   }
+  // Escape may close the dialog without a cancelable event, so wrap up on close.
   function finish() {
     panel.close();
-    active();
-    if (starting) setup();
-    else resume();
   }
-  function show(newGame) {
-    starting = newGame;
+  panel.onclose = () => {
+    const same = current().id === before;
+    active();
+    if (starting) return newGame();
+    resume();
+    // Replay the board tap that woke the app, unless someone else took over.
+    if (same && missed) document.querySelector('#board [data-s="' + missed + '"]')?.click();
+    missed = null;
+  };
+  let before;
+  function newGame() {
+    starting = false;
+    missed = null;
+    setup();
+    const p = current();
+    const row = document.createElement("p");
+    row.className = "whoPlays";
+    row.innerHTML = (p.id ? animal(p.avatar) : icon("UserRound")) + "<b></b>";
+    row.querySelector("b").textContent = p.name || "Gast";
+    const change = document.createElement("button");
+    change.id = "switchPlayer";
+    change.className = "quiet";
+    change.textContent = "Spieler wechseln";
+    change.onclick = () => {
+      modal.close();
+      show(true);
+    };
+    row.append(change);
+    document.querySelector("#options").prepend(row);
+  }
+  function show(start) {
+    starting = start;
+    if (!panel.open) before = current().id;
     pause();
     clearTimeout(timer);
     panel.querySelector("#cancelWelcome").hidden = !starting;
@@ -62,12 +91,24 @@ export function welcome({ players, current, choose, create, canCreate, pause, re
     if (starting) { starting = false; finish(); }
   };
   panel.querySelector("#cancelWelcome").onclick = () => { starting = false; finish(); };
+  let waking = false;
   for (const event of ["pointerdown", "keydown", "click"]) {
     document.addEventListener(event, e => {
-      if (panel.open || document.hidden || !e.isTrusted) return;
+      if (!e.isTrusted) return;
+      // The click of the tap that opened the picker must not pick a player.
+      if (event === "click" && waking) {
+        waking = false;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+      }
+      if (event === "pointerdown") waking = false;
+      if (panel.open || document.hidden) return;
       if (Date.now() - last >= timeout) {
         e.preventDefault();
         e.stopImmediatePropagation();
+        waking = event === "pointerdown";
+        missed = event === "keydown" ? null : e.target.closest?.("#board [data-s]")?.dataset.s;
         show(false);
       } else active();
     }, true);
@@ -76,5 +117,5 @@ export function welcome({ players, current, choose, create, canCreate, pause, re
   window.addEventListener("pageshow", schedule);
   window.addEventListener("focus", schedule);
   schedule();
-  return { newGame: () => show(true), refresh: () => { if (panel.open) show(starting); } };
+  return { newGame, refresh: () => { if (panel.open) show(starting); } };
 }

@@ -118,7 +118,6 @@ for (const mobile of [false, true]) {
     await p.waitForFunction(() => window.level?.() < 0.00001);
     await p.click("form button");
     await p.click("#new");
-    await p.click("#guest");
     await p.selectOption("#mode", "two");
     await p.click("#start");
     const move = async (squares) => {

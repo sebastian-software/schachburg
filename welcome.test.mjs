@@ -11,7 +11,17 @@ for (const engine of [webkit, chromium]) {
     const errors = [];
     p.on("pageerror", e => { errors.push(e.message); console.error(e.message); });
     const click = s => mobile ? p.tap(s) : p.click(s);
-    await p.goto(process.env.GAME_URL || "http://127.0.0.1:4297/");
+    const url = process.env.GAME_URL || "http://127.0.0.1:4297/";
+    // Escape may close the picker without a cancelable event; the game must still resume.
+    const fresh = await browser.newPage();
+    await fresh.goto(url);
+    await fresh.waitForSelector("#guest");
+    await fresh.keyboard.press("Escape");
+    await fresh.waitForTimeout(200);
+    if (!(await fresh.isVisible("#welcome")))
+      assert.ok(await fresh.evaluate(() => sessionStorage.getItem("schachburg.lastChoice")));
+    await fresh.close();
+    await p.goto(url);
     await p.waitForSelector("#guest");
     await p.screenshot({path:"/tmp/start-"+engine.name()+".png"});
     await click("#addPlayer");
@@ -23,9 +33,12 @@ for (const engine of [webkit, chromium]) {
     await p.waitForSelector("#welcome", {state:"hidden"});
     assert.equal(await p.textContent("#profiles b"), "Emil");
     await click("#new");
+    assert.equal(await p.textContent(".whoPlays b"), "Emil");
+    await click("#switchPlayer");
     await click("#addPlayer");
     await p.fill("#nickname", "Mia");
     await click("#saveProfile");
+    assert.equal(await p.textContent(".whoPlays b"), "Mia");
     await p.selectOption("#mode", "two");
     await click("#timed");
     await click("#start");
@@ -49,22 +62,34 @@ for (const engine of [webkit, chromium]) {
     await p.waitForSelector("#clockBlack.running");
     assert.match(await p.textContent("#moves"), /e4/);
     await click("#new");
+    await click("#switchPlayer");
     await click("#cancelWelcome");
     await p.waitForSelector("#clockBlack.running");
     await click("#new");
+    await click("#switchPlayer");
     await click('.playerChoice:has-text("Emil")');
     await p.waitForSelector("#mode");
+    assert.equal(await p.textContent(".whoPlays b"), "Emil");
     assert.equal(await p.textContent("#profiles b"), "Emil");
     await p.selectOption("#mode", "easy");
     await p.selectOption("#side", "b");
     await click("#learn");
     await click("#start");
     await click("#new");
+    await click("#switchPlayer");
     await p.waitForTimeout(900);
     assert.equal(await p.locator("#moves span").count(), 0);
     await click("#cancelWelcome");
     await p.waitForSelector("#moves span", {state:"attached"});
     assert.equal(await p.locator("#moves span").count(), 1);
+    // After a long pause the first board tap opens the picker and is replayed afterwards.
+    await p.evaluate(() => { const now = Date.now(); Date.now = () => now + 31 * 60000; });
+    await click("[data-s=e7]");
+    await p.waitForSelector("#welcome");
+    await click('.playerChoice:has-text("Emil")');
+    await p.waitForSelector("#board .selected[data-s=e7]");
+    await click("[data-s=e5]");
+    await p.waitForFunction(() => document.querySelectorAll("#moves span").length >= 2);
     assert.deepEqual(errors, []);
     console.log(engine.name(), "player selection, idle, clock, profile switch OK");
   } finally { await browser.close(); }
