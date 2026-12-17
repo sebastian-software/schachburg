@@ -280,3 +280,113 @@ test("Wild variiert Gambits und riskiert Material für Schach, aber kein bekannt
   assert.equal(pick("attack", 9998), "c4f7");
   assert.equal(game.fen(), fen);
 });
+
+import { analyse } from "./analysis.js";
+import { limits, search, stop } from "./engine.js";
+
+test("Stockfish läuft in einem Worker weiter und erholt sich nach Fehlern", async () => {
+  const workers = [];
+  let blocked = false;
+  globalThis.Worker = class {
+    constructor() {
+      if (blocked) throw new Error("blocked");
+      this.sent = [];
+      workers.push(this);
+    }
+    postMessage(m) {
+      this.sent.push(m);
+    }
+    terminate() {
+      this.dead = true;
+    }
+    emit(data) {
+      this.onmessage({ data });
+    }
+  };
+  Object.assign(limits, { boot: 1000, wait: 20, think: 20 });
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  const moves = [];
+  const done = (m) => moves.push(m);
+  const game = new Chess();
+
+  search(game, "1500", done);
+  const w = workers[0];
+  assert.deepEqual(w.sent, ["uci"]);
+  w.emit("uciok");
+  assert.ok(w.sent.includes("setoption name UCI_LimitStrength value true"));
+  assert.ok(w.sent.includes("setoption name UCI_Elo value 1500"));
+  assert.ok(w.sent.includes("setoption name MultiPV value 1"));
+  w.emit("bestmove e2e4 ponder e7e5");
+  assert.deepEqual(moves, ["e2e4"]);
+
+  // A hint reuses the worker with unlimited strength.
+  let from = w.sent.length;
+  search(game, null, done);
+  assert.equal(workers.length, 1);
+  const hint = w.sent.slice(from);
+  assert.equal(hint[0], "ucinewgame");
+  assert.ok(hint.includes("setoption name UCI_LimitStrength value false"));
+  assert.ok(!hint.some((c) => c.includes("UCI_Elo")));
+  assert.equal(hint.at(-1), "go movetime 350");
+
+  // A cancelled search ends with "stop" and its late bestmove is ignored.
+  stop();
+  assert.equal(w.sent.at(-1), "stop");
+  search(game, "2000", done);
+  w.emit("bestmove a2a3");
+  assert.deepEqual(moves, ["e2e4"]);
+  w.emit("bestmove d2d4");
+  assert.deepEqual(moves, ["e2e4", "d2d4"]);
+
+  // A hanging search falls back once and the next move gets a fresh worker.
+  search(game, "1500", done);
+  await pause(40);
+  assert.deepEqual(moves.at(-1), null);
+  assert.ok(w.dead);
+  search(game, "1500", done);
+  assert.equal(workers.length, 2);
+
+  // A slow start only skips this move; the worker keeps loading.
+  await pause(40);
+  assert.equal(moves.at(-1), null);
+  assert.ok(!workers[1].dead);
+  workers[1].emit("uciok");
+  from = workers[1].sent.length;
+  search(game, "1500", done);
+  assert.equal(workers[1].sent.at(-1), "go movetime 600");
+  workers[1].emit("bestmove g1f3");
+  assert.equal(moves.at(-1), "g1f3");
+
+  // The analysis resets the options and a game search cancels it cleanly.
+  const failed = [];
+  const lines = [{ lan: "e2e4" }];
+  analyse(lines, () => {}, () => {}, () => failed.push(true));
+  const a = workers[1].sent.slice(from + 1);
+  assert.ok(a.includes("setoption name UCI_LimitStrength value false"));
+  assert.ok(a.includes("setoption name MultiPV value 1"));
+  search(game, "1500", done);
+  assert.deepEqual(failed, [true]);
+  workers[1].emit("bestmove e2e4");
+  workers[1].emit("bestmove c2c4");
+  assert.equal(moves.at(-1), "c2c4");
+
+  let scores;
+  analyse([...lines, { lan: "e7e5" }], () => {}, (r) => (scores = r), () => failed.push(true));
+  for (const n of [30, -20]) {
+    workers[1].emit("info depth 12 score cp " + n + " nodes 1 pv e2e4 e7e5");
+    workers[1].emit("bestmove e2e4");
+  }
+  assert.deepEqual(scores.map((s) => s.score), [30, -20]);
+  assert.ok(workers[1].sent.includes("position startpos moves e2e4"));
+  assert.deepEqual(failed, [true]);
+
+  // A worker that cannot start never blocks the game.
+  workers[1].emit("bogus");
+  blocked = true;
+  stop();
+  workers[1].onerror();
+  search(game, "1500", done);
+  await pause(5);
+  assert.equal(moves.at(-1), null);
+  delete globalThis.Worker;
+});

@@ -1,5 +1,5 @@
 import { Chess } from "chess.js";
-import { value } from "./engine.js";
+import { session, value } from "./engine.js";
 
 export const names = {
   p: "Bauer",
@@ -87,66 +87,54 @@ export const lessons = [
 // Score each position from the side to move. Keep the actual game history
 // so Stockfish can recognize repetitions in the suggested continuation.
 export function analyse(moves, progress, complete, fail) {
-  const worker = new Worker("./stockfish-19-lite-single.js");
-  let timer,
-    closed = false,
-    latest;
+  let latest;
   const results = [];
-  function close() {
-    closed = true;
-    clearTimeout(timer);
-    worker.terminate();
-  }
-  function error() {
-    if (!closed) {
-      close();
-      fail();
-    }
-  }
-  function arm() {
-    clearTimeout(timer);
-    timer = setTimeout(error, 12000);
-  }
+  const s = session({
+    info(data) {
+      const info = data.match(/score (cp|mate) (-?\d+) .*?\bpv (.+)/);
+      if (info && !/upperbound|lowerbound/.test(data)) {
+        const n = Number(info[2]);
+        latest = {
+          score: info[1] === "cp" ? n : Math.sign(n) * (100000 - Math.abs(n)),
+          line: info[3].trim().split(/\s+/).slice(0, 3),
+        };
+      }
+    },
+    best() {
+      if (!latest) return s.fail();
+      results.push(latest);
+      next();
+    },
+    fail,
+    cancel: fail,
+  });
   function next() {
     const i = results.length;
     if (i === moves.length) {
-      close();
+      s.close();
       complete(results);
       return;
     }
     progress(i, moves.length);
     latest = null;
-    arm();
-    worker.postMessage(
+    s.search([
+      ...(i
+        ? []
+        : [
+            "ucinewgame",
+            "setoption name UCI_LimitStrength value false",
+            "setoption name MultiPV value 1",
+          ]),
       "position startpos moves " +
         moves
           .slice(0, i)
           .map((m) => m.lan)
           .join(" "),
-    );
-    worker.postMessage("go depth 12 movetime 145");
+      "go depth 12 movetime 145",
+    ]);
   }
-  worker.onerror = error;
-  worker.onmessage = ({ data }) => {
-    if (closed) return;
-    if (data === "uciok") return next();
-    const info = data.match(/score (cp|mate) (-?\d+) .*?\bpv (.+)/);
-    if (info && !/upperbound|lowerbound/.test(data)) {
-      const n = Number(info[2]);
-      latest = {
-        score: info[1] === "cp" ? n : Math.sign(n) * (100000 - Math.abs(n)),
-        line: info[3].trim().split(/\s+/).slice(0, 3),
-      };
-    }
-    if (data.startsWith("bestmove")) {
-      if (!latest) return error();
-      results.push(latest);
-      next();
-    }
-  };
-  arm();
-  worker.postMessage("uci");
-  return close;
+  next();
+  return s.close;
 }
 
 export function review(moves, results, side) {

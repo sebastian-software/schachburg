@@ -909,12 +909,12 @@ function respond() {
         return;
       }
       busy = false;
-      if (!m) {
-        training = true;
-        prefs.mode = prefs.level = "medium";
-        warning =
-          "Stockfish ist nicht verfügbar. Der klassische Gegner übernimmt.";
-      }
+      // Only this move falls back; the next one asks Stockfish again. An
+      // engine failure still leaves the current game unrated.
+      if (!m) training = true;
+      warning = m
+        ? ""
+        : "Stockfish hat gerade nicht geantwortet. Diesen Zug macht der klassische Gegner, die Partie bleibt ungewertet.";
       play(m || classic(game, "medium"));
     };
     if (+prefs.level || prefs.level === "hunter")
