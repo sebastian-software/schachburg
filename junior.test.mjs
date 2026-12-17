@@ -79,7 +79,7 @@ for (const engine of [webkit, chromium]) {
     assert.equal(await p.getAttribute("#repeat", "aria-label"), null);
     const told = await p.innerText("#repeat span");
     assert.equal(
-      await p.evaluate(() => document.querySelector("body > [aria-live]").textContent),
+      await p.evaluate(() => document.querySelector("#hugoLive").textContent),
       told,
     );
     assert.match(await p.innerText("#continue"), /Überspringen/);
