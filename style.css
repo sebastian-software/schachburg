@@ -847,9 +847,21 @@ output {
   }
 }
 #profiles {
+  position: relative;
   width: auto;
   padding: 0 12px;
   color: #ffdd92;
+}
+#profiles.hasWarning::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 11px;
+  height: 11px;
+  background: #ff7a6b;
+  border: 2px solid #142749;
+  border-radius: 50%;
 }
 #profiles span {
   font-size: 1.28rem;
