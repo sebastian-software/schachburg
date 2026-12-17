@@ -87,10 +87,14 @@ function latest() {
 }
 export function record(event) {
   event.id = event.id ?? current().id;
+  const device = data.cloud?.device;
   latest();
   const g = group();
-  // Another tab disconnected or replaced the family this change belonged to.
-  if (event.kind !== "add" && !g.profiles.some((p) => p.id === event.id))
+  // Another tab connected, disconnected or replaced the family this change was meant for.
+  if (
+    data.cloud?.device !== device ||
+    (event.kind !== "add" && !g.profiles.some((p) => p.id === event.id))
+  )
     return;
   change(g.profiles, event);
   if (data.cloud) {
@@ -98,6 +102,7 @@ export function record(event) {
     schedule();
   }
   store();
+  return g.profiles.find((p) => p.id === event.id);
 }
 export function rememberPrefs(prefs) {
   const id = current().id;
@@ -211,6 +216,7 @@ function sync() {
         )
           events.pop();
         const result = await request(g, null, events);
+        latest();
         if (data.cloud !== g) {
           if (data.cloud?.events.length) schedule();
           return;

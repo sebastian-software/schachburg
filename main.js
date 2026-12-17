@@ -463,17 +463,23 @@ function finish() {
     opponent,
     time: Math.floor(Date.now() / 1000),
   };
-  if (current().id) record(event);
-  else updateRating(guestRating, event);
-  const delta = baseline() - before;
+  // Another tab may switch players meanwhile: report the rating of the player who played.
+  const named = !!current().id;
+  let after = before;
+  if (named) after = record(event)?.elo ?? before;
+  else {
+    updateRating(guestRating, event);
+    after = guestRating.elo;
+  }
+  const delta = after - before;
   result =
-    (current().id ? "Schachburg-Elo " : "Gast-Elo ") +
-    baseline() +
+    (named ? "Schachburg-Elo " : "Gast-Elo ") +
+    after +
     " (" +
     (delta > 0 ? "+" : "") +
     delta +
     ")";
-  const next = nextLevel(prefs.mode);
+  const next = target(prefs.mode, after);
   if (next) result += " · Nächster Gegner " + strengthLabel(next);
 }
 function badge() {
@@ -1661,8 +1667,11 @@ window.addEventListener("storage", (e) => {
     e.key === stateKey &&
     e.newValue === localStorage.getItem(e.key) &&
     e.newValue !== JSON.stringify(snapshot())
-  )
+  ) {
+    // Open dialogs, like a promotion choice, belong to the replaced position.
+    dialog.close();
     load();
+  }
 });
 picker = welcome({ ...family, current, pause: pauseClock, resume: syncClock, setup });
 render();
