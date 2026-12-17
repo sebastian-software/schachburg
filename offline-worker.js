@@ -134,7 +134,7 @@ async function install() {
   // Carry over unchanged optional files, then complete stored packs as far as
   // possible. The offline check finishes them later, so a full device or a
   // flaky connection never blocks an update of the core package.
-  await fill(cache, lazy, false);
+  await fill(cache, lazy, false).catch(() => {});
   await fill(cache, urlsOf(keep)).catch(() => {});
 }
 async function status() {
@@ -195,6 +195,9 @@ self.addEventListener("message", (event) => {
         );
         // Complete stored packs afterwards, e.g. files new in this version.
         await fill(cache, urlsOf(await wanted(cache))).catch(() => {});
+        // Let open settings show the repaired packs.
+        for (const client of await self.clients.matchAll())
+          client.postMessage("offline-packs");
       }),
     );
   if (event.data === "offline-packs") event.waitUntil(status().then(reply));
@@ -254,6 +257,13 @@ async function serve(request, key) {
         download(key)
           .then(async (fresh) => {
             await cache.put(key, fresh.clone()).catch(() => {});
+            // Record a pack completed through first use, so updates keep it.
+            for (const [pack, { urls }] of optional)
+              if (urls.includes(key)) {
+                const have = await stored(cache);
+                if (urls.every((url) => have.has(url)))
+                  await remember(cache, [pack]).catch(() => {});
+              }
             return fresh;
           })
           .finally(() => loading.delete(key)),

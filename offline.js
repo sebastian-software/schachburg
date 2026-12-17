@@ -268,6 +268,9 @@ async function start() {
   }
 }
 if (supported) {
+  sw.addEventListener("message", ({ data }) => {
+    if (data === "offline-packs") refreshPacks();
+  });
   let controller = sw.controller;
   sw.addEventListener("controllerchange", () => {
     if (sw.controller && controller && sw.controller !== controller) {
