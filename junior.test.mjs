@@ -51,6 +51,7 @@ for (const engine of [webkit, chromium]) {
     await p.selectOption("#speechMode", "tips");
     await click("form button");
     await click("#hint");
+    await click("#unrate");
     await p.waitForFunction(
       () =>
         window.lastAudio?.currentSrc.startsWith("blob:") &&

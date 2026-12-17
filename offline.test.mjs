@@ -254,6 +254,7 @@ for (const engine of [chromium, webkit]) {
     console.log("five tracks");
     await p.click("#sound");
     await p.click("#hint");
+    await p.click("#unrate");
     await p.waitForSelector(".suggest");
     assert.ok(
       await p.evaluate(

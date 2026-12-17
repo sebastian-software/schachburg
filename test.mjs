@@ -28,8 +28,16 @@ for (const mobile of [false, true]) {
       for (const t of s.split(" ")) await click('[data-s="' + t + '"]');
     };
     assert.equal(await p.locator("#board button").count(), 64);
+    assert.ok(await p.locator("#training").isHidden());
     await click("#hint");
+    await p.waitForSelector("dialog[open] #unrate");
+    assert.match(await p.innerText("dialog"), /Mit Tipp zählt die Partie nicht für deine Elo/);
+    await click("#keepRated");
+    assert.equal(await p.locator(".suggest").count(), 0);
+    await click("#hint");
+    await click("#unrate");
     await p.waitForSelector(".suggest");
+    assert.equal(await p.innerText("#training"), "Training · ohne Elo");
     const coordinates = async () =>
       (await p.locator("#board .file").allTextContents()).join("");
     assert.equal(await coordinates(), "ABCDEFGH");

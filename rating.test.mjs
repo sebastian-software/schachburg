@@ -37,6 +37,9 @@ for (const engine of [webkit, chromium]) {
     };
     for (const training of [true, false]) {
       await restore({ ...game, training });
+      assert.equal(await p.locator("#training").isVisible(), training);
+      if (training)
+        assert.equal(await p.innerText("#training"), "Training · ohne Elo");
       await p.click("[data-s=d8]");
       await p.click("[data-s=h4]");
       await p.waitForSelector("#again");
@@ -52,6 +55,17 @@ for (const engine of [webkit, chromium]) {
       );
       await p.click("form button");
     }
+    // "Nicht mehr fragen" skips the notice; a take-back then shows training.
+    await restore(game);
+    await p.click("#undo");
+    await p.waitForSelector("dialog[open] #quietUnrated");
+    assert.match(await p.innerText("dialog"), /Mit Zurücknehmen zählt/);
+    await p.click("#quietUnrated");
+    await p.click("#keepRated");
+    assert.ok(await p.locator("#training").isHidden());
+    await p.click("#undo");
+    await p.waitForSelector("#training:not([hidden])");
+    assert.equal(await p.locator("dialog[open]").count(), 0);
     const player = { elo: 1000 };
     for (let i = 0; i < 50; i++)
       updateRating(player, {

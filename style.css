@@ -449,7 +449,7 @@ p {
 #hint svg {
   color: var(--gold);
 }
-#coach.off > :not(#clock) {
+#coach.off > :not(#clock, #training) {
   display: none;
 }
 #log {
