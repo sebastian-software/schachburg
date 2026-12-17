@@ -28,7 +28,7 @@ for (const engine of [webkit, chromium]) {
         }
       };
     });
-    const url = process.env.GAME_URL || "http://127.0.0.1:4192/";
+    const url = process.env.GAME_URL || "http://127.0.0.1:4173/";
     await p.goto(url);
     await p.click("#guest");
     const click = (s) => (mobile ? p.tap(s) : p.click(s));

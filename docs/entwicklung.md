@@ -2,35 +2,38 @@
 
 ## Erster lokaler Durchlauf
 
-Im Repository-Stamm mit Node.js 24 und npm ausführen. Für das Spiel reichen die eingecheckten Sprach- und Engine-Dateien. Der Build braucht weder einen Sprachdienst noch einen Familienserver.
+Im Repository-Stamm mit Node.js 24 und npm ausführen. Die Version steht in `.nvmrc`. Für das Spiel reichen die eingecheckten Sprach- und Engine-Dateien. Der Build braucht weder einen Sprachdienst noch einen Familienserver.
 
 ```sh
 npm ci
-node --test analysis.test.js tactics.test.js speech-plan.test.js chess-clock.test.js
+npm run test:unit
 npm run build
 ```
 
 Für schnelle Änderungen startet `npm run dev` den Entwicklungsserver. Zum Prüfen des Offline-Pakets den Produktionsbuild verwenden. Nach jedem neuen Build den Tab aktualisieren und die laufende Version in den Einstellungen beachten.
 
-Für die folgenden Browsertests einmal die Browser installieren und den Inhalt von `dist` mit Python 3 auf der lokalen Loopback-Adresse bereitstellen.
+## Browsertests
+
+Einmal die Browser und die Abhängigkeiten des Familienservers installieren. Danach prüft `npm run test:e2e` den aktuellen Inhalt von `dist` in Chromium und WebKit. `npm test` führt Unit-Tests, Build und alle Browsertests nacheinander aus.
 
 ```sh
 npx playwright install chromium webkit
-python3 -m http.server 4191 --bind 127.0.0.1 --directory dist
+npm ci --prefix backend
+npm run build
+npm run test:e2e
+npm run test:e2e -- mobile.test.mjs strategy.test.mjs
 ```
 
-In einem zweiten Terminal im selben Verzeichnis das Ziel ausdrücklich setzen. Einzelne Tests verwenden sonst unterschiedliche Standardports.
+Der Befehl stellt `dist` selbst unter `http://127.0.0.1:4173/` bereit und beendet den Server danach. Zum Ausprobieren im Browser oder für einen einzelnen Aufruf wie `node mobile.test.mjs` startet `npm run serve:dist` denselben Server. `npm run preview` von Vite eignet sich nicht, weil er das Quellarchiv der Engine komprimiert ausliefert und das Offline-Paket dadurch unvollständig bleibt.
 
-```sh
-export GAME_URL=http://127.0.0.1:4191/
-node mobile.test.mjs
-node strategy.test.mjs
-node commentary.test.mjs
-```
+| Variable | Wirkung |
+| --- | --- |
+| `GAME_URL` | Adresse des Spiels, Standard `http://127.0.0.1:4173/`. Server und Tests verwenden denselben Wert. Eine Adresse außerhalb dieses Rechners wird ohne lokalen Server getestet. |
+| `CHROME`, `WEBKIT` | Optionaler Pfad zu einer eigenen Chromium- oder WebKit-Programmdatei statt der von Playwright installierten. |
 
-Für den vollständigen Offline-Test in einer separaten Shell ohne `GAME_URL` den Befehl `node offline.test.mjs` ausführen. Er betreibt einen eigenen lokalen Server, simuliert ein Update und prüft auch die Reparatur fehlender Dateien. Für den Geräteabgleich gibt es [eigene Tests mit temporärer Datenbank](../backend/README.md#tests-ohne-cloud-zugang).
+`npm run test:e2e` führt `offline.test.mjs` mit dem gemeinsamen Server aus. Ohne `GAME_URL` startet `node offline.test.mjs` einen eigenen Server, simuliert zusätzlich ein Update und repariert eine fehlende Datei. Dieser Reparaturschritt schlägt derzeit häufig fehl. Vermutlich lädt der Service Worker die Datei schon, bevor Playwright ihn wieder online schaltet. Für den Geräteabgleich gibt es [eigene Tests mit temporärer Datenbank](../backend/README.md#tests-ohne-cloud-zugang).
 
-Die Dateien `public/stockfish-19-lite-single.*` stammen unverändert aus dem npm-Paket stockfish 19.0.2. Bei einem Versionswechsel Worker-Pfad und Dateien zusammen aktualisieren.
+Die Dateien `public/stockfish-19-lite-single.*` stammen unverändert aus dem npm-Paket stockfish 19.0.2. Das Paket ist keine Abhängigkeit des Projekts. Für einen Versionswechsel `npm pack stockfish@<Version>` ausführen, die Dateien aus `package/bin` übernehmen und den Worker-Pfad mitziehen.
 
 ## Offline-Paket und Updates
 
@@ -42,7 +45,9 @@ Nach `npm run build` auf dem Mac die Datei „Schachburg.command“ doppelklicke
 
 ## Veröffentlichung
 
-Bei jedem Push auf `main` führt die [Pages-Pipeline](../.github/workflows/pages.yml) die vier Unit-Tests aus dem ersten Durchlauf aus. Dazu kommen Typprüfung und Tests des Familienservers sowie ein Test des gebündelten Bunny-Skripts. Danach baut sie die Seite und veröffentlicht den Inhalt von `dist` auf GitHub Pages. Ändern sich Dateien unter `backend/`, `package.json`, `package-lock.json` oder die Pipeline selbst, veröffentlicht die [Bunny-Pipeline](../.github/workflows/bunny.yml) nach denselben Backend-Tests auch die API. Die Browsertests laufen dort nicht.
+Jeder Pull Request durchläuft die [CI](../.github/workflows/ci.yml). Sie ruft zwei wiederverwendbare Workflows auf. Die [App-Prüfungen](../.github/workflows/app-checks.yml) führen die Unit-Tests aus, bauen die Seite und verteilen alle Browsertests in Chromium und WebKit auf drei parallele Jobs. Die [Backend-Prüfungen](../.github/workflows/backend-checks.yml) übernehmen Typprüfung und Tests des Familienservers samt Edge-Dateien sowie einen Test des gebündelten Bunny-Skripts.
+
+Bei jedem Push auf `main` führt die [Pages-Pipeline](../.github/workflows/pages.yml) die App-Prüfungen erneut aus und veröffentlicht danach den geprüften Inhalt von `dist` auf GitHub Pages. Ändern sich Dateien unter `backend/`, `package.json`, `package-lock.json`, `.nvmrc` oder die zugehörigen Workflows, veröffentlicht die [Bunny-Pipeline](../.github/workflows/bunny.yml) nach den Backend-Prüfungen auch die API. Ein Fehler im Backend hält so das Spiel nicht auf und umgekehrt.
 
 ## Ein Kapitel ergänzen
 
@@ -104,4 +109,4 @@ Die fünf Aufnahmen der eigenen Komposition lassen sich mit Playwright, Chromium
 | Familienserver | `npm test --prefix backend`, [backend/family.test.mjs](../backend/family.test.mjs) mit zwei Browsern, [backend/edge.test.mjs](../backend/edge.test.mjs) nach `npm run build:edge` für das gebündelte Bunny-Skript |
 | Neue Engine-Dateien | Worker-Pfade, WASM und [mitgelieferte Quellen und Lizenzen](../README.md#drittanbieter) gemeinsam prüfen |
 
-Die [Pages-Pipeline](../.github/workflows/pages.yml) führt nur einen Teil dieser Prüfungen aus. Vor Änderungen an Touch, Medien oder Installation zusätzlich auf einem echten iPhone in Safari und vom Home-Bildschirm testen. Ein Browserfenster mit iPhone-Maßen bildet Audio-Unterbrechungen und die Systemleisten nur begrenzt ab.
+Vor Änderungen an Touch, Medien oder Installation zusätzlich auf einem echten iPhone in Safari und vom Home-Bildschirm testen. Ein Browserfenster mit iPhone-Maßen bildet Audio-Unterbrechungen und die Systemleisten nur begrenzt ab.

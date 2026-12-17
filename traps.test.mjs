@@ -27,7 +27,7 @@ for (const engine of [webkit, chromium]) {
     const shot = async name => {
       if (engine === webkit) await p.screenshot({path:"/tmp/schach-" + name + ".png"});
     };
-    await p.goto(process.env.GAME_URL || "http://127.0.0.1:4191/");
+    await p.goto(process.env.GAME_URL || "http://127.0.0.1:4173/");
     await p.click("#guest");
     await p.addStyleTag({content:":root.sim {--top:59px;--bottom:34px}"});
     await p.evaluate(() => document.documentElement.classList.add("sim"));

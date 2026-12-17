@@ -18,7 +18,7 @@ for (const mobile of [false, true]) {
       console.log(String(err));
     });
     p.setDefaultTimeout(4500);
-    await p.goto(process.env.GAME_URL || "http://127.0.0.1:4191/");
+    await p.goto(process.env.GAME_URL || "http://127.0.0.1:4173/");
     await p.click("#guest");
     const click = (s) => p.click(s);
     const move = async (s) => {
@@ -304,7 +304,7 @@ for (const mobile of [false, true]) {
       await click("#confirmMove");
     }
     await move("g2 g4");
-    assert.match(await p.innerText("#advice"), /Schachmatt/);
+    assert.match(await p.innerText("#advice"), /D8 nach H4 wäre matt/);
     await shot("warning");
     await click("#confirmMove");
     await click("#gear");

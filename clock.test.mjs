@@ -24,7 +24,7 @@ for (const engine of [webkit, chromium]) {
       window.offset = 0;
       performance.now = () => now() + window.offset;
     });
-    await p.goto(process.env.GAME_URL || "http://127.0.0.1:4211/");
+    await p.goto(process.env.GAME_URL || "http://127.0.0.1:4173/");
     await p.click("#guest");
     const click = (id) => (mobile ? p.tap(id) : p.click(id));
     const step = (ms) => p.evaluate((n) => (window.offset += n), ms);

@@ -32,7 +32,7 @@ for (const engine of [webkit, chromium]) {
       window.setTimeout = (fn, ms, ...a) =>
         later(fn, ms === 45000 ? 1000 : ms, ...a);
     });
-    await p.goto(process.env.GAME_URL || "http://127.0.0.1:4192/");
+    await p.goto(process.env.GAME_URL || "http://127.0.0.1:4173/");
     await p.click("#guest");
     const click = (id) => (mobile ? p.tap(id) : p.click(id));
     const count = () => p.evaluate(() => window.commentary.length);

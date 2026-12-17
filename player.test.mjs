@@ -24,7 +24,7 @@ for (const engine of [webkit, chromium]) {
     const errors = [];
     p.on("pageerror", (error) => errors.push(String(error)));
     p.setDefaultTimeout(9000);
-    await p.goto(process.env.GAME_URL || "http://127.0.0.1:4191/");
+    await p.goto(process.env.GAME_URL || "http://127.0.0.1:4173/");
     await p.click("#guest");
     await p.tap("#gear");
     assert.ok(await p.isChecked("#nativeMusic"));

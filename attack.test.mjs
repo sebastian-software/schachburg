@@ -30,7 +30,7 @@ for (const mobile of [false, true]) {
       await p.click("[data-s=" + to + "]");
       await wait(count);
     }
-    await p.goto(process.env.GAME_URL || "http://127.0.0.1:4191/");
+    await p.goto(process.env.GAME_URL || "http://127.0.0.1:4173/");
     await p.click("#guest");
     await p.click("#new");
     await p.selectOption("#mode", "two");

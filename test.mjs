@@ -51,8 +51,10 @@ for (const mobile of [false, true]) {
     await p.screenshot({
       path: mobile ? "/tmp/hintWeb.png" : "/tmp/hintDesk.png",
     });
+    await click("#gear");
     await click("#flip");
     assert.equal(await coordinates(), "HGFEDCBA");
+    await click("#gear");
     await click("#flip");
     await click("#hint");
     assert.equal(await p.locator(".coachSquare, #board .arrows").count(), 0);
@@ -104,7 +106,7 @@ for (const mobile of [false, true]) {
     });
     await click("#forward");
     await move("c7 a8");
-    assert.match(await p.innerText(".speech"), /Turm gewonnen/);
+    assert.match(await p.innerText(".speech"), /Den Turm hast du!/);
     await click("#leave");
     assert.match(await p.innerText("#advice"), /Schachmatt/);
     await p.reload();

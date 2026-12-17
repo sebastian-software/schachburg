@@ -11,7 +11,7 @@ for (const engine of [webkit, chromium]) {
       viewport: { width: 393, height: 659 },
     });
     p.setDefaultTimeout(4000);
-    const url = process.env.GAME_URL || "http://127.0.0.1:4191/";
+    const url = process.env.GAME_URL || "http://127.0.0.1:4173/";
     await p.goto(url);
     await p.click("#guest");
     await p.waitForSelector("#board button");

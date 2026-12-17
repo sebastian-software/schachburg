@@ -18,7 +18,7 @@ for (const mobile of [true, false]) {
       await click("[data-s=" + lan.slice(0, 2) + "]");
       await click("[data-s=" + lan.slice(2) + "]");
     };
-    await page.goto(process.env.GAME_URL || "http://127.0.0.1:4191/");
+    await page.goto(process.env.GAME_URL || "http://127.0.0.1:4173/");
     await page.click("#guest");
     await click("#school");
     await click("#personal");
