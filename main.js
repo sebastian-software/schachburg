@@ -1109,7 +1109,8 @@ function respond() {
   delay = setTimeout(() => {
     const done = (m) => {
       // A hidden tab waits, so two tabs showing the same game do not both answer.
-      if ($("#welcome").open || (clock && !clock.running) || document.hidden) {
+      // The reply also waits while a player picks or sets up a new game.
+      if ($("#welcome").open || (dialog.open && $("#start")) || (clock && !clock.running) || document.hidden) {
         deferredReply = () => done(m);
         return;
       }

@@ -75,12 +75,11 @@ for (const engine of [webkit, chromium]) {
     await p.selectOption("#side", "b");
     await click("#learn");
     await click("#start");
-    // The engine waits while the picker is open after a long pause.
-    await away(31);
-    await p.waitForSelector("#welcome");
+    // The engine waits while the next game is being set up.
+    await click("#new");
     await p.waitForTimeout(900);
     assert.equal(await p.locator("#moves span").count(), 0);
-    await click('.playerChoice:has-text("Emil")');
+    await click("form button");
     await p.waitForSelector("#moves span", {state:"attached"});
     assert.equal(await p.locator("#moves span").count(), 1);
     // After a long pause the first board tap opens the picker and is replayed afterwards.
