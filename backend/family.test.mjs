@@ -78,7 +78,8 @@ try {
   await connect(a);
   assert.doesNotMatch(await a.innerText("#family"), /Lokal/);
   await create(a, "Fuchs");
-  await a.click("#style");
+  await a.click("#gear");
+  await a.click("#designs");
   await a.click("#aurora");
   await a.click("#school");
   await a.click("[data-s=e2]");
@@ -148,9 +149,101 @@ try {
   await sync(b);
   await b.click("#profiles");
   assert.match(await b.innerText("#family"), /Lokal/);
+  await close(b);
+  // Delete a profile. The confirmation names it, the local game goes too.
+  await b.click("#profiles");
+  await b.locator(".member").filter({ hasText: "Tiger" }).click();
+  const tigerGame = await b.evaluate(() => {
+    const g = JSON.parse(localStorage["schachburg.family.v1"]).cloud;
+    localStorage["schachburg.game." + g.active] = JSON.stringify({ moves: ["e4"] });
+    return "schachburg.game." + g.active;
+  });
+  await b.click("#profiles");
+  await b.click("#edit");
+  await b.click("#removeProfile");
+  assert.match(await b.innerText("#removeText"), /„Tiger“.*allen verbundenen Geräten/s);
+  await b.click("#keepProfile");
+  await b.click("#removeProfile");
+  await b.click("#confirmRemove");
+  assert.doesNotMatch(await b.innerText("#family"), /Tiger/);
+  assert.equal(await b.evaluate((k) => localStorage[k], tigerGame), undefined);
+  await close(b);
+  await sync(b);
+  await sync(a);
+  await a.click("#profiles");
+  assert.doesNotMatch(await a.innerText("#family"), /Tiger/);
+  await close(a);
+  // A newer app version wrote unknown values. Older clients keep syncing with defaults.
+  const family = async (edit) => {
+    const {
+      rows: [row],
+    } = await db.query("SELECT state FROM schachburg_families");
+    edit(row.state);
+    await db.query(
+      "UPDATE schachburg_families SET state=$1, revision=revision+1",
+      [JSON.stringify(row.state)],
+    );
+  };
+  await family((state) => {
+    Object.assign(state.profiles[0], { theme: "galaxy", avatar: 40, music: 1 });
+    for (let i = state.profiles.length; i < 11; i++)
+      state.profiles.push({
+        id: i.toString(16).padStart(32, "0"),
+        name: "Kind " + i,
+        avatar: 1,
+        elo: 1000,
+        wins: 0,
+        losses: 0,
+        draws: 0,
+        stars: [],
+      });
+  });
+  await sync(a);
+  await sync(b);
+  // Both devices create the twelfth profile offline. The second one stays local.
+  for (const [p, name] of [
+    [a, "Anna"],
+    [b, "Bo"],
+  ]) {
+    await p.context().setOffline(true);
+    await p.click("#profiles");
+    await create(p, name);
+  }
+  await a.context().setOffline(false);
+  await sync(a);
+  // The server rejects Bo, but the answer gets lost. The retry has no report.
+  let lose = true;
+  await b.route(host + "/v1/sync", async (route) => {
+    if (!lose || !route.request().postData()?.includes('"name":"Bo"'))
+      return route.continue();
+    lose = false;
+    await route.fetch();
+    await route.abort();
+  });
+  await b.context().setOffline(false);
+  // Bo was in use. The app falls back to the guest and closes open dialogs.
+  await b.waitForFunction(() => {
+    dispatchEvent(new Event("online"));
+    return JSON.parse(localStorage["schachburg.family.v1"]).cloud.active === null;
+  }, null, { polling: 500 });
+  assert.ok(!lose);
+  assert.equal(await b.locator("dialog[open]").count(), 0);
+  await b.click("#profiles");
+  assert.match(await b.innerText("#state"), /„Bo“ ist nicht in der Familie/);
+  assert.match(await b.innerText("#family"), /Anna/);
+  assert.doesNotMatch(await b.innerText("#family"), /Bo/);
+  assert.ok(
+    await b.evaluate(() =>
+      JSON.parse(localStorage["schachburg.family.v1"]).local.profiles.some(
+        (p) => p.name === "Bo",
+      ),
+    ),
+  );
+  await close(b);
+  await sync(b);
   assert.deepEqual(errors, []);
   console.log(
-    "Family profiles, local isolation, offline changes, rating, two devices OK",
+    "Family profiles, local isolation, offline changes, rating, deletion, newer versions, full family, two devices OK",
   );
 } finally {
   for (const browser of browsers) await browser.close();

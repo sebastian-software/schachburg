@@ -1,4 +1,4 @@
-import { change, validId } from "./model.js";
+import { change, rejection, validId } from "./model.js";
 
 type Query = (sql: string, args: unknown[]) => Promise<{ rows: any[] }>;
 export type Settings = {
@@ -78,6 +78,10 @@ async function update(
   )
     throw new Failure(400);
   const { device, events } = body;
+  // Older clients only understand status codes. They keep the 422 for a
+  // rejected event instead of silently losing it behind a 200.
+  const partial = body.partial === true;
+  const today = Math.floor(Date.now() / 86400000);
   for (let retry = 0; retry < 5; retry++) {
     const {
       rows: [row],
@@ -87,21 +91,37 @@ async function update(
     const state = row?.state ?? { profiles: [], seen: {} };
     const old = state.seen[device] ?? 0;
     let ack = old;
+    const rejected: { seq: number; reason: string }[] = [];
     for (const event of events) {
       if (!event || !Number.isSafeInteger(event.seq) || event.seq < 1)
         throw new Failure(400);
       if (event.seq <= ack) continue;
-      if (event.seq !== ack + 1) throw new Failure(409);
+      // Numbers only need to grow. A gap after a restored backup or a dropped
+      // device entry must not block the queue of this device forever.
+      // A rejected event is consumed and reported so that later events still apply.
       try {
         change(state.profiles, event);
-      } catch {
-        throw new Failure(422);
+      } catch (e) {
+        if (!partial) throw new Failure(422);
+        rejected.push({ seq: event.seq, reason: rejection(e) });
       }
       ack = event.seq;
     }
     if (ack !== old) {
-      if (!old && Object.keys(state.seen).length >= 128) throw new Failure(409);
+      // Make room for a new device by forgetting one that has not written for
+      // a month. Its counter guards against double results, so keep it longer.
+      // Counters from before this rule count as written on its release day.
+      const used = (state.used ??= {});
+      const last = (d: string) => used[d] ?? 20805;
+      const devices = Object.keys(state.seen);
+      if (!old && devices.length >= 128) {
+        const quiet = devices.reduce((a, b) => (last(a) <= last(b) ? a : b));
+        if (last(quiet) > today - 30) throw new Failure(409);
+        delete state.seen[quiet];
+        delete used[quiet];
+      }
       state.seen[device] = ack;
+      used[device] = today;
       const result = row
         ? await query(
             `UPDATE ${table} SET state=$2,revision=revision+1 WHERE family_id=$1 AND revision=$3 RETURNING revision`,
@@ -113,7 +133,7 @@ async function update(
           );
       if (!result.rows.length) continue;
     }
-    return { profiles: state.profiles, ack };
+    return { profiles: state.profiles, ack, rejected };
   }
   throw new Failure(409);
 }
@@ -149,9 +169,11 @@ export function handler({
     }),
   ).then((entries) => new Map(entries));
   let minute = 0,
-    total = 0;
-  const counts = new Map<string, number>();
-  return async (req: Request): Promise<Response> => {
+    total = 0,
+    failed = 0;
+  const counts = new Map<string, number>(),
+    misses = new Map<string, number>();
+  return async (req: Request, address = ""): Promise<Response> => {
     const headers = new Headers({
       "Cache-Control": "no-store",
       "Content-Type": "application/json",
@@ -180,10 +202,10 @@ export function handler({
       const now = Math.floor(Date.now() / 60000);
       if (now !== minute) {
         minute = now;
-        total = 0;
+        total = failed = 0;
         counts.clear();
+        misses.clear();
       }
-      if (++total > limit) throw new Failure(429);
       const connecting = path === "/v1/connect";
       const bearer = req.headers
         .get("authorization")
@@ -191,7 +213,18 @@ export function handler({
       const hashes = await ready;
       const family =
         bearer && (connecting ? hashes : tokens).get(await hash(bearer));
-      if (!family) throw new Failure(401);
+      // Failed logins have their own budget per client, so they cannot lock
+      // out families with a valid token.
+      if (!family) {
+        const client =
+          req.headers.get("x-real-ip") ||
+          req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ||
+          address;
+        const n = (misses.get(client) ?? 0) + 1;
+        if (misses.size < 10000 || misses.has(client)) misses.set(client, n);
+        throw new Failure(n > 10 || ++failed > limit ? 429 : 401);
+      }
+      if (++total > limit) throw new Failure(429);
       const n = (counts.get(family) ?? 0) + 1;
       if (n > 30) throw new Failure(429);
       counts.set(family, n);
