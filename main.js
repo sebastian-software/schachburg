@@ -98,7 +98,7 @@ import { ratingDialog } from "./rating.js";
 import { avatars, updateRating } from "./backend/model.js";
 import { arrows } from "./arrows.js";
 import { names, colors } from "./analysis.js";
-let study, plan, lesson, loadingLessons, lessonTicket = 0;
+let study, plan, lesson, loadingLessons, lessonTicket = 0, schoolPending = 0;
 // The school and its chapters load on first use and stay in the offline
 // precache. Saved topics are checked against the chapters once they exist.
 function lessons() {
@@ -128,7 +128,8 @@ function checkTopics() {
 async function withLessons() {
   const ticket = ++lessonTicket,
     before = study,
-    covered = () => [dialog.open, $("#welcome").open].join();
+    // modal() swaps the content of #options, so a new node means a new dialog.
+    covered = () => [dialog.open, $("#welcome").open, $("#options").firstChild];
   const screen = covered();
   try {
     await lessons();
@@ -138,7 +139,11 @@ async function withLessons() {
     location.reload();
     return false;
   }
-  return ticket === lessonTicket && study === before && covered() === screen;
+  return (
+    ticket === lessonTicket &&
+    study === before &&
+    covered().every((value, i) => value === screen[i])
+  );
 }
 const exploring = () => prefs.explore && prefs.tutor;
 
@@ -199,9 +204,10 @@ async function openGuide(chapter) {
 }
 async function openSchool(reviewNow = false, chapter) {
   pauseClock();
-  if (!(await withLessons())) return;
-  // Returning to the app during the load may have restarted the clock.
-  pauseClock();
+  // syncClock() keeps the clock paused while the school loads.
+  schoolPending++;
+  const ready = await withLessons().finally(() => schoolPending--);
+  if (!ready) return syncClock();
   const { school, chapters, strategy } = lesson;
   dialog.close();
   clear();
@@ -1073,7 +1079,7 @@ function pauseClock() {
 function syncClock() {
   clearInterval(ticker);
   if (clock) $("#clockControl").textContent = clock.control.replace("+0", " min");
-  if (document.hidden || dialog.open || $("#welcome").open || study || end()) {
+  if (document.hidden || dialog.open || $("#welcome").open || study || schoolPending || end()) {
     if (clock) {
       pauseClock();
       paintClock();
