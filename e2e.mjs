@@ -96,8 +96,8 @@ if (args[0] === "serve") {
       "backend/family.test.mjs",
     ];
   if (shard) {
-    const [index, total] = shard.slice(8).split("/").map(Number);
-    if (!(Number.isInteger(index) && Number.isInteger(total) && index >= 1 && index <= total))
+    const [, index, total] = (shard.match(/^--shard=(\d+)\/(\d+)$/) || []).map(Number);
+    if (!(index >= 1 && index <= total))
       throw Error("Use --shard=i/n with 1 <= i <= n, not " + shard);
     files = files.filter((_, i) => i % total === index - 1);
   }
