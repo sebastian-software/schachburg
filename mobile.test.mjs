@@ -79,6 +79,37 @@ for (const engine of [webkit, chromium]) {
       await p.setViewportSize({ width, height });
       await check("game" + height);
     }
+    for (const [width, height, min] of [[852, 393, 43], [667, 375, 40], [320, 568, 35]]) {
+      await p.setViewportSize({ width, height });
+      const square = (await p.locator("#board button").first().boundingBox()).width;
+      assert.ok(square >= min, `${width}x${height} square ${square}`);
+    }
+    // Large system text: the header keeps all buttons and Hugo's area scrolls.
+    await p.addStyleTag({ content: ":root.big {font-size:32px}" });
+    await p.evaluate(() => document.documentElement.classList.add("big"));
+    for (const [width, height] of [[390, 844], [844, 390], [320, 568]]) {
+      await p.setViewportSize({ width, height });
+      await checkTargets("text" + width);
+      const outside = await p.evaluate(() =>
+        [...document.querySelectorAll("header button, #board, #coach, .controls button, #new, .myElo")]
+          .filter((el) => {
+            const r = el.getBoundingClientRect();
+            return r.bottom > innerHeight + 1 || r.top < 0 || r.right > innerWidth + 1 || r.left < 0;
+          })
+          .map((el) => el.id || el.className)
+          .concat(document.documentElement.scrollHeight > innerHeight + 1 ? ["scroll"] : []),
+      );
+      assert.deepEqual(outside, [], "text" + width);
+      await p.locator("#hint").scrollIntoViewIfNeeded();
+      const reachable = await p.evaluate(() => {
+        const hint = document.querySelector("#hint").getBoundingClientRect();
+        const coach = document.querySelector("#coach").getBoundingClientRect();
+        const middle = hint.top + hint.height / 2;
+        return middle > coach.top && middle < coach.bottom;
+      });
+      assert.ok(reachable, "hint reachable at " + width);
+    }
+    await p.evaluate(() => document.documentElement.classList.remove("big"));
     await p.setViewportSize({ width: 393, height: 852 });
     await p.addStyleTag({ content: ":root.sim {--top:59px;--bottom:34px}" });
     await p.evaluate(() => document.documentElement.classList.add("sim"));

@@ -28,6 +28,36 @@ for (const mobile of [false, true]) {
       p.screenshot({ path: "/tmp/" + n + (mobile ? "m" : "d") + ".png" });
     await p.waitForSelector("#board button");
     console.log("shader fallback", await p.getAttribute("#sky", "class"));
+    if (mobile) {
+      // Landscape phones frame a near full-height board in every theme.
+      await p.setViewportSize({ width: 844, height: 390 });
+      for (const theme of ["wood", "stadium", "jungle"]) {
+        await click("#gear");
+        await click("#designs");
+        await p.selectOption("#theme", theme);
+        await click("#doneStyle");
+        const fit = await p.evaluate(() => {
+          const frame = document.querySelector("#frame").getBoundingClientRect();
+          const labels = [...document.querySelectorAll("#board small")].map(
+            (label) => label.getBoundingClientRect(),
+          );
+          return {
+            square: document.querySelector("#board button").getBoundingClientRect().width,
+            inside: frame.top >= 0 && frame.bottom <= innerHeight + 1,
+            labels: labels.every(
+              (l) => l.left >= frame.left - 1 && l.bottom <= frame.bottom + 1,
+            ),
+          };
+        });
+        assert.ok(fit.square >= 42 && fit.inside && fit.labels, theme + JSON.stringify(fit));
+        await shot("landscape-" + theme);
+      }
+      await click("#gear");
+      await click("#designs");
+      await p.selectOption("#theme", "wood");
+      await click("#doneStyle");
+      await p.setViewportSize({ width: 390, height: 844 });
+    }
     const checkLongPress = async (selector, guarded = true) => {
       const result = await p
         .locator(selector)
