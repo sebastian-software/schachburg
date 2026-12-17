@@ -47,12 +47,29 @@ const release =
     .update(JSON.stringify(files))
     .digest("hex")
     .slice(0, 8);
-// Keep the charset declaration first in the document.
-const html = (await readFile("dist/index.html", "utf8")).replace(
-  /<meta charset="utf-8" \/>/,
-  `$&\n    <meta name="app-version" content="${release}">`,
+// Preload the three WOFF2 fonts so first paint does not wait for the CSS to
+// discover them. Keep the charset declaration first in the document.
+const fonts = Object.keys(files).filter((path) =>
+  /^assets\/(fredoka-latin-600|nunito-latin-[78]00)-normal-.+\.woff2$/.test(path),
 );
+if (fonts.length !== 3) throw Error("Expected 3 WOFF2 fonts: " + fonts);
+// Add them after the CSP so it covers them, too.
+const html = (await readFile("dist/index.html", "utf8"))
+  .replace(
+    /<meta charset="utf-8" \/>/,
+    `$&\n    <meta name="app-version" content="${release}">`,
+  )
+  .replace(
+    /<title>/,
+    fonts
+      .map(
+        (path) =>
+          `<link rel="preload" href="./${path}" as="font" type="font/woff2" crossorigin>\n    `,
+      )
+      .join("") + "$&",
+  );
 if (!html.includes('name="app-version"')) throw Error("app-version not injected");
+if (!html.includes('rel="preload"')) throw Error("font preloads not injected");
 await writeFile("dist/index.html", html);
 files["index.html"] =
   "sha256-" + createHash("sha256").update(html).digest("base64");

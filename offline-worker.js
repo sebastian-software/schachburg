@@ -219,12 +219,13 @@ self.addEventListener("message", (event) => {
 });
 
 // Safari requests small byte ranges when probing and seeking through music.
-// Cache only complete files and slice a fresh response for each range.
+// Cache only complete files and slice a fresh response for each range. A Blob
+// slice avoids copying the whole track into memory for every request.
 async function partial(response, range) {
   const match = /^bytes=(\d*)-(\d*)$/i.exec(range);
   if (!match || (!match[1] && !match[2])) return response;
-  const bytes = await response.arrayBuffer();
-  const size = bytes.byteLength;
+  const bytes = await response.blob();
+  const size = bytes.size;
   const start = match[1]
     ? Number(match[1])
     : Math.max(0, size - Number(match[2]));
