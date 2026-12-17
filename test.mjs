@@ -39,7 +39,8 @@ for (const mobile of [false, true]) {
     await p.waitForSelector(".suggest");
     assert.equal(await p.innerText("#training"), "Training · ohne Elo");
     const coordinates = async () =>
-      (await p.locator("#board .file").allTextContents()).join("");
+      (await p.locator("#board .file").evaluateAll((files) =>
+        files.map((f) => f.dataset.c))).join("");
     assert.equal(await coordinates(), "ABCDEFGH");
     assert.equal(await p.locator("#advice mark").count(), 2);
     assert.equal(await p.locator(".coachSquare").count(), 2);

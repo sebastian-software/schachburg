@@ -59,14 +59,6 @@ async function serve() {
   return server;
 }
 
-// Suites that fail on GitHub's Linux runners but pass on macOS. CI skips them
-// until the cause is understood; run them locally before changing what they
-// cover.
-const ciSkip = {
-  // The board coordinates read empty right after the first hint in Chromium.
-  "test.mjs": "coordinates empty after the first hint on Linux",
-};
-
 function run(file) {
   // offline.test.mjs needs its own server to simulate an update, so it runs
   // without GAME_URL and skips only its unreliable cache repair step.
@@ -105,10 +97,6 @@ if (args[0] === "serve") {
   const failed = [],
     flaky = [];
   for (const file of files) {
-    if (process.env.CI && ciSkip[file]) {
-      console.log("SKIP " + file + " in CI: " + ciSkip[file]);
-      continue;
-    }
     for (let attempt = 0; attempt <= retries; attempt++) {
       const start = Date.now();
       const ok = await run(file);

@@ -2,7 +2,7 @@ import { chromium, webkit } from "playwright";
 import assert from "node:assert/strict";
 import { fresh } from "./backend/model.js";
 
-const url = process.env.GAME_URL || "http://127.0.0.1:4318/";
+const url = process.env.GAME_URL || "http://127.0.0.1:4173/";
 const server = new URL(url).origin;
 const key = "schachburg.family.v1";
 const id = (n) => String(n).repeat(32);

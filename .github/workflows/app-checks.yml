@@ -54,12 +54,6 @@ jobs:
         with:
           name: dist
           path: dist
-      - if: matrix.shard == 3
-        continue-on-error: true
-        run: |
-          node e2e.mjs serve & sleep 2
-          node zz-debug.mjs
-          kill %1
       # GitHub's runners are slower than a desktop, and several suites click
       # with 5 s timeouts. A retry is logged as RETRY so flaky suites stay visible.
       - run: npm run test:e2e -- --shard=${{ matrix.shard }}/3 --retries=1
