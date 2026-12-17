@@ -228,11 +228,21 @@ for (const engine of [chromium, webkit]) {
         "Offline bereit",
     );
     console.log("cold start");
-    const range = await p.evaluate(async () => {
-      const r = await fetch("./wood.ogg", { headers: { Range: "bytes=0-1" } });
-      return [r.status, (await r.arrayBuffer()).byteLength];
-    });
-    assert.deepEqual(range, [206, 2]);
+    const range = await p.evaluate(() =>
+      Promise.all(
+        ["bytes=0-1", "bytes=-3", "bytes=999999999-"].map(async (Range) => {
+          const r = await fetch("./wood.ogg", { headers: { Range } });
+          const size = (await r.arrayBuffer()).byteLength;
+          return [r.status, size, r.headers.get("Content-Range")];
+        }),
+      ),
+    );
+    const total = Number(range[0][2].split("/")[1]);
+    assert.deepEqual(range, [
+      [206, 2, `bytes 0-1/${total}`],
+      [206, 3, `bytes ${total - 3}-${total - 1}/${total}`],
+      [416, 0, `bytes */${total}`],
+    ]);
     await p.check("#nativeMusic");
     await p.click("#startMusic");
     await p.waitForFunction(() => window.player.currentTime > 0.3);
