@@ -94,15 +94,25 @@ async function fill(cache, urls, load = true) {
     if (response) await cache.put(url, response);
   });
 }
+// Each cache remembers the packs the family stored for offline use, so an
+// update keeps them complete even when a pack gains or changes files.
+const meta = new URL("offline-packs.json", scope).href;
+async function wanted(cache) {
+  const response = await cache.match(meta);
+  if (response) return response.json().catch(() => []);
+  // Workers from before optional packs stored every file.
+  return (await cache.keys()).length ? [...optional.keys()] : [];
+}
+async function remember(cache, packs) {
+  const known = [...new Set(packs)].filter((pack) => optional.has(pack));
+  await cache.put(meta, new Response(JSON.stringify(known)));
+  return known.flatMap((pack) => optional.get(pack).urls);
+}
 async function install() {
   const cache = await caches.open(name);
-  const before = await Promise.all((await previous()).map(stored));
-  // A pack that was completely offline stays complete after an update. This
-  // includes installations from before optional packs existed.
-  const keep = [...optional.values()]
-    .filter(({ urls }) => before.some((set) => urls.every((u) => set.has(u))))
-    .flatMap(({ urls }) => urls);
-  await fill(cache, [...core, ...keep]);
+  const keep = (await Promise.all((await previous()).map(wanted))).flat();
+  const urls = await remember(cache, keep);
+  await fill(cache, [...core, ...urls]);
   // Carry over unchanged files that were cached on first use.
   await fill(cache, lazy, false);
 }
@@ -132,6 +142,14 @@ self.addEventListener("install", (event) =>
 self.addEventListener("activate", (event) =>
   event.waitUntil(
     (async () => {
+      // Keep packs and files stored through the previous worker while this
+      // one was waiting.
+      try {
+        const cache = await caches.open(name);
+        const sources = [cache, ...(await previous())];
+        await remember(cache, (await Promise.all(sources.map(wanted))).flat());
+        await fill(cache, lazy, false);
+      } catch {}
       for (const key of await caches.keys()) {
         if (key.startsWith(prefix) && key !== name) await caches.delete(key);
       }
@@ -146,14 +164,18 @@ self.addEventListener("message", (event) => {
   if (event.data === "claim") event.waitUntil(self.clients.claim());
   if (event.data === "check-offline")
     event.waitUntil(
-      caches
-        .open(name)
-        .then((cache) => fill(cache, core))
-        .then(
-          () => true,
-          () => false,
-        )
-        .then(reply),
+      caches.open(name).then(async (cache) => {
+        reply(
+          await fill(cache, core).then(
+            () => true,
+            () => false,
+          ),
+        );
+        // Complete stored packs afterwards, e.g. files new in this version.
+        await fill(cache, await remember(cache, await wanted(cache))).catch(
+          () => {},
+        );
+      }),
     );
   if (event.data === "offline-packs") event.waitUntil(status().then(reply));
   const pack = optional.get(event.data?.pack);
@@ -161,7 +183,10 @@ self.addEventListener("message", (event) => {
     event.waitUntil(
       caches
         .open(name)
-        .then((cache) => fill(cache, pack.urls))
+        .then(async (cache) => {
+          await remember(cache, [...(await wanted(cache)), event.data.pack]);
+          await fill(cache, pack.urls);
+        })
         .then(
           () => true,
           () => false,

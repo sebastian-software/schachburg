@@ -160,9 +160,13 @@ for (const engine of [chromium, webkit]) {
       fetch("./hugo-school-6.bin").then((r) => r.arrayBuffer()),
     );
     assert.deepEqual(await has(["./hugo-school-6.bin"]), [true]);
-    await p.click("#offlinePacks [data-pack=music]");
-    await pack("Musik über Geräteplayer · Offline bereit");
-    assert.deepEqual(await has(["./lake.ogg", "./wood.ogg"]), [true, true]);
+    const music = async () => {
+      await p.click("#offlinePacks [data-pack=music]");
+      await pack("Musik über Geräteplayer · Offline bereit");
+      assert.deepEqual(await has(["./lake.ogg", "./wood.ogg"]), [true, true]);
+    };
+    // Locally the music pack loads later, while an update is waiting.
+    if (process.env.GAME_URL) await music();
     console.log("core package and optional packs OK");
     await p.waitForSelector("#updateApp");
     const version = await p.innerText("#appVersion");
@@ -191,6 +195,7 @@ for (const engine of [chromium, webkit]) {
       );
       assert.equal(await p.innerText("#appVersion"), version);
       assert.ok(await p.locator("#gear.hasUpdate").count());
+      await music();
       await ctx.setOffline(true);
       await Promise.all([p.waitForEvent("load"), p.click("#updateApp")]);
       await p.click("#gear");

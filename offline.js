@@ -51,6 +51,7 @@ function ask(message, wait = 30000) {
 async function refreshPacks() {
   const data = await ask("offline-packs");
   if (data && typeof data === "object") packs = data;
+  packError = {};
   renderPacks();
 }
 async function loadPack(pack) {
