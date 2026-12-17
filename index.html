@@ -3,7 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <!-- Pages cannot send headers. The engine needs WebAssembly, Hugo's voice
-    plays from blob: URLs and the family server may live on any HTTPS origin. -->
+    plays from blob: URLs and the family server may live on any HTTPS origin.
+    CSP cannot name IPv6 literals, so local tests use localhost or 127.0.0.1. -->
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self'; media-src 'self' blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; worker-src 'self'; object-src 'none'; base-uri 'none'"
@@ -43,6 +44,7 @@
     <noscript>
       <style>
         header, main { display: none !important; }
+        body { display: block !important; height: auto !important; overflow: auto !important; }
         noscript .panel { max-width: 34rem; margin: 12vh auto 0; line-height: 1.5; }
         noscript p { margin: 1em 0 0; }
       </style>
