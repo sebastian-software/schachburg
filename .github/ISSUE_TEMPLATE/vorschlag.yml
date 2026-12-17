@@ -1,0 +1,20 @@
+name: Vorschlag
+description: Eine Idee für eine neue Übung, Funktion oder Verbesserung.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Was schlägst du vor?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Wem hilft das?
+      description: Zum Beispiel einem Kind in der Lernreise, Eltern oder Fortgeschrittenen.
+  - type: textarea
+    id: extra
+    attributes:
+      label: Weitere Hinweise
+      description: Beispielstellungen, Skizzen oder Links.
