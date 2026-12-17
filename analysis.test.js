@@ -347,7 +347,9 @@ test("Stockfish läuft in einem Worker weiter und erholt sich nach Fehlern", asy
   assert.equal(workers.length, 2);
 
   // A slow start only skips this move; the worker keeps loading.
+  const before = moves.length;
   await pause(40);
+  assert.equal(moves.length, before + 1);
   assert.equal(moves.at(-1), null);
   assert.ok(!workers[1].dead);
   workers[1].emit("uciok");
@@ -365,6 +367,8 @@ test("Stockfish läuft in einem Worker weiter und erholt sich nach Fehlern", asy
   assert.ok(a.includes("setoption name UCI_LimitStrength value false"));
   assert.ok(a.includes("setoption name MultiPV value 1"));
   search(game, "1500", done);
+  assert.deepEqual(failed, []);
+  await pause(1);
   assert.deepEqual(failed, [true]);
   workers[1].emit("bestmove e2e4");
   workers[1].emit("bestmove c2c4");
@@ -380,11 +384,25 @@ test("Stockfish läuft in einem Worker weiter und erholt sich nach Fehlern", asy
   assert.ok(workers[1].sent.includes("position startpos moves e2e4"));
   assert.deepEqual(failed, [true]);
 
+  // A stuck search from a cancelled game restarts the worker for the next one.
+  search(game, "1500", done);
+  stop();
+  search(game, "1500", done);
+  const count = moves.length;
+  await pause(40);
+  assert.equal(moves.length, count);
+  assert.equal(workers.length, 3);
+  assert.ok(workers[1].dead);
+  workers[2].emit("uciok");
+  assert.equal(workers[2].sent.at(-1), "go movetime 600");
+  workers[2].emit("bestmove b1c3");
+  assert.equal(moves.at(-1), "b1c3");
+
   // A worker that cannot start never blocks the game.
-  workers[1].emit("bogus");
+  workers[2].emit("bogus");
   blocked = true;
   stop();
-  workers[1].onerror();
+  workers[2].onerror();
   search(game, "1500", done);
   await pause(5);
   assert.equal(moves.at(-1), null);

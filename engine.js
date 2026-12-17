@@ -11,19 +11,25 @@ export const limits = { boot: 60000, wait: 20000, think: 10000 };
 let worker,
   ready = false,
   boot,
+  watchdog,
   owner,
   ids = [],
   count = 0;
 function kill() {
   clearTimeout(boot);
+  clearTimeout(watchdog);
   worker?.terminate();
   worker = null;
   ready = false;
   ids = [];
 }
 function crash() {
+  // A search stuck before ours belonged to a cancelled session: ours gets a
+  // fresh worker instead of a fallback.
+  const queued = owner?.id && ids[0] !== owner.id;
   kill();
-  owner?.fail();
+  if (queued) owner.retry();
+  else owner?.fail();
 }
 function spawn() {
   let w;
@@ -38,6 +44,12 @@ function spawn() {
   w.postMessage("uci");
   return true;
 }
+// Every outstanding search must answer in time, even a cancelled one, or the
+// worker is considered stuck and restarted.
+function watch() {
+  clearTimeout(watchdog);
+  if (ids.length) watchdog = setTimeout(crash, limits.think);
+}
 function receive(data) {
   if (data === "uciok") {
     clearTimeout(boot);
@@ -46,20 +58,21 @@ function receive(data) {
   }
   if (data.startsWith("bestmove")) {
     const id = ids.shift();
+    watch();
     if (owner && id === owner.id) owner.answer(data);
   } else if (owner && owner.id && ids[0] === owner.id) owner.info(data);
 }
 
-// A session owns the worker until it closes. Opening another one cancels it.
+// A session owns the worker until it closes. Opening another one cancels it;
+// its `cancel` callback runs later so it cannot take the worker back.
 // `fail` runs once on a startup timeout, a hanging search or a worker error.
 export function session({ info = () => {}, best, fail, cancel = () => {} }) {
   owner?.cancel();
-  let commands, timer;
+  let commands, last, timer;
   const s = {
     id: 0,
     info,
     answer(data) {
-      clearTimeout(timer);
       s.id = 0;
       best(data);
     },
@@ -70,14 +83,19 @@ export function session({ info = () => {}, best, fail, cancel = () => {} }) {
       ids.push(s.id);
       for (const c of commands) worker.postMessage(c);
       commands = null;
-      timer = setTimeout(() => owner === s && crash(), limits.think);
+      if (ids.length === 1) watch();
     },
     search(list) {
       if (owner !== s) return;
-      commands = list;
+      clearTimeout(timer);
+      commands = last = list;
       if (ready) return s.flush();
       if (!worker && !spawn()) return setTimeout(() => owner === s && s.fail());
       timer = setTimeout(() => owner === s && s.fail(), limits.wait);
+    },
+    retry() {
+      s.id = 0;
+      s.search(last);
     },
     close() {
       if (owner !== s) return;
@@ -91,7 +109,7 @@ export function session({ info = () => {}, best, fail, cancel = () => {} }) {
     },
     cancel() {
       s.close();
-      cancel();
+      setTimeout(cancel);
     },
   };
   owner = s;
