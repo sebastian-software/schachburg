@@ -4,7 +4,14 @@ import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { api } from "./api.ts";
-import { fresh, rating, validProfile, change } from "./model.js";
+import {
+  fresh,
+  rating,
+  validProfile,
+  change,
+  normalize,
+  maxProfiles,
+} from "./model.js";
 
 test("Elo updates", () => {
   assert.equal(rating(1000, 1000, 1), 1016);
@@ -26,7 +33,7 @@ test("Postgres family isolation, validation, replay, concurrent updates and limi
     isolated: true,
     families: { a: code, b: other },
     origins: [origin],
-    limit: 15,
+    limit: 20,
     query: async (sql, args) => {
       queries++;
       return db.query(sql, args);
@@ -47,6 +54,7 @@ test("Postgres family isolation, validation, replay, concurrent updates and limi
     device = a,
     path = "sync",
     site = origin,
+    partial = true,
   ) => {
     const r = await fetch("http://127.0.0.1:" + address.port + "/v1/" + path, {
       method: "POST",
@@ -55,7 +63,7 @@ test("Postgres family isolation, validation, replay, concurrent updates and limi
         Authorization: "Bearer " + secret,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ events, device }),
+      body: JSON.stringify({ events, device, partial }),
     });
     return { status: r.status, ...((await r.json()) as any) };
   };
@@ -87,21 +95,216 @@ test("Postgres family isolation, validation, replay, concurrent updates and limi
     [1000, 1016, 1000, 1],
   );
   assert.equal((await call(other, [], a, "connect")).profiles.length, 0);
+  // Older clients only read status codes and keep their queue on 422.
   assert.equal(
-    (await call(token, [{ seq: 3, kind: "edit", id, key: "elo", value: 4000 }]))
-      .status,
+    (
+      await call(
+        token,
+        [{ seq: 3, kind: "edit", id, key: "elo", value: 4000 }],
+        a,
+        "sync",
+        origin,
+        false,
+      )
+    ).status,
     422,
   );
-  assert.equal(
-    (await call(token, [{ seq: 4, kind: "star", id, lesson: 2 }])).status,
-    409,
+  // A rejected event is consumed and reported. Later events still apply.
+  const refused = await call(token, [
+    { seq: 3, kind: "edit", id, key: "elo", value: 4000 },
+    { seq: 4, kind: "star", id, lesson: 4 },
+  ]);
+  assert.equal(refused.status, 200);
+  assert.equal(refused.ack, 4);
+  assert.deepEqual(refused.rejected, [{ seq: 3, reason: "invalid" }]);
+  assert.equal(refused.profiles[0].elo, 1016);
+  assert.deepEqual(refused.profiles[0].stars, [4]);
+  // A gap, e.g. after restoring a backup, does not block the device.
+  const gap = await call(token, [{ seq: 9, kind: "star", id, lesson: 2 }]);
+  assert.equal(gap.ack, 9);
+  assert.deepEqual(gap.profiles[0].stars, [4, 2]);
+  // Two devices fill the family offline. The second add is rejected alone.
+  const ids = Array.from({ length: maxProfiles }, (_, i) =>
+    (i + 10).toString(16).padStart(32, "0"),
   );
+  for (let i = 0; i < 10; i += 5)
+    await call(
+      token,
+      ids.slice(i, i + 5).map((x, j) => ({
+        kind: "add",
+        id: x,
+        profile: fresh(x, "Kind " + (i + j), 0),
+        seq: 10 + i + j,
+      })),
+    );
+  const late = ids.at(-1) as string;
   assert.equal(
-    (await call(token, [{ seq: 3, kind: "star", id, lesson: 4 }])).ack,
-    3,
+    (
+      await call(token, [
+        { kind: "add", id: ids[10], profile: fresh(ids[10], "Mia", 2), seq: 1 },
+      ], "e".repeat(32))
+    ).profiles.length,
+    maxProfiles,
   );
-  for (let i = 0; i < 5; i++) await call(token);
-  assert.equal((await call(token)).status, 429);
+  const full = await call(
+    token,
+    [
+      { kind: "add", id: late, profile: fresh(late, "Ben", 3), seq: 3 },
+      { kind: "result", id: late, opponent: 1000, score: 1, seq: 4 },
+      { kind: "star", id, lesson: 1, seq: 5 },
+    ],
+    b,
+  );
+  assert.equal(full.status, 200);
+  assert.equal(full.ack, 5);
+  assert.deepEqual(full.rejected, [
+    { seq: 3, reason: "full" },
+    { seq: 4, reason: "missing" },
+  ]);
+  assert.deepEqual(full.profiles[0].stars, [4, 2, 1]);
+  // Deleting frees a place. Deleting twice is harmless.
+  const removed = await call(
+    token,
+    [
+      { kind: "remove", id: ids[0], seq: 6 },
+      { kind: "remove", id: ids[0], seq: 7 },
+      { kind: "add", id: late, profile: fresh(late, "Ben", 3), seq: 8 },
+    ],
+    b,
+  );
+  assert.deepEqual(removed.rejected, []);
+  assert.ok(!removed.profiles.some((p: any) => p.id === ids[0]));
+  assert.ok(removed.profiles.some((p: any) => p.id === late));
+  // A full device table forgets the least active device instead of refusing new ones.
+  const seen = Object.fromEntries(
+    Array.from({ length: 128 }, (_, i) => [
+      i.toString(16).padStart(32, "0"),
+      i + 1,
+    ]),
+  );
+  const today = Math.floor(Date.now() / 86400000);
+  const used = Object.fromEntries(
+    Object.keys(seen).map((d, i) => [d, i ? today : today - 31]),
+  );
+  const devices = (recent: object) =>
+    db.query(
+      "UPDATE schachburg.schachburg_families SET state=state||$1::jsonb WHERE family_id='a'",
+      [JSON.stringify({ seen, used: recent })],
+    );
+  const newcomer = "f".repeat(32);
+  // Devices that wrote within the last month keep their counter.
+  for (const recent of [{ ...used, ["0".repeat(32)]: today }]) {
+    await devices(recent);
+    assert.equal(
+      (await call(token, [{ kind: "star", id, lesson: 3, seq: 1 }], newcomer))
+        .status,
+      409,
+    );
+  }
+  await devices(used);
+  assert.equal(
+    (await call(token, [{ kind: "star", id, lesson: 3, seq: 1 }], newcomer))
+      .ack,
+    1,
+  );
+  const {
+    rows: [{ state }],
+  } = await db.query<{ state: any }>(
+    "SELECT state FROM schachburg.schachburg_families WHERE family_id='a'",
+  );
+  assert.equal(Object.keys(state.seen).length, 128);
+  assert.equal(state.seen[newcomer], 1);
+  assert.equal(state.seen["0".repeat(32)], undefined);
+  let limited = 0;
+  while ((await call(token)).status !== 429) limited++;
+  assert.ok(limited > 0 && limited < 15);
+});
+
+test("Profiles written by a newer app version stay readable", () => {
+  const id = "d".repeat(32);
+  const future = {
+    ...fresh(id, "Luna", 30),
+    theme: "galaxy",
+    pieces: "robots",
+    music: true,
+    stars: [0, 7],
+  };
+  assert.ok(validProfile(future));
+  const known = normalize(future);
+  assert.equal(known.theme, "wood");
+  assert.equal(known.pieces, "ink");
+  assert.equal(known.avatar, 0);
+  assert.ok(!("music" in known));
+  assert.deepEqual(known.stars, [0]);
+  assert.deepEqual(normalize({ ...future, stars: Array(32).fill(1) }).stars, [1]);
+  assert.ok(!validProfile({ ...future, name: "<b>" }));
+  assert.ok(!validProfile({ ...future, elo: 5000 }));
+  assert.ok(!validProfile({ ...future, theme: 5 }));
+  const players: any[] = [];
+  change(players, { kind: "add", id, profile: future });
+  assert.deepEqual(players[0], known);
+  // Unknown settings are ignored, wrong types and rating fields are not.
+  change(players, { kind: "edit", id, key: "theme", value: "galaxy" });
+  change(players, { kind: "edit", id, key: "music", value: true });
+  assert.deepEqual(players[0], known);
+  change(players, { kind: "edit", id, key: "theme", value: "lake" });
+  assert.equal(players[0].theme, "lake");
+  for (const [key, value] of [
+    ["theme", 3],
+    ["elo", 4000],
+    ["stars", []],
+    ["avatar", -1],
+  ])
+    assert.throws(() => change(players, { kind: "edit", id, key, value }));
+  change(players, { kind: "remove", id });
+  assert.equal(players.length, 0);
+  assert.throws(
+    () => change(players, { kind: "star", id, lesson: 1 }),
+    /Profil fehlt/,
+  );
+});
+
+test("Failed logins cannot exhaust the budget of authenticated families", async () => {
+  const { handler } = await import("./handler.ts");
+  const { createHmac } = await import("node:crypto");
+  const secret = randomBytes(24).toString("base64url");
+  const token = createHmac("sha256", secret)
+    .update("schachburg-v1/test")
+    .digest("base64url");
+  const origin = "https://sebastian-software.github.io";
+  let calls = 0;
+  const handle = handler({
+    families: { test: secret },
+    origins: [origin],
+    limit: 20,
+    query: async () => {
+      calls++;
+      return { rows: [] };
+    },
+  });
+  const send = (key: string, ip: string) =>
+    handle(
+      new Request("https://example.org/v1/sync", {
+        method: "POST",
+        headers: {
+          origin,
+          authorization: "Bearer " + key,
+          "content-type": "application/json",
+          "x-real-ip": ip,
+        },
+        body: JSON.stringify({ device: "b".repeat(32), events: [] }),
+      }),
+    );
+  const wrong = randomBytes(24).toString("base64url");
+  const statuses = [];
+  for (let i = 0; i < 12; i++) statuses.push((await send(wrong, "1.1.1.1")).status);
+  assert.deepEqual(statuses.slice(9), [401, 429, 429]);
+  assert.equal((await send(wrong, "2.2.2.2")).status, 401);
+  for (let i = 0; i < 40; i++) await send(wrong, "3.3.3." + (i % 20));
+  assert.equal((await send(wrong, "4.4.4.4")).status, 429);
+  assert.equal(calls, 0);
+  assert.equal((await send(token, "1.1.1.1")).status, 200);
+  assert.equal(calls, 1);
 });
 
 test("Elo history starts at the old rating, preserves offline dates and bounds imports", () => {

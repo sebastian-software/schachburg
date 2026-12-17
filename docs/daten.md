@@ -20,10 +20,18 @@
 ## Abgleich in fünf Schritten
 
 1. **Verbinden.** Der Browser sendet den Familiencode an `POST /v1/connect`. Eine erfolgreiche Antwort enthält den Familienstand und ein Token für weitere Anfragen. Die App hat keine fest vorgegebene API-Adresse.
-2. **Lokal ändern.** `record` wendet `add`, `edit`, `star` oder `result` sofort an. Bei einer verbundenen Familie kommt das Ereignis mit aufsteigender Nummer `seq` in die lokale Warteschlange.
+2. **Lokal ändern.** `record` wendet `add`, `edit`, `star`, `result` oder `remove` sofort an. Bei einer verbundenen Familie kommt das Ereignis mit aufsteigender Nummer `seq` in die lokale Warteschlange.
 3. **Senden.** `POST /v1/sync` übermittelt Gerätekennung und Ereignisse in begrenzten Paketen. Ein leeres Paket fragt den Stand ab. Ein Verbindungsfehler lässt ausstehende Änderungen in der Warteschlange.
-4. **Bestätigen.** [handler.ts](../backend/handler.ts) ignoriert bereits bestätigte Ereignisse und verlangt lückenlose neue Nummern. Beim Schreiben prüft er die Revision der Familienzeile. War ein anderes Gerät schneller, liest er den Stand erneut und versucht das Schreiben begrenzt oft.
-5. **Zusammenführen.** Der Browser übernimmt die zurückgegebenen Profile, entfernt bis `ack` bestätigte Ereignisse und wendet noch ausstehende Änderungen erneut auf diesen Stand an.
+4. **Bestätigen.** [handler.ts](../backend/handler.ts) ignoriert bereits bestätigte Ereignisse. Neue Nummern müssen nur größer sein. Eine Lücke, etwa nach einer Wiederherstellung aus einem Backup, hält die Warteschlange nicht auf. Lässt sich ein Ereignis nicht anwenden, weil die Familie voll ist, das Profil inzwischen gelöscht wurde oder die Änderung ungültig ist, überspringt der Server nur dieses Ereignis. Er bestätigt es trotzdem und meldet Nummer und Grund unter `rejected`. Ältere App-Versionen senden dafür nicht `partial: true` und erhalten weiterhin einen Fehler für das ganze Paket. Beim Schreiben prüft er die Revision der Familienzeile. War ein anderes Gerät schneller, liest er den Stand erneut und versucht das Schreiben begrenzt oft.
+5. **Zusammenführen.** Der Browser übernimmt die zurückgegebenen Profile, entfernt bis `ack` bestätigte Ereignisse und wendet noch ausstehende Änderungen erneut auf diesen Stand an. Übersprungene Änderungen nennt das Profilmenü bis zum nächsten **Jetzt abgleichen**. Ein offline angelegtes Profil, das nicht mehr in die volle Familie passt, wird mit seinen Partien zum lokalen Profil auf diesem Gerät.
+
+### Neuere App-Versionen
+
+Die App aktualisiert sich verzögert. Deshalb können Geräte mit verschiedenen Versionen in einer Familie abgleichen. [model.js](../backend/model.js) prüft Spitzname, Zahlenbereiche und Elo-Verlauf streng. Unbekannte Bretter, Figuren und Avatare einer neueren Version zeigt eine ältere als Standard an. Unbekannte Felder ignoriert sie. Der Server übernimmt nur Felder und Werte, die er selbst kennt.
+
+### Profil löschen
+
+Unter **Profil bearbeiten → Profil löschen** fragt die App mit dem Spitznamen nach. Danach verschwinden Elo, Statistik, Sterne und Einstellungen. Die gespeicherte Partie unter `schachburg.game.<Profil-ID>` löscht die App auf diesem Gerät sofort. In einer verbundenen Familie sendet sie das Ereignis `remove`. Andere Geräte entfernen Profil und Partie beim nächsten Abgleich. Änderungen, die ein anderes Gerät noch für dieses Profil sammelt, verwirft der Server. Datenbank-Backups enthalten das Profil, bis sie auslaufen.
 
 ### Was passiert, wenn die Antwort verloren geht?
 

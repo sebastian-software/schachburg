@@ -9,7 +9,15 @@ export function api(settings: Settings) {
     async (req, res) => {
       try {
         const headers = new Headers();
-        for (const name of ["origin", "authorization", "content-type"]) {
+        // Forwarded client addresses count only behind a local reverse proxy.
+        const peer = req.socket.remoteAddress ?? "";
+        const proxied = ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(peer);
+        for (const name of [
+          "origin",
+          "authorization",
+          "content-type",
+          ...(proxied ? ["x-real-ip", "x-forwarded-for"] : []),
+        ]) {
           const value = req.headers[name];
           if (typeof value === "string") headers.set(name, value);
         }
@@ -22,6 +30,7 @@ export function api(settings: Settings) {
           init.body = Readable.toWeb(req) as ReadableStream<Uint8Array>;
         const result = await handle(
           new Request("http://localhost" + (req.url || "/"), init),
+          peer,
         );
         res
           .writeHead(result.status, Object.fromEntries(result.headers))

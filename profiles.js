@@ -5,6 +5,8 @@ import {
   defaults,
   fresh,
   maxProfiles,
+  normalize,
+  rejection,
   validId,
   validProfile,
 } from "./backend/model.js";
@@ -30,15 +32,16 @@ try {
 const initial = () => ({ profiles: [], active: null });
 const object = (v) => v && typeof v === "object" && !Array.isArray(v);
 // Keep every valid field of a damaged profile instead of failing on it later.
+// Values of newer versions become defaults (see normalize).
 function repair(p) {
-  if (validProfile(p)) return p;
+  if (validProfile(p)) return normalize(p);
   if (!object(p) || !validId(p.id)) return null;
   const out = fresh(p.id, "Spieler", 0);
   for (const k of Object.keys(out))
     if (p[k] !== undefined && validProfile({ ...out, [k]: p[k] })) out[k] = p[k];
   if (Array.isArray(p.stars))
     out.stars = [...new Set(p.stars.filter((n) => Number.isInteger(n) && n >= 0 && n <= 4))];
-  return out;
+  return normalize(out);
 }
 function team(g) {
   const ids = new Set();
@@ -102,6 +105,8 @@ let timer,
   status = "",
   failed = false,
   notice = "",
+  // Skipped changes stay visible until the next manual sync.
+  notes = new Set(),
   storageIssue = false;
 // Shown as a warning dot on the profile button. Being offline is not a failure.
 export const trouble = () =>
@@ -132,6 +137,11 @@ if (!read(key, null)) {
       );
   } catch {}
   store();
+}
+function forget(id) {
+  try {
+    localStorage.removeItem("schachburg.game." + id);
+  } catch {}
 }
 export function localGame() {
   return read(gameKey(), {});
@@ -247,7 +257,8 @@ async function request(g, code, events) {
         "Content-Type": "application/json",
         Authorization: "Bearer " + (code || g.token),
       },
-      body: JSON.stringify({ device: g.device, events }),
+      // partial: skip a rejected event and report it instead of refusing the batch.
+      body: JSON.stringify({ device: g.device, events, partial: true }),
     });
   } catch {
     throw Error("Server nicht erreichbar. Deine Änderungen bleiben lokal.");
@@ -277,9 +288,18 @@ async function request(g, code, events) {
       : result.family !== g.family)
   )
     throw Error("Ungültige Serverantwort.");
+  // Values of newer versions become defaults.
+  result.profiles = result.profiles.map(normalize);
+  // Servers before per-event rejections send no list.
+  if (!Array.isArray(result.rejected)) result.rejected = [];
   return result;
 }
 let updateView = () => {};
+const rejectedText = {
+  full: "Familie voll: Ein neues Profil wurde nicht übernommen.",
+  missing: "Änderungen für ein gelöschtes Profil wurden verworfen.",
+  invalid: "Eine ungültige Änderung wurde verworfen.",
+};
 function sync() {
   const g = data.cloud;
   if (!g || running) return running;
@@ -291,7 +311,8 @@ function sync() {
         // An imported profile can include 50 results. Respect the API's 8 KiB limit.
         while (
           events.length > 1 &&
-          new Blob([JSON.stringify({ device: g.device, events })]).size > 8192
+          new Blob([JSON.stringify({ device: g.device, events, partial: true })])
+            .size > 8192
         )
           events.pop();
         const result = await request(g, null, events);
@@ -302,11 +323,54 @@ function sync() {
         }
         if (result.ack < (events.at(-1)?.seq ?? 0))
           throw Error("Änderung nicht bestätigt.");
-        const pending = g.events.filter((e) => e.seq > result.ack);
-        for (const event of pending) change(result.profiles, event);
+        // The server skipped these events. A new profile that did not fit into
+        // the family stays on this device as a local profile with all its games.
+        // Check the state, not only the report: a retry after a lost response
+        // no longer lists the rejection.
+        const reasons = new Map(result.rejected.map((r) => [r.seq, r.reason]));
+        const aside = new Set();
+        for (const event of events) {
+          if (event.seq > result.ack || aside.has(event.id)) continue;
+          const own =
+            event.kind === "add" && g.profiles.find((p) => p.id === event.id);
+          if (own && !result.profiles.some((p) => p.id === own.id)) {
+            data.local.profiles.push(own);
+            aside.add(own.id);
+            notes.add(
+              reasons.get(event.seq) === "full"
+                ? `Familie voll: „${own.name}“ ist jetzt ein lokales Profil auf diesem Gerät.`
+                : `„${own.name}“ ist nicht in der Familie und bleibt als lokales Profil auf diesem Gerät.`,
+            );
+          } else if (reasons.has(event.seq))
+            notes.add(
+              rejectedText[reasons.get(event.seq)] || rejectedText.invalid,
+            );
+        }
+        const pending = g.events.filter(
+          (e) => e.seq > result.ack && !aside.has(e.id),
+        );
+        // The server decides about events that no longer fit. Keep a new
+        // profile until then, so that it can still become a local one.
+        for (const event of pending)
+          try {
+            change(result.profiles, event);
+          } catch (e) {
+            if (event.kind === "add" && rejection(e) === "full")
+              result.profiles.push(normalize(event.profile));
+          }
+        for (const p of g.profiles)
+          if (
+            !aside.has(p.id) &&
+            !result.profiles.some((x) => x.id === p.id)
+          )
+            forget(p.id);
+        const before = current().id;
         g.profiles = result.profiles;
         g.events = pending;
         store();
+        // Another device deleted the profile in use. Switch to the guest before
+        // the next batch, so nothing stores its game as the guest's.
+        if (g.events.length && current().id !== before) updateView();
       } while (g.events.length);
       status = "Abgeglichen";
       failed = false;
@@ -422,7 +486,7 @@ export function profiles({ modal, activate: start, apply, showRating }) {
       `<label>Spitzname<input id="nickname" maxlength="20" autocomplete="off" placeholder="z. B. Fuchs" aria-describedby="notice"></label>
  <div id="avatars">${avatars.map((a, i) => '<button data-avatar="' + i + '" aria-label="' + animalName(i) + '">' + animal(i) + "</button>").join("")}</div>
  ${!p && !current().id ? '<label><input id="guestProgress" type="checkbox"> Sterne und Einstellungen vom Gast übernehmen</label>' : ""}
- <small id="notice" role="alert">${data.cloud ? "Alle verbundenen Geräte sehen dieses Profil." : "Dieses Profil bleibt auf diesem Gerät."}</small><button id="saveProfile">Speichern</button><button class="quiet" id="cancelEdit">Zurück</button>`,
+ <small id="notice" role="alert">${data.cloud ? "Alle verbundenen Geräte sehen dieses Profil." : "Dieses Profil bleibt auf diesem Gerät."}</small><button id="saveProfile">Speichern</button>${p ? '<button class="quiet" id="removeProfile">Profil löschen</button>' : ""}<button class="quiet" id="cancelEdit">Zurück</button>`,
       () => {
         const nickname = $("#nickname");
         nickname.value = p?.name || "";
@@ -450,6 +514,7 @@ export function profiles({ modal, activate: start, apply, showRating }) {
           }
         };
         $("#cancelEdit").onclick = back;
+        if (p) $("#removeProfile").onclick = () => remove(p);
         $("#saveProfile").onclick = () => {
           const name = nickname.value.trim();
           if (
@@ -487,9 +552,30 @@ export function profiles({ modal, activate: start, apply, showRating }) {
       },
     );
   }
+  function remove(p) {
+    modal(
+      "Profil löschen",
+      `<p id="removeText"></p><button id="confirmRemove">Endgültig löschen</button><button class="quiet" id="keepProfile">Abbrechen</button>`,
+      () => {
+        $("#removeText").textContent =
+          `„${p.name}“ wird ${data.cloud ? "auf allen verbundenen Geräten" : "auf diesem Gerät"} gelöscht. Elo, Siege, Sterne, Einstellungen und die laufende Partie gehen verloren. Das lässt sich nicht rückgängig machen.`;
+        $("#keepProfile").onclick = () => edit(p);
+        $("#confirmRemove").onclick = () => {
+          record({ kind: "remove", id: p.id });
+          forget(p.id);
+          if (group().active === p.id) group().active = null;
+          store();
+          activate();
+          menu();
+        };
+      },
+    );
+  }
   function message() {
     return (
-      (running ? "Abgleich läuft …" : status || "Verbunden") +
+      [...notes, running ? "Abgleich läuft …" : status || "Verbunden"].join(
+        " ",
+      ) +
       (data.cloud?.events.length
         ? " · " + data.cloud.events.length + " ausstehend"
         : "") +
@@ -510,6 +596,7 @@ export function profiles({ modal, activate: start, apply, showRating }) {
           $("#sync").onclick = async () => {
             const btn = $("#sync");
             btn.disabled = true;
+            notes.clear();
             await sync();
             btn.disabled = false;
           };
@@ -566,6 +653,7 @@ export function profiles({ modal, activate: start, apply, showRating }) {
             data.cloud = null;
             status = "";
             failed = false;
+            notes.clear();
             store();
             activate();
             menu();
@@ -629,6 +717,8 @@ export function profiles({ modal, activate: start, apply, showRating }) {
   updateView = () => {
     // The active profile may be gone after a server reset. Never let its game land in the guest slot.
     const lost = gone(playing);
+    // An open dialog may edit or delete the vanished profile.
+    if (lost && dialog.open && !$("#family")) dialog.close();
     if (current().id !== playing) activate();
     else apply();
     if (lost) warnGone();
