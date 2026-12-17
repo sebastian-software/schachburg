@@ -8,7 +8,7 @@ Die Karte neben dem Profil startet den Kinderbereich. Eine laufende Partie pausi
 
 Über die Karte öffnest du sechs Reihen mit je fünf Aufgaben sowie die Abenteuer „Rette den Gorilla“, „Halte den Schuss“ und „Bananenjagd“. Sterne und Wiederholungen bleiben pro Profil auf dem jeweiligen Gerät gespeichert. Es gibt keine Elo-Wertung. Nach einem Versuch mit Hilfe wird die Aufgabe noch einmal angeboten. Gelöste Stellungen werden bei Wiederholung gespiegelt.
 
-Die Lernreise spricht bei eingeschaltetem Ton. Der Lautsprecher neben den Sternen schaltet die Ansagen um. Unter „Neue Partie“ und im Zahnrad findest du „Hugos Stimme“. Alle Sprachaufnahmen liegen im Offline-Paket. Die App spielt möglichst ganze Sätze und kombiniert bei wechselnden Feldern die passenden Aufnahmen. Wenn ein Text fehlt, bleibt er zum Lesen sichtbar. Im Spiel werden keine Texte an einen Sprachdienst gesendet.
+Die Lernreise spricht bei eingeschaltetem Ton. Der Lautsprecher neben den Sternen schaltet die Ansagen um. Unter „Neue Partie“ und im Zahnrad findest du „Hugos Stimme“. Die Aufnahmen für Lernreise und Partien liegen im Offline-Paket, Hugos Stimme in der Schule lädt beim ersten Anhören. Die App spielt möglichst ganze Sätze und kombiniert bei wechselnden Feldern die passenden Aufnahmen. Wenn ein Text fehlt, bleibt er zum Lesen sichtbar. Im Spiel werden keine Texte an einen Sprachdienst gesendet.
 
 - **Nur Highlights** kommentiert besondere Ereignisse auf beiden Seiten, etwa Doppelschach, Springergabeln gegen König und Dame, Umwandlungen und Matt. Normale Züge und Denkpausen bleiben still. Diesen Modus gibt es auch mit Schachuhr.
 - **Tipps vorlesen** wartet in der Partie 2,5 Sekunden. Beim schnellen Weiterspielen verfallen überholte Tipps. Das Antippen einer Figur löst keine Ansage aus. Über „Tipp zeigen“ kannst du direkt einen Vorschlag abrufen.
@@ -19,11 +19,11 @@ Die Lernreise spricht bei eingeschaltetem Ton. Der Lautsprecher neben den Sterne
 
 In der Schule öffnet „Hugo erklärt“ die Strategie zur aktuellen Übung. Im Schach-Guide steht bei allen 85 Kapiteln „Anhören“. Bei eingeschaltetem Ton kannst du die Erklärung auch bei ausgeschalteten automatischen Ansagen hören. Mit „Tipps vorlesen“ spricht Hugo beim Öffnen einer Kapitelseite von selbst.
 
-Die App verwendet Ogg Opus für Hugos Stimme und die Musik im Geräteplayer. Auf dem iPhone ist dafür [Safari ab iOS 18.4](https://webkit.org/blog/16574/webkit-features-in-safari-18-4/) nötig. Die App speichert die Aufnahmen zusammen mit dem Spiel für den Offline-Betrieb. Bei Platzmangel kann der Browser diese Daten wieder entfernen.
+Die App verwendet Ogg Opus für Hugos Stimme und die Musik im Geräteplayer. Auf dem iPhone ist dafür [Safari ab iOS 18.4](https://webkit.org/blog/16574/webkit-features-in-safari-18-4/) nötig. Die App speichert die Aufnahmen für den Offline-Betrieb, sobald sie einmal gespielt wurden oder unter dem Zahnrad geladen sind. Bei Platzmangel kann der Browser diese Daten wieder entfernen.
 
 ## Offline und Updates
 
-Beim ersten Start speichert die App rund 17 MB auf dem Gerät. Danach funktionieren Partien, Stockfish, Hugo, Schachschule, Analyse, Designs und Musik ohne Netz. Lokale Profile funktionieren weiter. Der optionale Familienabgleich und externe Links brauchen eine Verbindung. Wenn iOS Website-Daten entfernt oder das Paket unvollständig ist, die App online öffnen und bei Bedarf „Erneut laden“ antippen.
+Beim ersten Start speichert die App rund 4,5 MB auf dem Gerät. Danach funktionieren Partien, Stockfish, Hugo in Lernreise und Partien, Schachschule, Analyse und Designs ohne Netz. Hugos Stimme in der Schule (rund 9,3 MB) und die Musik für den Geräteplayer (rund 1,7 MB) speichert die App beim ersten Gebrauch. Unter dem Zahnrad lädt „Für offline laden“ sie vorab vollständig, dort steht auch, was schon offline bereit ist. Was einmal vollständig gespeichert ist, bleibt bei Updates erhalten. Lokale Profile funktionieren weiter. Der optionale Familienabgleich und externe Links brauchen eine Verbindung. Wenn iOS Website-Daten entfernt oder das Paket unvollständig ist, die App online öffnen und bei Bedarf „Erneut laden“ antippen.
 
 Unter dem Zahnrad stehen die laufende Version (auf GitHub Pages die kurze Commit-ID) und „Auf Updates prüfen“. Die App prüft beim erneuten Start, bei wiederhergestellter Verbindung und beim Zurückkehren in die App nach mindestens 15 Minuten seit der letzten Prüfung. Ein goldener Punkt am Zahnrad meldet ein vollständig geladenes Update. „Jetzt aktualisieren“ lädt dieses Fenster mit der neuen Version neu. Die lokal gespeicherte Partie bleibt erhalten. Ohne Antippen wechselt die App nach dem Schließen aller alten Fenster zur neuen Version.
 
@@ -31,7 +31,7 @@ Auf dem Telefon öffnet die Schriftrolle den Zugverlauf. Tippe auf Hugos Sprechb
 
 ## Musik und Geräusche
 
-Unter dem Zahnrad startet „Musik starten“ die Melodie. Auf iPhones ist „Musik über Geräteplayer“ voreingestellt. Regle die Lautstärke mit den Tasten des Geräts. Die Musik ist als Ogg Opus im Offline-Paket enthalten.
+Unter dem Zahnrad startet „Musik starten“ die Melodie. Auf iPhones ist „Musik über Geräteplayer“ voreingestellt. Regle die Lautstärke mit den Tasten des Geräts. Die Musik liegt als Ogg Opus vor. Jedes Stück wird beim ersten Abspielen gespeichert, „Für offline laden“ unter dem Zahnrad speichert alle fünf vorab.
 
 Bei ausgeschaltetem Geräteplayer spielt Web Audio die Komposition direkt im Browser. „Musik neu starten“ baut die Audioausgabe neu auf. Der Medienmodus kann andere Musik auf dem Gerät pausieren.
 

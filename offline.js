@@ -12,6 +12,7 @@ function show(value) {
   if (!label) return;
   label.textContent = labels[state];
   document.querySelector("#offlineRetry").hidden = state !== "failed";
+  renderPacks();
 }
 export function bindOffline() {
   show(state);
@@ -19,6 +20,92 @@ export function bindOffline() {
   document.querySelector("#updateApp").onclick = update;
   document.querySelector("#offlineRetry").onclick = start;
   if (state === "ready") check();
+}
+// Hugo's school voice and the device-player music load on first use. Families
+// can store them in advance and see honestly what is available offline.
+const packNames = {
+  school: "Hugos Stimme in der Schule",
+  music: "Musik über Geräteplayer",
+};
+let packs = {},
+  packError = {};
+const loadingPacks = new Set();
+function ask(message, wait = 30000) {
+  const worker = navigator.serviceWorker?.controller;
+  if (!worker) return Promise.resolve();
+  return new Promise((resolve) => {
+    const channel = new MessageChannel();
+    // An older worker does not know pack messages and never answers.
+    const timeout = setTimeout(() => {
+      channel.port1.close();
+      resolve();
+    }, wait);
+    channel.port1.onmessage = ({ data }) => {
+      clearTimeout(timeout);
+      channel.port1.close();
+      resolve(data);
+    };
+    worker.postMessage(message, [channel.port2]);
+  });
+}
+async function refreshPacks() {
+  const data = await ask("offline-packs");
+  if (data && typeof data === "object") packs = data;
+  packError = {};
+  renderPacks();
+}
+async function loadPack(pack) {
+  loadingPacks.add(pack);
+  delete packError[pack];
+  renderPacks();
+  const data = await ask({ pack }, 10 * 60 * 1000);
+  loadingPacks.delete(pack);
+  if (data?.packs) packs = data.packs;
+  if (!data?.ok) packError[pack] = true;
+  renderPacks();
+}
+function renderPacks() {
+  const box = document.querySelector("#offlinePacks");
+  if (!box) return;
+  box.hidden = state !== "ready" || !Object.keys(packs).length;
+  box.replaceChildren(
+    ...Object.entries(packs)
+      .filter(([pack]) => packNames[pack])
+      .map(([pack, { size, total, cached }]) => {
+        const row = document.createElement("p");
+        const label = document.createElement("small");
+        const complete = cached >= total;
+        label.textContent =
+          packNames[pack] +
+          " · " +
+          (loadingPacks.has(pack)
+            ? "wird geladen …"
+            : packError[pack]
+              ? "Laden fehlgeschlagen. Bitte später erneut versuchen."
+              : complete
+                ? "Offline bereit"
+                : cached
+                  ? `teilweise offline (${cached} von ${total})`
+                  : "lädt beim ersten Gebrauch");
+        row.append(label);
+        if (!complete) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "quiet";
+          button.dataset.pack = pack;
+          button.disabled = loadingPacks.has(pack);
+          button.textContent =
+            "Für offline laden (" +
+            (size / 1e6).toLocaleString("de-DE", {
+              maximumFractionDigits: 1,
+            }) +
+            " MB)";
+          button.onclick = () => loadPack(pack);
+          row.append(button);
+        }
+        return row;
+      }),
+  );
 }
 let checking = false;
 function check() {
@@ -36,6 +123,7 @@ function check() {
     checking = false;
     channel.port1.close();
     show(data ? "ready" : "failed");
+    if (data) refreshPacks();
   };
   worker.postMessage("check-offline", [channel.port2]);
 }
@@ -180,6 +268,9 @@ async function start() {
   }
 }
 if (supported) {
+  sw.addEventListener("message", ({ data }) => {
+    if (data === "offline-packs") refreshPacks();
+  });
   let controller = sw.controller;
   sw.addEventListener("controllerchange", () => {
     if (sw.controller && controller && sw.controller !== controller) {

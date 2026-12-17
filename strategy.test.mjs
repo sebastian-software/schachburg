@@ -19,6 +19,9 @@ for (const engine of [webkit, chromium]) {
     await tap("#guest");
     await tap("#gear");
     await p.waitForFunction(() => document.querySelector("#offlineState").textContent === "Offline bereit");
+    // Hugo's school voice is an optional pack that loads on request.
+    await tap("#offlinePacks [data-pack=school]");
+    await p.waitForFunction(() => document.querySelector("#offlinePacks").textContent.includes("Schule · Offline bereit"));
     await tap("form button");
     await p.context().setOffline(true);
     p.setDefaultTimeout(7500);

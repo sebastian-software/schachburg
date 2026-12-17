@@ -38,7 +38,7 @@ Der Produktionsbuild erzeugt einen Service Worker mit Prüfsummen für die Spiel
 
 ## Im lokalen Netz spielen
 
-Nach `npm run build` auf dem Mac die Datei „Schachburg.command“ doppelklicken. Im Terminal stehen die lokalen Adressen. Auf dem iPhone im selben vertrauenswürdigen WLAN die Netzwerkadresse in Safari öffnen. Der Mac muss dabei wach bleiben. Zum Beenden im Terminal Ctrl+C drücken. Der Server stellt nur den Ordner dist im lokalen Netzwerk bereit.
+Nach `npm run build` auf dem Mac die Datei „Schachburg.command“ doppelklicken. Im Terminal stehen die lokalen Adressen. Auf dem iPhone im selben vertrauenswürdigen WLAN die Netzwerkadresse in Safari öffnen. Der Mac muss dabei wach bleiben. Zum Beenden im Terminal Ctrl+C drücken. Der Server stellt nur den Ordner dist im lokalen Netzwerk bereit. Über die Netzwerkadresse installiert Safari kein Offline-Paket, weil Service Worker HTTPS brauchen. Ohne den Mac funktioniert die App dann nicht.
 
 ## Veröffentlichung
 
