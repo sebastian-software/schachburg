@@ -1872,3 +1872,11 @@ form button { min-width: 44px; }
   border-radius: 12px;
   padding-inline: 10px;
 }
+
+#opponentOptions:not([hidden]) {
+  display: flex;
+  gap: 10px;
+}
+#opponentOptions label { flex: 1; min-width: 0; }
+#opponentOptions select { padding-inline: 8px; }
+#huntInfo { color: var(--gold); line-height: 1.35; }

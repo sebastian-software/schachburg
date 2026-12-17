@@ -1,3 +1,4 @@
+import { attackMove, forcingMove, initiative, pressure } from "./attack.js";
 import { variations, soften } from "./strength.js";
 import { Chess } from "chess.js";
 let worker, timer;
@@ -6,20 +7,28 @@ export function stop() {
   worker?.terminate();
   worker = null;
 }
-export function search(game, level, done) {
+export function search(game, level, done, style = "normal") {
   stop();
+  const hunter = level === "hunter";
+  if (hunter) style = "hunter";
+  const attack = !!level && style !== "normal";
+  if (attack) {
+    const move = forcingMove(game, style);
+    if (move) return done(move);
+  }
   const moves = game.history({ verbose: true }).map((m) => m.lan);
   const engine = (worker = new Worker("./stockfish-19-lite-single.js"));
-  const pool = level && level < 1320 ? variations() : null;
+  const weak = level && level < 1320;
+  const pool = weak || attack ? variations() : null;
   const send = (s) => engine.postMessage(s);
   engine.onmessage = ({ data }) => {
     if (worker !== engine) return;
     if (data === "uciok") {
-      if (level) {
+      if (level && !hunter) {
         send("setoption name UCI_LimitStrength value true");
         send("setoption name UCI_Elo value " + Math.max(1320, level));
-        if (pool) send("setoption name MultiPV value 32");
       }
+      if (pool) send("setoption name MultiPV value " + (weak || style === "wild" ? 32 : hunter ? 5 : 12));
       send("position startpos moves " + moves.join(" "));
       send("go movetime " + (level ? 600 : 350));
     }
@@ -27,7 +36,9 @@ export function search(game, level, done) {
     if (data.startsWith("bestmove")) {
       stop();
       const move = data.split(" ")[1];
-      done(pool ? soften(level, move, pool.moves()) : move);
+      const candidates = pool?.moves();
+      const choice = weak ? soften(level, move, candidates) : move;
+      done(attack ? attackMove(game, choice, candidates, style) : choice);
     }
   };
   engine.onerror = () => {
@@ -43,10 +54,16 @@ export function search(game, level, done) {
   send("uci");
 }
 export const value = { p: 1, b: 3, n: 3, r: 5, q: 9, k: 0 };
-export function classic(game, level) {
+export function classic(game, level, style = "normal") {
+  const aggressive = style !== "normal";
+  if (aggressive) {
+    const forced = forcingMove(game, style);
+    if (forced) return forced;
+  }
   const copy = new Chess(game.fen());
   const moves = copy.moves({ verbose: true });
-  if (level === "easy" && Math.random() < 0.58)
+  const before = aggressive ? pressure(copy, copy.turn()) : 0;
+  if (!aggressive && level === "easy" && Math.random() < 0.58)
     return moves[Math.floor(Math.random() * moves.length)].lan;
   let best = -Infinity,
     pick;
@@ -56,6 +73,7 @@ export function classic(game, level) {
       (value[m.captured] || 0) +
       (m.promotion ? value[m.promotion] - 1 : 0) +
       Math.random() * 0.45;
+    if (aggressive) score += initiative(copy, m, before, style) / 100;
     if (m.san.includes("#")) score += 100;
     if (m.san.includes("+")) score += 0.16;
     if (["d4", "e4", "e5", "d5"].includes(m.to)) score += 0.26;

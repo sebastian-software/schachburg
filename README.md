@@ -92,6 +92,16 @@ Die Schachuhr startet mit der Partie. Bei „3+2“ hat jede Seite drei Minuten 
 
 ## Spielstärke
 
+Unter **Neue Partie → Spielstil** lässt sich unabhängig von der Stufe wählen, wie viel der Computer riskiert.
+
+- **Normal** behält die bisherige Zugauswahl bei.
+- **Angriff** bevorzugt bei ähnlich guten Zügen Schachgebote, Schlagzüge und Druck auf die Felder um den König.
+- **Wild** spielt auch Gambits und riskiert Material für den Angriff. Nach 1. e4 e5 2. Sf3 kann Schwarz etwa 2. … f5 oder 2. … d5 spielen. Wer die Drohung abwehrt, kann selbst in Vorteil kommen.
+
+Beide Angriffsstile nutzen ein sofortiges Matt. Für die persönliche Wertung gelten die üblichen Regeln. Die eingestellte Elo ist ein Richtwert, die Spielstile sind nicht separat kalibriert.
+
+Unter **Gegner → Mattjäger** gibt es zusätzlich ein Training ohne Wertung. Stockfish spielt ohne Elo-Limit mit derselben kurzen Bedenkzeit. Eine frühe Mattfalle kann bei guter Verteidigung scheitern.
+
 Die beiden klassischen Übungsgegner sind eigene Heuristiken. Der erste spielt häufig zufällig, der zweite prüft mögliche Antworten auf Materialverlust und Matt. Beide haben keine kalibrierte Elo. Stockfish 19 Lite nutzt WebAssembly in einem einzelnen Worker. Unter „Neue Partie“ stehen drei automatische Stufen zur Wahl. „Entspannt“ liegt 150 Punkte unter dem Profil, „Auf Augenhöhe“ übernimmt dessen Wert, „Herausforderung“ liegt 150 Punkte darüber. Ein neues Profil startet entspannt bei einem Gegner mit etwa 850. Der Wert bleibt bis zum Partieende fest. Für Gäste passt sich die Schwierigkeit anhand eines separaten lokalen Werts an. Auch hier zählen nur Partien ohne Trainingshilfen. Über „Stockfish 19 Lite · selbst einstellen“ lässt sich ein fester Wert von 400 bis 3190 wählen.
 
 Ab 1320 verwenden die Stufen UCI_LimitStrength und UCI_Elo mit 600 ms pro Zug. Darunter mischt Schachburg dem Vorschlag bei 1320 häufiger schwächere Alternativen aus bis zu 32 Stockfish-Varianten bei. Diese Trainingswerte sind Schätzungen ohne Kalibrierung gegen Shredder. Ein Tipp verwendet eine eigene unbegrenzte Spielstärke mit 350 ms Suchzeit. Die Erklärungen entstehen aus Regeln und Stellung. Die Elo-Zahl ist keine Messung der eigenen Spielstärke. Bei einem Ladefehler übernimmt der klassische Gegner.

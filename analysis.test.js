@@ -239,3 +239,44 @@ test("Meisterakademie hat fünf vollständige Kurse und eindeutige Fortschrittss
     }
   }
 });
+
+import { attackMove, forcingMove } from "./attack.js";
+import { classic } from "./engine.js";
+
+test("Angreifer nutzen Matt für beide Farben und reagieren auf Verteidigung", () => {
+  const game = new Chess();
+  for (const move of ["f3", "e5", "g4"]) game.move(move);
+  for (const style of ["attack", "wild", "hunter"]) {
+    assert.equal(forcingMove(game, style), "d8h4");
+    assert.equal(classic(game, "easy", style), "d8h4");
+  }
+  game.reset();
+  for (const reply of ["e5", "Nc6", "g6", "d6"]) {
+    game.move(forcingMove(game, "hunter"));
+    game.move(reply);
+  }
+  assert.equal(game.move(forcingMove(game, "hunter")).san, "Qxf7#");
+  game.undo();
+  game.undo();
+  game.move("Nf6");
+  assert.equal(forcingMove(game, "hunter"), undefined);
+});
+
+test("Wild variiert Gambits und riskiert Material für Schach, aber kein bekanntes Matt", () => {
+  const game = new Chess();
+  game.move("e4");
+  game.move("e5");
+  assert.equal(forcingMove(game, "wild", () => 0), "f2f4");
+  assert.equal(forcingMove(game, "wild", () => 0.9), "d2d4");
+  for (const move of ["Nf3", "Nc6", "Bc4", "Bc5"]) game.move(move);
+  const fen = game.fen();
+  const pick = (style, score) => attackMove(game, "e1g1", [
+    { lan: "e1g1", score: 0 }, { lan: "c4f7", score },
+  ], style, () => 0.5);
+  assert.equal(pick("wild", -175), "c4f7");
+  assert.equal(pick("attack", -175), "e1g1");
+  assert.equal(pick("attack", -10), "c4f7");
+  assert.equal(pick("wild", -9998), "e1g1");
+  assert.equal(pick("attack", 9998), "c4f7");
+  assert.equal(game.fen(), fen);
+});

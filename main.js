@@ -363,6 +363,7 @@ function restore() {
         : saved.prefs.level
       : "relaxed",
     level: nextLevel("relaxed"),
+    playStyle: "normal",
     nativeMusic:
       /iPhone|iPad|iPod/.test(navigator.userAgent) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1),
@@ -383,7 +384,7 @@ function restore() {
   } catch {
     game.reset();
   }
-  training = !!saved.training;
+  training = !!saved.training || prefs.level === "hunter";
   result = saved.result || "";
   // The chosen mode of a game stays local when another device syncs its preferences.
   prefs.tutor = saved.prefs?.tutor ?? prefs.tutor;
@@ -401,7 +402,7 @@ const other = (c) => (c === "w" ? "b" : "w");
 const friend = () => prefs.level === "two";
 const player = () => friend() || game.turn() === prefs.human;
 const levelName = () =>
-  ({ easy: "Einsteiger", medium: "Fortgeschritten", two: "Zu zweit" })[
+  ({ easy: "Einsteiger", medium: "Fortgeschritten", hunter: "Mattjäger", two: "Zu zweit" })[
     prefs.level
   ] || strengthLabel(prefs.level);
 function save() {
@@ -427,6 +428,7 @@ function save() {
       cheers: prefs.cheers,
       mode: prefs.mode,
       level: prefs.level,
+      playStyle: prefs.playStyle,
       human: prefs.human,
       flip: prefs.flip,
     },
@@ -915,8 +917,9 @@ function respond() {
       }
       play(m || classic(game, "medium"));
     };
-    if (+prefs.level) search(game, prefs.level, done);
-    else done(classic(game, prefs.level));
+    if (+prefs.level || prefs.level === "hunter")
+      search(game, prefs.level, done, prefs.playStyle);
+    else done(classic(game, prefs.level, prefs.playStyle));
   }, 500);
 }
 function clear() {
@@ -1207,6 +1210,7 @@ function setup() {
         relaxed: "Entspannt · −150",
         equal: "Auf Augenhöhe · ±0",
         challenge: "Herausforderung · +150",
+        hunter: "Mattjäger · ohne Elo-Limit",
         easy: "Klassisch · Einsteiger",
         medium: "Klassisch · Fortgeschritten",
         sf: "Stockfish 19 Lite · selbst einstellen",
@@ -1215,12 +1219,15 @@ function setup() {
       prefs.mode,
     ) +
       `<label id="strength">Stockfish <output></output><input type="range" min="400" max="3190" step="10" value="${+prefs.level || 850}"><small></small></label>` +
+      '<small id="huntInfo" hidden>Stockfish greift deinen König früh an. Wie lange hältst du stand? Training ohne Wertung.</small>' +
+      '<div id="opponentOptions">' +
+      select("playStyle", "Spielstil", { normal: "Normal", attack: "Angriff", wild: "Wild" }, prefs.playStyle) +
       select(
         "side",
         "Deine Farbe",
         { w: "Weiß", b: "Schwarz", random: "Zufällig" },
         prefs.human,
-      ) +
+      ) + '</div><small id="styleInfo" aria-live="polite" hidden></small>' +
       `<div id="gameType" role="radiogroup" aria-label="Spielmodus">
         <label><input type="radio" name="type" id="learn" ${prefs.tutor ? "checked" : ""}> Mit Hugo</label>
         <label><input type="radio" name="type" id="timed" ${!prefs.tutor ? "checked" : ""}> Schachuhr</label>
@@ -1258,11 +1265,18 @@ function setup() {
       const chosen = () =>
         nextLevel(mode.value) ??
         (mode.value === "sf" ? range.value : mode.value);
-      range.oninput = mode.onchange = () => {
+      range.oninput = mode.onchange = $("#playStyle").onchange = () => {
         const level = chosen();
         $("#strength").hidden = !+level;
         range.hidden = mode.value !== "sf";
-        $("#side").parentNode.hidden = mode.value === "two";
+        $("#opponentOptions").hidden = level === "two";
+        $("#playStyle").parentNode.hidden = level === "hunter";
+        $("#huntInfo").hidden = level !== "hunter";
+        const style = $("#playStyle").value;
+        $("#styleInfo").hidden = level === "two" || level === "hunter" || style === "normal";
+        $("#styleInfo").textContent = style === "wild"
+          ? "Opfert auch mal eine Figur, um deinen König zu jagen. Traust du dich, sie zu nehmen?"
+          : "Sucht Schachgebote und greift deinen König an.";
         $("#strength output").textContent = strengthLabel(level);
         $("#strength small").textContent =
           (range.hidden
@@ -1278,12 +1292,13 @@ function setup() {
       $("#start").onclick = () => {
         clear();
         game.reset();
-        training = false;
+        training = mode.value === "hunter";
         logged = false;
         reviewed = false;
         result = "";
         prefs.mode = mode.value;
         prefs.level = chosen();
+        prefs.playStyle = $("#playStyle").value;
         prefs.human = friend()
           ? "w"
           : $("#side").value === "random"
