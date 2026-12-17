@@ -21,6 +21,11 @@ function read(k, fallback) {
     return fallback;
   }
 }
+// The family state this tab last read or stored. Anything else in storage came from another tab.
+let persisted = null;
+try {
+  persisted = localStorage.getItem(key);
+} catch {}
 const initial = () => ({ profiles: [], active: null });
 const data = read(key, {
   local: initial(),
@@ -44,7 +49,9 @@ let timer,
   storageIssue = false;
 function store() {
   try {
-    localStorage.setItem(key, JSON.stringify(data));
+    const value = JSON.stringify(data);
+    localStorage.setItem(key, value);
+    persisted = value;
   } catch {
     storageIssue = true;
   }
@@ -83,7 +90,8 @@ function latest() {
   } catch {
     return;
   }
-  if (stored && stored !== JSON.stringify(data)) adopt(stored, true);
+  // A failed write leaves the older value in storage; that is no change from another tab.
+  if (stored && stored !== persisted) adopt(stored, true);
 }
 export function record(event) {
   event.id = event.id ?? current().id;
@@ -243,6 +251,8 @@ export function profiles({ modal, activate, apply, showRating }) {
   const dialog = $("dialog");
   function choose(id) {
     latest();
+    // Another tab replaced the family: its refresh shows the new players.
+    if (id && !group().profiles.some((p) => p.id === id)) return;
     group().active = id;
     store();
     dialog.close();
@@ -346,7 +356,7 @@ export function profiles({ modal, activate, apply, showRating }) {
               Object.assign(profile, profilePrefs(), {
                 stars: [...data.guest.stars],
               });
-            record({ kind: "add", id: profile.id, profile });
+            if (!record({ kind: "add", id: profile.id, profile })) return;
             choose(profile.id);
             saved?.();
           }
@@ -410,7 +420,8 @@ export function profiles({ modal, activate, apply, showRating }) {
                       (p) => p.id === select.value,
                     );
                     const profile = { ...local, id: uid() };
-                    record({ kind: "add", id: profile.id, profile });
+                    if (!record({ kind: "add", id: profile.id, profile }))
+                      return;
                     choose(profile.id);
                   };
                 },
@@ -490,6 +501,7 @@ export function profiles({ modal, activate, apply, showRating }) {
     } catch {
       return;
     }
+    persisted = stored;
     const previous = current().id;
     const changedDevice = data.cloud?.device !== incoming.cloud?.device;
     Object.assign(data, incoming);
@@ -507,12 +519,13 @@ export function profiles({ modal, activate, apply, showRating }) {
   // Other tabs must not continue writing with a stale sequence or a revoked session.
   window.addEventListener("storage", (event) => {
     if (
-      event.key === key &&
-      event.newValue &&
-      event.newValue === localStorage.getItem(key) &&
-      event.newValue !== JSON.stringify(data)
+      event.key !== key ||
+      !event.newValue ||
+      event.newValue !== localStorage.getItem(key)
     )
-      adopt(event.newValue);
+      return;
+    persisted = event.newValue;
+    if (event.newValue !== JSON.stringify(data)) adopt(event.newValue);
   });
   window.addEventListener("online", sync);
   let hidden = 0;
