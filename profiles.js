@@ -5,6 +5,7 @@ import {
   defaults,
   fresh,
   maxProfiles,
+  validId,
   validProfile,
 } from "./backend/model.js";
 
@@ -27,11 +28,64 @@ try {
   persisted = localStorage.getItem(key);
 } catch {}
 const initial = () => ({ profiles: [], active: null });
-const data = read(key, {
-  local: initial(),
-  cloud: null,
-  guest: { ...defaults, stars: [] },
-});
+const object = (v) => v && typeof v === "object" && !Array.isArray(v);
+// Keep every valid field of a damaged profile instead of failing on it later.
+function repair(p) {
+  if (validProfile(p)) return p;
+  if (!object(p) || !validId(p.id)) return null;
+  const out = fresh(p.id, "Spieler", 0);
+  for (const k of Object.keys(out))
+    if (p[k] !== undefined && validProfile({ ...out, [k]: p[k] })) out[k] = p[k];
+  if (Array.isArray(p.stars))
+    out.stars = [...new Set(p.stars.filter((n) => Number.isInteger(n) && n >= 0 && n <= 4))];
+  return out;
+}
+function team(g) {
+  const ids = new Set();
+  return {
+    ...g,
+    profiles: (Array.isArray(g.profiles) ? g.profiles : [])
+      .map(repair)
+      .filter((p) => p && !ids.has(p.id) && ids.add(p.id))
+      .slice(0, maxProfiles),
+    active: validId(g.active) ? g.active : null,
+  };
+}
+function cloudGroup(c) {
+  let events = Array.isArray(c.events) ? c.events.filter(object) : [],
+    { seq, device } = c;
+  // The server counts changes per device. The last queued change carries the counter, and keeping
+  // the device lets the server skip a retried change. Otherwise continue as a new device.
+  const counted = (n) => Number.isSafeInteger(n) && n > 0;
+  if (!(Number.isSafeInteger(seq) && seq >= 0 && validId(device))) {
+    if (validId(device) && events.length && events.every((e) => counted(e.seq)))
+      seq = events.at(-1).seq;
+    else {
+      device = uid();
+      events = events.map((e, i) => ({ ...e, seq: i + 1 }));
+      seq = events.length;
+    }
+  }
+  return team({ ...c, device, events, seq });
+}
+// Stored data may come from an older version, another tab or a broken write.
+function sane(raw) {
+  const d = object(raw) ? raw : {};
+  const guest = repair({ ...d.guest, id: "0".repeat(32), name: "Gast", avatar: 0 });
+  const c = d.cloud;
+  return {
+    ...d,
+    local: team(object(d.local) ? d.local : initial()),
+    // Keep a damaged connection rather than silently losing the family access.
+    cloud:
+      object(c) && typeof c.server === "string" ? cloudGroup(c) : null,
+    guest: {
+      ...Object.fromEntries(Object.keys(defaults).map((k) => [k, guest[k]])),
+      stars: guest.stars,
+    },
+  };
+}
+const data = sane(read(key, null));
 const group = () => data.cloud || data.local;
 export const current = () =>
   group().profiles.find((p) => p.id === group().active) || data.guest;
@@ -46,7 +100,16 @@ export const profilePrefs = () =>
 let timer,
   running,
   status = "",
+  failed = false,
+  notice = "",
   storageIssue = false;
+// Shown as a warning dot on the profile button. Being offline is not a failure.
+export const trouble = () =>
+  storageIssue
+    ? "Speichern nicht möglich"
+    : failed && data.cloud && navigator.onLine !== false
+      ? "Abgleich gestört"
+      : "";
 function store() {
   try {
     const value = JSON.stringify(data);
@@ -58,9 +121,9 @@ function store() {
 }
 if (!read(key, null)) {
   const old = read("schachburg", {});
-  for (const k of Object.keys(defaults))
-    data.guest[k] = old.prefs?.[k] ?? defaults[k];
-  data.guest.stars = read("schachburg-solved", []);
+  data.guest = sane({
+    guest: { ...old.prefs, stars: read("schachburg-solved", []) },
+  }).guest;
   try {
     if (old.moves)
       localStorage.setItem(
@@ -163,6 +226,13 @@ function endpoint(value) {
     throw Error("Bitte eine HTTPS-Serveradresse ohne Zugangsdaten eingeben.");
   return url.href.replace(/\/+$/, "");
 }
+// AbortSignal.timeout is missing before Safari 16.
+function deadline(ms) {
+  if (AbortSignal.timeout) return AbortSignal.timeout(ms);
+  const controller = new AbortController();
+  setTimeout(() => controller.abort(), ms);
+  return controller.signal;
+}
 async function request(g, code, events) {
   let res;
   try {
@@ -172,7 +242,7 @@ async function request(g, code, events) {
       referrerPolicy: "no-referrer",
       redirect: "error",
       cache: "no-store",
-      signal: AbortSignal.timeout(10000),
+      signal: deadline(10000),
       headers: {
         "Content-Type": "application/json",
         Authorization: "Bearer " + (code || g.token),
@@ -192,8 +262,9 @@ async function request(g, code, events) {
       }[res.status] ||
         "Abgleich fehlgeschlagen. Deine Änderungen bleiben lokal.",
     );
-  const result = await res.json();
+  const result = await res.json().catch(() => null);
   if (
+    !object(result) ||
     !Array.isArray(result.profiles) ||
     result.profiles.length > maxProfiles ||
     !result.profiles.every(validProfile) ||
@@ -238,8 +309,14 @@ function sync() {
         store();
       } while (g.events.length);
       status = "Abgeglichen";
+      failed = false;
+      noteSync();
     } catch (e) {
-      status = e.message;
+      // Another tab may have connected a different family meanwhile.
+      if (data.cloud?.device === g.device) {
+        status = e.message;
+        failed = true;
+      }
     } finally {
       running = null;
       updateView();
@@ -247,12 +324,41 @@ function sync() {
   })();
   return running;
 }
-export function profiles({ modal, activate, apply, showRating }) {
+// record() checks each change against the current family, which another device may have changed meanwhile.
+const reason = (e) =>
+  ({
+    "Familie voll": "Die Familie ist schon voll.",
+    "Profil fehlt": "Dieses Profil gibt es nicht mehr.",
+  })[e.message] || "Das hat leider nicht geklappt. Versuch es bitte noch einmal.";
+// Kept outside the family record, so a plain sync does not wake other tabs.
+const syncedKey = "schachburg.synced";
+function noteSync() {
+  try {
+    localStorage.setItem(syncedKey, String(Date.now()));
+  } catch {}
+}
+function last() {
+  const t = Number(read(syncedKey, 0));
+  return t
+    ? " · Zuletzt abgeglichen " +
+        new Date(t).toLocaleString("de-DE", {
+          dateStyle: "short",
+          timeStyle: "short",
+        })
+    : "";
+}
+export function profiles({ modal, activate: start, apply, showRating }) {
   const dialog = $("dialog");
+  let playing = current().id;
+  function activate() {
+    playing = current().id;
+    start();
+  }
   function choose(id) {
     latest();
     // Another tab replaced the family: its refresh shows the new players.
     if (id && !group().profiles.some((p) => p.id === id)) return;
+    notice = "";
     group().active = id;
     store();
     dialog.close();
@@ -293,11 +399,15 @@ export function profiles({ modal, activate, apply, showRating }) {
           btn.onclick = () => choose(item.id || null);
           list.append(btn);
         }
-        $("#state").textContent = storageIssue
-          ? "Speichern im Browser nicht möglich."
-          : data.cloud
-            ? message()
-            : "Lokal auf diesem Gerät";
+        // A notice stays until the menu has shown it once.
+        $("#state").textContent =
+          notice ||
+          (storageIssue
+            ? "Speichern im Browser nicht möglich."
+            : data.cloud
+              ? message()
+              : "Lokal auf diesem Gerät");
+        notice = "";
         $("#profileRating").onclick = () => showRating(menu);
         $("#create").onclick = () => edit(null);
         if ($("#edit")) $("#edit").onclick = () => edit(p);
@@ -309,12 +419,19 @@ export function profiles({ modal, activate, apply, showRating }) {
     let avatar = p?.avatar ?? group().profiles.length % avatars.length;
     modal(
       p ? "Profil bearbeiten" : "Neues Profil",
-      `<label>Spitzname<input id="nickname" maxlength="20" autocomplete="off" placeholder="z. B. Fuchs"></label>
+      `<label>Spitzname<input id="nickname" maxlength="20" autocomplete="off" placeholder="z. B. Fuchs" aria-describedby="notice"></label>
  <div id="avatars">${avatars.map((a, i) => '<button data-avatar="' + i + '" aria-label="' + animalName(i) + '">' + animal(i) + "</button>").join("")}</div>
  ${!p && !current().id ? '<label><input id="guestProgress" type="checkbox"> Sterne und Einstellungen vom Gast übernehmen</label>' : ""}
- <small id="notice">${data.cloud ? "Alle verbundenen Geräte sehen dieses Profil." : "Dieses Profil bleibt auf diesem Gerät."}</small><button id="saveProfile">Speichern</button><button class="quiet" id="cancelEdit">Zurück</button>`,
+ <small id="notice" role="alert">${data.cloud ? "Alle verbundenen Geräte sehen dieses Profil." : "Dieses Profil bleibt auf diesem Gerät."}</small><button id="saveProfile">Speichern</button><button class="quiet" id="cancelEdit">Zurück</button>`,
       () => {
-        $("#nickname").value = p?.name || "";
+        const nickname = $("#nickname");
+        nickname.value = p?.name || "";
+        nickname.oninput = () => nickname.removeAttribute("aria-invalid");
+        const fail = (text) => {
+          $("#notice").textContent = text;
+          nickname.setAttribute("aria-invalid", "true");
+          nickname.focus();
+        };
         const draw = () =>
           document
             .querySelectorAll("[data-avatar]")
@@ -334,7 +451,7 @@ export function profiles({ modal, activate, apply, showRating }) {
         };
         $("#cancelEdit").onclick = back;
         $("#saveProfile").onclick = () => {
-          const name = $("#nickname").value.trim();
+          const name = nickname.value.trim();
           if (
             !validProfile(fresh(uid(), name, avatar)) ||
             group().profiles.some(
@@ -342,24 +459,30 @@ export function profiles({ modal, activate, apply, showRating }) {
                 x.id !== p?.id && x.name.toLowerCase() === name.toLowerCase(),
             )
           ) {
-            $("#notice").textContent = "Bitte einen anderen Spitznamen wählen.";
+            fail("Bitte wähle einen anderen Spitznamen.");
             return;
           }
-          if (p) {
-            for (const [key, value] of Object.entries({ name, avatar }))
-              if (value !== p[key])
-                record({ kind: "edit", key, value, id: p.id });
-            choose(p.id);
-          } else {
-            const profile = fresh(uid(), name, avatar);
-            if ($("#guestProgress")?.checked)
-              Object.assign(profile, profilePrefs(), {
-                stars: [...data.guest.stars],
-              });
-            if (!record({ kind: "add", id: profile.id, profile })) return;
-            choose(profile.id);
-            saved?.();
+          const profile = p || fresh(uid(), name, avatar);
+          try {
+            if (p) {
+              for (const [key, value] of Object.entries({ name, avatar }))
+                if (value !== p[key] && !record({ kind: "edit", key, value, id: p.id }))
+                  throw Error("Profil fehlt");
+            } else {
+              if ($("#guestProgress")?.checked)
+                Object.assign(profile, profilePrefs(), {
+                  stars: [...data.guest.stars],
+                });
+              // Without a result another tab replaced the family meanwhile.
+              if (!record({ kind: "add", id: profile.id, profile }))
+                throw Error("Familie geändert");
+            }
+          } catch (e) {
+            $("#notice").textContent = reason(e);
+            return;
           }
+          choose(profile.id);
+          if (!p) saved?.();
         };
       },
     );
@@ -369,7 +492,8 @@ export function profiles({ modal, activate, apply, showRating }) {
       (running ? "Abgleich läuft …" : status || "Verbunden") +
       (data.cloud?.events.length
         ? " · " + data.cloud.events.length + " ausstehend"
-        : "")
+        : "") +
+      (failed ? last() : "")
     );
   }
   function connection() {
@@ -394,7 +518,7 @@ export function profiles({ modal, activate, apply, showRating }) {
             $("#import").onclick = () => {
               modal(
                 "Profil kopieren",
-                '<label>Lokales Profil<select id="copyFrom"></select></label><small>Spitzname, Avatar, Statistik, Elo-Verlauf, Sterne und Einstellungen werden einmalig in die Familie kopiert. Das lokale Original bleibt erhalten. Die Partie bleibt hier.</small><button id="copy">In Familie kopieren</button><button class="quiet" id="back">Zurück</button>',
+                '<label>Lokales Profil<select id="copyFrom"></select></label><small>Spitzname, Avatar, Statistik, Elo-Verlauf, Sterne und Einstellungen werden einmalig in die Familie kopiert. Das lokale Original bleibt erhalten. Die Partie bleibt hier.</small><p role="alert" id="notice"></p><button id="copy">In Familie kopieren</button><button class="quiet" id="back">Zurück</button>',
                 () => {
                   const select = $("#copyFrom");
                   for (const p of data.local.profiles)
@@ -420,8 +544,13 @@ export function profiles({ modal, activate, apply, showRating }) {
                       (p) => p.id === select.value,
                     );
                     const profile = { ...local, id: uid() };
-                    if (!record({ kind: "add", id: profile.id, profile }))
+                    try {
+                      if (!record({ kind: "add", id: profile.id, profile }))
+                        throw Error("Familie geändert");
+                    } catch (e) {
+                      $("#notice").textContent = reason(e);
                       return;
+                    }
                     choose(profile.id);
                   };
                 },
@@ -436,6 +565,7 @@ export function profiles({ modal, activate, apply, showRating }) {
             clearTimeout(timer);
             data.cloud = null;
             status = "";
+            failed = false;
             store();
             activate();
             menu();
@@ -476,6 +606,8 @@ export function profiles({ modal, activate, apply, showRating }) {
               active: response.profiles[0]?.id || null,
             };
             status = "Abgeglichen";
+            failed = false;
+            noteSync();
             store();
             activate();
             menu();
@@ -488,28 +620,45 @@ export function profiles({ modal, activate, apply, showRating }) {
       },
     );
   }
+  // Still selected, but no longer in the family: not a deliberate switch to the guest.
+  const gone = (id) => id && !current().id && group().active === id;
+  function warnGone() {
+    notice = "Dein Profil ist nicht mehr in der Familie. Du spielst jetzt als Gast.";
+    if ((dialog.open && $("#family")) || (!dialog.open && !$("#welcome")?.open)) menu();
+  }
   updateView = () => {
-    apply();
-    if (dialog.open && $("#family")) menu();
+    // The active profile may be gone after a server reset. Never let its game land in the guest slot.
+    const lost = gone(playing);
+    if (current().id !== playing) activate();
+    else apply();
+    if (lost) warnGone();
+    else if (dialog.open && $("#family")) menu();
     else if ($("#state") && data.cloud) $("#state").textContent = message();
   };
   $("#profiles").onclick = menu;
   adopt = (stored, writing) => {
     let incoming;
     try {
-      incoming = JSON.parse(stored);
+      incoming = sane(JSON.parse(stored));
     } catch {
       return;
     }
     persisted = stored;
     const previous = current().id;
     const changedDevice = data.cloud?.device !== incoming.cloud?.device;
+    // A status from another connection must not stick to the new one.
+    if (changedDevice) {
+      status = "";
+      failed = false;
+    }
     Object.assign(data, incoming);
+    const lost = gone(previous);
     const refresh =
       changedDevice || current().id !== previous
         ? () => {
             dialog.close();
             activate();
+            if (lost) warnGone();
           }
         : updateView;
     // A write in progress finishes for the player it started with; the game follows afterwards.

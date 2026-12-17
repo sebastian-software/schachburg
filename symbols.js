@@ -32,8 +32,10 @@ const animals = [
   ["Hase", "M7 10C-2-1 10-2 10 9h4c0-11 12-10 3 1 8 4 3 12-5 12S-1 14 7 10M8 14v1m8-1v1m-5 3h2"],
   ["Vogel", "M4 18q-1-5 2-6l2-2a6 6 0 0 1 12-1l2 2-4 1q-2 10-14 8l-2 2M15 8v.3M7 16q4 1 6-3"],
 ];
-export const animalName = id => animals[id][0];
-export const animal = id => svg(line(animals[id][1]));
+// Unknown IDs from damaged or newer data fall back to the fox instead of breaking the page.
+const pick = id => animals[id] || animals[0];
+export const animalName = id => pick(id)[0];
+export const animal = id => svg(line(pick(id)[1]));
 const svg = node => createElement(node, { "aria-hidden": "true", class: "symbol" }).outerHTML;
 export const icon = name => svg(symbols[name]);
 

@@ -1,3 +1,4 @@
+import { booted } from "./failsafe.js";
 import { welcome } from "./welcome.js";
 import { animal, icon } from "./symbols.js";
 import {
@@ -91,6 +92,7 @@ import {
   rememberPrefs,
   record,
   solve,
+  trouble,
 } from "./profiles.js";
 import { target, strengthLabel } from "./strength.js";
 import { ratingDialog } from "./rating.js";
@@ -466,10 +468,15 @@ function finish() {
   // Another tab may switch players meanwhile: report the rating of the player who played.
   const named = !!current().id;
   let after = before;
-  if (named) after = record(event)?.elo ?? before;
-  else {
-    updateRating(guestRating, event);
-    after = guestRating.elo;
+  try {
+    if (named) after = record(event)?.elo ?? before;
+    else {
+      updateRating(guestRating, event);
+      after = guestRating.elo;
+    }
+  } catch {
+    result = "Partie beendet · Ergebnis nicht gespeichert";
+    return;
   }
   const delta = after - before;
   result =
@@ -486,10 +493,13 @@ function badge() {
   const p = current();
   $("#profiles span").innerHTML = p.id ? animal(p.avatar) : icon("UserRound");
   $("#profiles b").textContent = p.name || "Profile";
+  const issue = trouble();
+  $("#profiles").classList.toggle("hasWarning", !!issue);
+  $("#profiles").title = "Familienprofile" + (issue && " · " + issue);
   $("#profiles").setAttribute(
     "aria-label",
     // Begin with the visible text so voice control finds the button.
-    p.name ? p.name + " · Familienprofile" : "Profile · Gast",
+    (p.name ? p.name + " · Familienprofile" : "Profile · Gast") + (issue && " · " + issue),
   );
 }
 function timeoutWinner() {
@@ -1678,3 +1688,4 @@ render();
 respond();
 
 resetPause(true);
+booted();
