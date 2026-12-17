@@ -1,11 +1,128 @@
 import { attackMove, forcingMove, initiative, pressure } from "./attack.js";
 import { variations, soften } from "./strength.js";
 import { Chess } from "chess.js";
-let worker, timer;
-export function stop() {
-  clearTimeout(timer);
+
+// One Stockfish worker serves moves, hints and the analysis. It survives
+// between searches; only an error or a hanging search ends it, and the next
+// search starts a fresh one. Every "go" answers with exactly one "bestmove"
+// in order, so a queue of search ids tells stale replies apart.
+const file = "./stockfish-19-lite-single.js";
+export const limits = { boot: 60000, wait: 20000, think: 10000 };
+let worker,
+  ready = false,
+  boot,
+  watchdog,
+  owner,
+  ids = [],
+  count = 0;
+function kill() {
+  clearTimeout(boot);
+  clearTimeout(watchdog);
   worker?.terminate();
   worker = null;
+  ready = false;
+  ids = [];
+}
+function crash() {
+  // A search stuck before ours belonged to a cancelled session: ours gets a
+  // fresh worker instead of a fallback.
+  const queued = owner && ids.length && ids[0] !== owner.id;
+  kill();
+  if (queued) owner.retry();
+  else owner?.fail();
+}
+function spawn() {
+  let w;
+  try {
+    w = worker = new Worker(file);
+  } catch {
+    return false;
+  }
+  w.onmessage = ({ data }) => w === worker && receive(data);
+  w.onerror = () => w === worker && crash();
+  boot = setTimeout(() => w === worker && crash(), limits.boot);
+  w.postMessage("uci");
+  return true;
+}
+// Every outstanding search must answer in time, even a cancelled one, or the
+// worker is considered stuck and restarted.
+function watch() {
+  clearTimeout(watchdog);
+  if (ids.length) watchdog = setTimeout(crash, limits.think);
+}
+function receive(data) {
+  if (data === "uciok") {
+    clearTimeout(boot);
+    ready = true;
+    return owner?.flush();
+  }
+  if (data.startsWith("bestmove")) {
+    const id = ids.shift();
+    watch();
+    if (owner && id === owner.id) owner.answer(data);
+    else if (!ids.length) owner?.flush();
+  } else if (owner && owner.id && ids[0] === owner.id) owner.info(data);
+}
+
+// A session owns the worker until it closes. Opening another one cancels it;
+// its `cancel` callback runs later so it cannot take the worker back.
+// `fail` runs once on a startup timeout, a hanging search or a worker error.
+export function session({ info = () => {}, best, fail, cancel = () => {} }) {
+  owner?.cancel();
+  let commands, last, timer;
+  const s = {
+    id: 0,
+    info,
+    answer(data) {
+      s.id = 0;
+      best(data);
+    },
+    // Wait for a cancelled search to finish: Stockfish.js runs "stop" at
+    // once but queues "go", so mixing both would start obsolete searches.
+    flush() {
+      if (!commands || ids.length) return;
+      clearTimeout(timer);
+      s.id = ++count;
+      ids.push(s.id);
+      for (const c of commands) worker.postMessage(c);
+      commands = null;
+      if (ids.length === 1) watch();
+    },
+    search(list) {
+      if (owner !== s) return;
+      clearTimeout(timer);
+      commands = last = list;
+      if (ready) return s.flush();
+      if (!worker && !spawn()) return setTimeout(() => owner === s && s.fail());
+      timer = setTimeout(() => owner === s && s.fail(), limits.wait);
+    },
+    retry() {
+      s.id = 0;
+      s.search(last);
+    },
+    close() {
+      if (owner !== s) return;
+      owner = null;
+      clearTimeout(timer);
+      if (ids.length) worker?.postMessage("stop");
+    },
+    fail() {
+      s.close();
+      fail();
+    },
+    cancel() {
+      s.close();
+      setTimeout(cancel);
+    },
+  };
+  owner = s;
+  return s;
+}
+
+let current;
+export function stop() {
+  current?.close();
+  current = null;
 }
 export function search(game, level, done, style = "normal") {
   stop();
@@ -17,41 +134,33 @@ export function search(game, level, done, style = "normal") {
     if (move) return done(move);
   }
   const moves = game.history({ verbose: true }).map((m) => m.lan);
-  const engine = (worker = new Worker("./stockfish-19-lite-single.js"));
   const weak = level && level < 1320;
+  const limit = !!level && !hunter;
   const pool = weak || attack ? variations() : null;
-  const send = (s) => engine.postMessage(s);
-  engine.onmessage = ({ data }) => {
-    if (worker !== engine) return;
-    if (data === "uciok") {
-      if (level && !hunter) {
-        send("setoption name UCI_LimitStrength value true");
-        send("setoption name UCI_Elo value " + Math.max(1320, level));
-      }
-      if (pool) send("setoption name MultiPV value " + (weak || style === "wild" ? 32 : hunter ? 5 : 12));
-      send("position startpos moves " + moves.join(" "));
-      send("go movetime " + (level ? 600 : 350));
-    }
-    if (pool && data.startsWith("info depth")) pool.add(data);
-    if (data.startsWith("bestmove")) {
+  const s = (current = session({
+    info: (data) => pool && data.startsWith("info depth") && pool.add(data),
+    best(data) {
       stop();
       const move = data.split(" ")[1];
       const candidates = pool?.moves();
       const choice = weak ? soften(level, move, candidates) : move;
       done(attack ? attackMove(game, choice, candidates, style) : choice);
-    }
-  };
-  engine.onerror = () => {
-    if (worker === engine) {
-      stop();
+    },
+    fail() {
+      current = null;
       done(null);
-    }
-  };
-  timer = setTimeout(() => {
-    stop();
-    done(null);
-  }, 12000);
-  send("uci");
+    },
+  }));
+  // Reset every option a previous move, hint or analysis may have changed.
+  s.search([
+    "ucinewgame",
+    "setoption name UCI_LimitStrength value " + limit,
+    ...(limit ? ["setoption name UCI_Elo value " + Math.max(1320, level)] : []),
+    "setoption name MultiPV value " +
+      (pool ? (weak || style === "wild" ? 32 : hunter ? 5 : 12) : 1),
+    "position startpos moves " + moves.join(" "),
+    "go movetime " + (level ? 600 : 350),
+  ]);
 }
 export const value = { p: 1, b: 3, n: 3, r: 5, q: 9, k: 0 };
 export function classic(game, level, style = "normal") {
