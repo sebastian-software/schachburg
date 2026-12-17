@@ -868,8 +868,8 @@
   body:not(.learning) #arena #top { border-radius: 12px 0 0 12px; }
   body:not(.learning) #arena #bottom { border-radius: 0 12px 12px 0; }
   /* Large system text: each player gets a full row, yours below the board.
-     Shorter phones keep the shared row so Hugo stays on screen. */
-  @media (min-height: 601px) {
+     Shorter phones keep the shared row so Hugo keeps room. */
+  @media (min-height: 700px) {
     @container (max-width: 15rem) {
       body:not(.learning) #arena :is(#top, #bottom) {
         grid-column: 1 / -1;
