@@ -98,7 +98,7 @@ import { ratingDialog } from "./rating.js";
 import { avatars, updateRating } from "./backend/model.js";
 import { arrows } from "./arrows.js";
 import { names, colors } from "./analysis.js";
-let study, plan, lesson, loadingLessons;
+let study, plan, lesson, loadingLessons, lessonTicket = 0;
 // The school and its chapters load on first use and stay in the offline
 // precache. Saved topics are checked against the chapters once they exist.
 function lessons() {
@@ -123,16 +123,20 @@ function checkTopics() {
   recent = lesson.topics(recent);
   learned = lesson.chapters.filter((c) => learned.includes(c.key)).map((c) => c.key);
 }
+// Only the latest tap opens the school or guide, and only if the junior
+// journey hasn't started in the meantime.
 async function withLessons() {
+  const ticket = ++lessonTicket,
+    before = study;
   try {
     await lessons();
-    return true;
   } catch {
     // Another tab may have installed an update that removed this version's
     // chunks. A reload picks up the matching package.
     location.reload();
     return false;
   }
+  return ticket === lessonTicket && study === before;
 }
 const exploring = () => prefs.explore && prefs.tutor;
 
@@ -192,9 +196,9 @@ async function openGuide(chapter) {
   }, chapter, bindStrategy);
 }
 async function openSchool(reviewNow = false, chapter) {
+  pauseClock();
   if (!(await withLessons())) return;
   const { school, chapters, strategy } = lesson;
-  pauseClock();
   dialog.close();
   clear();
   drag = null;

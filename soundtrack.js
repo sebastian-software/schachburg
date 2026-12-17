@@ -267,10 +267,11 @@ export function gameAudio(onState) {
   function retry(event) {
     if (event?.target?.closest?.("#startMusic,#volume,#sound,#nativeMusic"))
       return;
+    // Native music plays without Web Audio, so it doesn't wake the context.
+    const synth = settings.scene || (settings.music && !settings.nativeMusic);
     if (
       enabled &&
-      (settings.music || settings.scene) &&
-      (ctx?.state !== "running" ||
+      ((synth && ctx?.state !== "running") ||
         (settings.nativeMusic && settings.music && player.paused))
     )
       unlock();

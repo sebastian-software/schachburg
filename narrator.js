@@ -3,20 +3,24 @@ import coach from "./voice-index.json";
 import { planSpeech } from "./speech-plan.js";
 export { lines };
 
-// The school phrases are large. Fetch them with the first free-form speech.
-let index;
 const sizes = new Map();
+function measure(phrases) {
+  for (const [, end, bank = "coach"] of Object.values(phrases))
+    sizes.set(bank, Math.max(sizes.get(bank) ?? 0, end));
+}
+measure(coach);
+// The school phrases are large. Fetch them with the first free-form speech.
+// Without them, Hugo still speaks everything the coach recordings cover.
+let index;
 function phrases() {
   return (index ??= import("./school-index.json").then(
     ({ default: school }) => {
-      const all = { ...coach, ...school };
-      for (const [, end, bank = "coach"] of Object.values(all))
-        sizes.set(bank, Math.max(sizes.get(bank) ?? 0, end));
-      return all;
+      measure(school);
+      return { ...coach, ...school };
     },
-    (error) => {
+    () => {
       index = null;
-      throw error;
+      return coach;
     },
   ));
 }
