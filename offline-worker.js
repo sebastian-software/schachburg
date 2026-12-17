@@ -263,6 +263,8 @@ async function serve(request, key) {
                 const have = await stored(cache);
                 if (urls.every((url) => have.has(url)))
                   await remember(cache, [pack]).catch(() => {});
+                for (const client of await self.clients.matchAll())
+                  client.postMessage("offline-packs");
               }
             return fresh;
           })
