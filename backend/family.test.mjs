@@ -212,27 +212,30 @@ try {
   await a.context().setOffline(false);
   await sync(a);
   // The server rejects Bo, but the answer gets lost. The retry has no report.
-  let lose = true;
-  await b.route(host + "/v1/sync", async (route) => {
-    if (!lose || !route.request().postData()?.includes('"name":"Bo"'))
-      return route.continue();
-    lose = false;
-    await route.fetch();
-    await route.abort();
+  await b.evaluate(() => {
+    const send = window.fetch;
+    window.fetch = async (url, init) => {
+      if (window.lost || !init?.body?.includes('"name":"Bo"'))
+        return send(url, init);
+      window.lost = true;
+      await send(url, init);
+      throw new TypeError("Load failed");
+    };
   });
   await b.context().setOffline(false);
-  await b.click("#profiles");
-  while (lose) {
-    await b.evaluate(() => dispatchEvent(new Event("online")));
-    await b.waitForTimeout(300);
-  }
-  // Bo was in use. The app falls back to the guest and says why.
-  const gone = '#state:has-text("nicht mehr in der Familie")';
-  await b.waitForSelector('#state:has-text("nicht erreichbar"), ' + gone);
-  if (!(await b.isVisible(gone))) {
-    await b.evaluate(() => dispatchEvent(new Event("online")));
-    await b.waitForSelector(gone);
-  }
+  // Bo was in use. After the retry the app falls back to the guest and opens
+  // the menu to say why.
+  await b.waitForFunction(
+    () => {
+      dispatchEvent(new Event("online"));
+      return /nicht mehr in der Familie/.test(
+        document.querySelector("dialog[open] #state")?.textContent,
+      );
+    },
+    null,
+    { polling: 500 },
+  );
+  assert.ok(await b.evaluate(() => window.lost));
   await close(b);
   await b.click("#profiles");
   assert.match(await b.innerText("#state"), /„Bo“ ist nicht in der Familie/);
