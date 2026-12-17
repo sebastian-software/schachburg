@@ -478,7 +478,8 @@ function badge() {
   $("#profiles b").textContent = p.name || "Profile";
   $("#profiles").setAttribute(
     "aria-label",
-    "Familienprofile · " + (p.name || "Gast"),
+    // Begin with the visible text so voice control finds the button.
+    p.name ? p.name + " · Familienprofile" : "Profile · Gast",
   );
 }
 function timeoutWinner() {
@@ -574,6 +575,52 @@ function boardSquares() {
     ? arr.reverse()
     : arr;
 }
+// The board has one tab stop. Arrow keys move it between the squares.
+let cursor;
+const pieceName = (p) =>
+  (p.color === "w" ? "weiße" : "schwarze") +
+  (p.type === "q" ? " " : "r ") +
+  names[p.type];
+const squareStates = {
+  selected: "ausgewählt",
+  focusGoal: "Hugos Hinweis",
+  testing: "Vorschau",
+  take: "kann geschlagen werden",
+  dot: "möglicher Zug",
+  last: "letzter Zug",
+  suggest: "Tipp",
+  check: "im Schach",
+};
+board.addEventListener("focusin", (e) => {
+  const s = e.target.dataset?.s;
+  if (!s || s === cursor) return;
+  for (const b of board.querySelectorAll('[tabindex="0"]')) b.tabIndex = -1;
+  e.target.tabIndex = 0;
+  cursor = s;
+});
+board.addEventListener("keydown", (e) => {
+  const square = e.target.closest?.("[data-s]");
+  if (!square || e.altKey || e.metaKey) return;
+  const i = [...board.children].indexOf(square),
+    col = i % 8;
+  const next = {
+    ArrowLeft: col ? i - 1 : i,
+    ArrowRight: col < 7 ? i + 1 : i,
+    ArrowUp: i > 7 ? i - 8 : i,
+    ArrowDown: i < 56 ? i + 8 : i,
+    Home: e.ctrlKey ? 0 : i - col,
+    End: e.ctrlKey ? 63 : i - col + 7,
+  }[e.key];
+  if (e.key === "Escape" && selected && !drag) {
+    e.preventDefault();
+    selected = null;
+    draw();
+    return;
+  }
+  if (next == null) return;
+  e.preventDefault();
+  board.children[next].focus();
+});
 function draw() {
   const game = view();
   const last = game.history({ verbose: true }).at(-1),
@@ -590,25 +637,53 @@ function draw() {
       ? mission(game)
       : null;
   const focus = task?.squares || [];
-  board.innerHTML = boardSquares()
-    .map((s, i) => {
-      const p = game.get(s),
-        target = legal.find((m) => m.to === s);
-      const cls = [
-        (i + Math.floor(i / 8)) % 2 ? "dark" : "",
-        s === selected ? "selected" : "",
-        focus.includes(s) ? "focusGoal" : "",
-        plan && last?.to === s ? "testing" : "",
-        target ? (p ? "take" : "dot") : "",
-        last && [last.from, last.to].includes(s) ? "last" : "",
-        tip && [tip.from, tip.to].includes(s) ? "suggest" : "",
-        p?.type === "k" && p.color === game.turn() && game.inCheck()
-          ? "check"
-          : "",
-      ].join(" ");
-      return `<button data-s="${s}" aria-label="${s.toUpperCase()} ${p ? colors[p.color] + " " + names[p.type] : ""}" class="${cls}">${i % 8 ? "" : '<small aria-hidden="true">' + s[1] + "</small>"}${i < 56 ? "" : '<small aria-hidden="true" class="file">' + s[0].toUpperCase() + "</small>"}${p ? piece(p, study?.pieces ?? prefs.pieces) : ""}</button>`;
-    })
-    .join("");
+  const squares = boardSquares();
+  // Update the 64 squares in place, so keyboard focus survives every move.
+  for (const extra of board.querySelectorAll(":scope > :not(button)"))
+    extra.remove();
+  if (board.children.length !== 64)
+    board.innerHTML = "<button></button>".repeat(64);
+  if (!squares.includes(cursor)) cursor = squares[56];
+  squares.forEach((s, i) => {
+    const p = game.get(s),
+      target = legal.find((m) => m.to === s),
+      square = board.children[i];
+    const state = {
+      selected: s === selected,
+      focusGoal: focus.includes(s),
+      testing: plan && last?.to === s,
+      take: target && p,
+      dot: target && !p,
+      last: last && [last.from, last.to].includes(s),
+      suggest: tip && [tip.from, tip.to].includes(s),
+      check: p?.type === "k" && p.color === game.turn() && game.inCheck(),
+    };
+    square.className = [(i + Math.floor(i / 8)) % 2 ? "dark" : ""]
+      .concat(Object.keys(state).filter((k) => state[k]))
+      .join(" ");
+    square.dataset.s = s;
+    square.removeAttribute("style");
+    square.tabIndex = s === cursor ? 0 : -1;
+    square.setAttribute(
+      "aria-label",
+      [
+        s.toUpperCase(),
+        p ? pieceName(p) : "leer",
+        ...Object.keys(state)
+          .filter((k) => state[k] && squareStates[k])
+          .map((k) => squareStates[k]),
+      ].join(", "),
+    );
+    // Coordinates come from CSS, so they stay out of the square's name.
+    square.innerHTML =
+      (i % 8 ? "" : '<small aria-hidden="true" data-c="' + s[1] + '"></small>') +
+      (i < 56
+        ? ""
+        : '<small aria-hidden="true" class="file" data-c="' +
+          s[0].toUpperCase() +
+          '"></small>') +
+      (p ? piece(p, study?.pieces ?? prefs.pieces) : "");
+  });
   if (selected)
     react(board.querySelector('[data-s="' + selected + '"] .piece'));
   if (study) {
@@ -731,6 +806,34 @@ window.addEventListener("load", () =>
   document.fonts.ready.then(showLatestMove),
 );
 const field = (s) => board.querySelector('[data-s="' + s + '"]');
+// Screen readers hear every move in plain words, separate from Hugo's advice.
+const announce = (text) => ($("#announce").textContent = text);
+function spoken(m) {
+  const move = m.isKingsideCastle()
+    ? "kurze Rochade"
+    : m.isQueensideCastle()
+      ? "lange Rochade"
+      : names[m.piece] +
+        " von " +
+        m.from.toUpperCase() +
+        " nach " +
+        m.to.toUpperCase() +
+        (m.captured
+          ? ", schlägt " +
+            { p: "den Bauern", n: "den Springer", b: "den Läufer", r: "den Turm", q: "die Dame" }[m.captured]
+          : "") +
+        (m.promotion
+          ? ", wird " +
+            { q: "zur Dame", r: "zum Turm", b: "zum Läufer", n: "zum Springer" }[m.promotion]
+          : "");
+  return (
+    colors[m.color] +
+    ": " +
+    move +
+    ". " +
+    (end() || (game.inCheck() ? "Schach!" : ""))
+  ).trim();
+}
 function play(lan) {
   if (clock && !clock.press(game.turn())) return flagFall();
   const m = game.move(lan);
@@ -745,6 +848,7 @@ function play(lan) {
   selected = tip = null;
   resetPause(true);
   render();
+  announce(spoken(m));
   tone(m.captured || game.inCheck());
   if (
     (friend() || m.color === prefs.human) &&
@@ -822,18 +926,20 @@ function play(lan) {
   else respond();
 }
 function gameOverDialog() {
+  const review = game.history().length >= 2;
   modal(
     "Partie beendet",
-    "<p>" +
+    '<p id="outcome">' +
       end() +
-      (result ? "</p><p>" + result : "") +
+      (result ? '</p><p id="outcomeElo">' + result : "") +
       "</p>" +
-      (game.history().length >= 2
-        ? '<button id="reviewGame">Mit Hugo besprechen</button>'
+      (review
+        ? '<button id="reviewGame" autofocus>Mit Hugo besprechen</button>'
         : "") +
-      '<button id="again">Neue Partie</button>' +
+      '<button id="again"' + (review ? "" : " autofocus") + ">Neue Partie</button>" +
       (friend() ? "" : '<button id="afterGuide" class="quiet">Hugos Schach-Guide</button>'),
     () => {
+      dialog.setAttribute("aria-describedby", result ? "outcome outcomeElo" : "outcome");
       $("#again").onclick = () => picker.newGame();
       if ($("#afterGuide")) $("#afterGuide").onclick = () => openGuide();
       if ($("#reviewGame")) $("#reviewGame").onclick = () => openSchool(true);
@@ -846,6 +952,7 @@ function flagFall() {
   if (prefs.sound && prefs.commentate) speakComment(outcome(), true);
   finish();
   render();
+  announce(end());
   gameOverDialog();
 }
 function paintClock() {
@@ -974,10 +1081,10 @@ function choose(s) {
       "Bauern umwandeln",
       options
         .map(
-          (m) =>
+          (m, i) =>
             '<button data-m="' +
             m.lan +
-            '">' +
+            (i ? '">' : '" autofocus>') +
             names[m.promotion] +
             "</button>",
         )
@@ -1129,8 +1236,11 @@ function modal(title, html, bind) {
   pauseClock();
   $("#title").textContent = title;
   $("#options").innerHTML = html;
+  dialog.removeAttribute("aria-describedby");
   bind();
   if (!dialog.open) dialog.showModal();
+  // Results and promotions start on their main action instead of the close button.
+  $("#options [autofocus]")?.focus();
   dialog.scrollTop = 0;
   $("#options").scrollTop = 0;
 }

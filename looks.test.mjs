@@ -54,6 +54,23 @@ for (const mobile of [false, true]) {
     await checkLongPress("[data-s=e2]");
     await checkLongPress("#board small");
     await checkLongPress("#advice", false);
+    if (!mobile) {
+      const focused = () =>
+        p.evaluate(() => [
+          document.activeElement.getAttribute("aria-label"),
+          document.querySelectorAll('#board [tabindex="0"]').length,
+        ]);
+      await p.focus("[data-s=a1]");
+      for (const key of ["End", "Home", "ArrowRight", "ArrowRight", "ArrowRight", "ArrowRight", "ArrowUp"])
+        await p.keyboard.press(key);
+      await p.keyboard.press("Enter");
+      assert.deepEqual(await focused(), ["E2, weißer Bauer, ausgewählt", 1]);
+      await p.keyboard.press("ArrowUp");
+      await p.keyboard.press("ArrowUp");
+      assert.deepEqual(await focused(), ["E4, leer, möglicher Zug", 1]);
+      await p.keyboard.press("Escape");
+      assert.deepEqual(await focused(), ["E4, leer", 1]);
+    }
     await shot("castle");
     await click("#gear");
     await click("#designs");
@@ -177,7 +194,7 @@ for (const mobile of [false, true]) {
           const box = letter.getBoundingClientRect();
           const seam = getComputedStyle(letter, "::after");
           return {
-            file: letter.textContent,
+            file: letter.dataset.c,
             offset: box.left + box.width / 2 - field.left - field.width / 2,
             joint:
               seam.content === "none"

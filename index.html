@@ -26,7 +26,7 @@
         <button id="kids" title="Hugos Lernreise" aria-label="Hugos Lernreise">
           <i data-icon="Map"></i><span>Lernreise</span>
         </button>
-        <button id="school" data-icon="GraduationCap" title="Schachschule" aria-label="Schachschule">
+        <button id="school" data-icon="GraduationCap" title="Schachschule">
           <span>Schule</span>
         </button>
         <button id="sound" title="Ton" aria-label="Ton"></button
@@ -92,7 +92,7 @@
               title="Zugverlauf" aria-label="Zugverlauf"
               data-icon="ScrollText"
             ></button>
-            <button id="undo" title="Zug zurücknehmen" aria-label="Zug zurücknehmen" data-icon="Undo2">
+            <button id="undo" title="Zug zurücknehmen" data-icon="Undo2">
               <span>Zurück</span></button
             >
           </div>
@@ -101,7 +101,8 @@
       </aside>
       <aside id="study"></aside>
     </main>
-    <dialog>
+    <p id="announce" class="srOnly" aria-live="polite"></p>
+    <dialog aria-labelledby="title">
       <form method="dialog">
         <button title="Schließen" aria-label="Schließen" data-icon="X"></button>
       </form>
