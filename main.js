@@ -1109,7 +1109,8 @@ function respond() {
   delay = setTimeout(() => {
     const done = (m) => {
       // A hidden tab waits, so two tabs showing the same game do not both answer.
-      if ($("#welcome").open || (clock && !clock.running) || document.hidden) {
+      // The reply also waits while a player picks or sets up a new game.
+      if ($("#welcome").open || (dialog.open && $("#start")) || (clock && !clock.running) || document.hidden) {
         deferredReply = () => done(m);
         return;
       }
@@ -1575,7 +1576,11 @@ function setup() {
     },
   );
 }
-$("#new").onclick = () => picker.newGame();
+$("#new").onclick = () => {
+  // Once the game is over, the pending timer only shows the result dialog.
+  if (end()) clearTimeout(delay);
+  picker.newGame();
+};
 const designs = () =>
   modal(
     "Brett und Figuren",

@@ -11,6 +11,7 @@ import {
   recommend,
 } from "./tactics.js";
 import { arrows } from "./arrows.js";
+import { announce, keepFocus } from "./panel.js";
 import { lines } from "./narrator.js";
 
 const $ = (s) => document.querySelector(s);
@@ -320,9 +321,12 @@ export function junior({
     );
   }
   function paint(flip, selected) {
+    keepFocus(() => draw(flip, selected), "#repeat");
+  }
+  function draw(flip, selected) {
     const points = progress.stars.length;
     $("#top").innerHTML =
-      '<span class="schoolName">Hugos Lernreise</span><button id="leave" aria-label="Zur Partie">' + glyph("X") + '</button>';
+      '<span class="schoolName">Hugos Lernreise</span><button id="leave">Zur Partie</button>';
     $("#leave").onclick = () => close();
     $("#bottom").innerHTML =
       "<span>" +
@@ -345,9 +349,10 @@ export function junior({
     }
     panel.innerHTML = `<section class="panel juniorPanel">
     <div class="row"><button id="map" aria-label="Lernreise und Abenteuer" ${locked ? "disabled" : ""}>${glyph("Map")}</button><strong>${index < 30 ? stars(progress, Math.floor(index / 5)) : task.kind === "banana" ? "🍌".repeat(step + 1) : task.icon}</strong><button id="speak" aria-label="Hugos Stimme" aria-pressed="${prefs.kidsVoice && prefs.sound}">${prefs.kidsVoice && prefs.sound ? glyph("Volume2") : glyph("VolumeX")}</button></div>
-    <button id="repeat" aria-label="Noch einmal hören"><img src="./hugo.svg" alt="Hugo"><span>${lines[key]}</span></button>
-    <div class="kidActions"><button id="helpKid" aria-label="${won ? "Noch einmal" : "Hinweis"}" ${locked ? "disabled" : ""}>${won ? glyph("RotateCcw") : glyph("Lightbulb")}</button>
-    <button id="continue" aria-label="Weiter" ${locked ? "disabled" : ""} class="${won ? "won" : ""}">${glyph("ArrowRight")}</button></div></section>`;
+    <button id="repeat" aria-describedby="repeatHint"><img src="./hugo.svg" alt=""><span>${lines[key]}</span></button><span id="repeatHint" hidden>Noch einmal hören</span>
+    <div class="kidActions"><button id="helpKid" aria-label="${won ? "Noch einmal" : "Hinweis"}" ${locked ? "disabled" : ""} class="${won ? "again" : ""}">${won ? glyph("RotateCcw") : glyph("Lightbulb")}</button>
+    ${won ? `<button id="continue" aria-label="Weiter" class="won" ${locked ? "disabled" : ""}>${glyph("ArrowRight")}</button>` : `<button id="continue" class="skip" ${locked ? "disabled" : ""}>Überspringen</button>`}</div></section>`;
+    announce(lines[key]);
     $("#repeat").onclick = () => {
       if (!prefs.sound || !prefs.kidsVoice) return $("#speak").click();
       say(key);
@@ -379,6 +384,7 @@ export function junior({
     resetEffects();
     closed = true;
     clearTimeout(timeout);
+    announce("");
     voice.stop();
     document.body.classList.remove("learning", "junior");
     if (!silent) exit();

@@ -193,7 +193,6 @@ for (const mobile of [false, true]) {
     await p.reload();
     await p.waitForSelector(".kit");
     await click("#new");
-    await p.click("#guest");
     await p.selectOption("#mode", "two");
     await click("#start");
     await checkLongPress("[data-s=e2] .piece");
@@ -212,7 +211,6 @@ for (const mobile of [false, true]) {
     await p.waitForSelector("#board .animal");
     assert.equal(await p.locator("#board .animal").count(), 31);
     await click("#new");
-    await p.click("#guest");
     await click("#start");
     assert.equal(await p.locator("#board .gorilla").count(), 2);
     assert.equal(await p.locator("#board .snake").count(), 4);
@@ -293,7 +291,6 @@ for (const mobile of [false, true]) {
     await click("#designs");
     await click("#friends");
     await click("#new");
-    await p.click("#guest");
     await click("#start");
     await click("#explore");
     assert.equal(await p.locator(".focusGoal").count(), 4);

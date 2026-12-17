@@ -33,7 +33,6 @@ for (const mobile of [false, true]) {
     await p.goto(process.env.GAME_URL || "http://127.0.0.1:4191/");
     await p.click("#guest");
     await p.click("#new");
-    await p.click("#guest");
     await p.selectOption("#mode", "two");
     assert.ok(await p.isHidden("#playStyle"));
     await p.selectOption("#mode", "hunter");
@@ -49,7 +48,6 @@ for (const mobile of [false, true]) {
     assert.equal((await saved()).moves.at(-1), "Qxf7#");
     assert.match((await saved()).result, /Elo unverändert/);
     await p.click("#again");
-    await p.click("#guest");
     await p.selectOption("#mode", "sf");
     await p.fill("#strength input", "1250");
     await p.selectOption("#playStyle", "wild");

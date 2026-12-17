@@ -41,7 +41,6 @@ for (const engine of [webkit, chromium]) {
         for (const sq of move.match(/../g)) await click("[data-s=" + sq + "]");
     };
     await click("#new");
-    await p.click("#guest");
     await p.selectOption("#mode", "two");
     await p.selectOption("#matchCommentary", "tips");
     await click("#start");
@@ -51,7 +50,6 @@ for (const engine of [webkit, chromium]) {
     assert.doesNotMatch(await p.innerText("#advice"), /Springer oder Läufer/);
     assert.equal(await count(), 0);
     await click("#new");
-    await p.click("#guest");
     await click("#timed");
     await p.selectOption("#matchCommentary", "highlights");
     await click("#start");
@@ -63,7 +61,6 @@ for (const engine of [webkit, chromium]) {
     await turn("d8h4");
     await p.waitForFunction(() => window.commentary[0]?.currentTime > 0.1);
     await click("#again");
-    await p.click("#guest");
     await click("#learn");
     await p.selectOption("#matchCommentary", "both");
     await click("#start");

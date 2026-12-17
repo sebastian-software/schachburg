@@ -2,6 +2,7 @@ import { icon } from "./symbols.js";
 import { coachText, explainSquares } from "./coaching.js";
 import { Chess } from "chess.js";
 import { arrows } from "./arrows.js";
+import { announce, keepFocus } from "./panel.js";
 import {
   lessons,
   analyse,
@@ -87,6 +88,7 @@ export function school({
   }
   function close(silent = false) {
     cancel?.();
+    announce("");
     document.body.classList.remove("learning");
     if (silent !== true) exit();
   }
@@ -206,6 +208,9 @@ export function school({
     }
   }
   function paint(flip, selected) {
+    keepFocus(() => draw(flip, selected), "#pick, #classes");
+  }
+  function draw(flip, selected) {
     const back = button("leave", "Zur Partie");
     const topic = items === personal ? items[index]
       : items === lessons ? personal.find(c => c.line === items[index].line) : null;
@@ -221,6 +226,7 @@ export function school({
         button("classes", "Lieber üben") +
         "</section>";
       $("#classes").onclick = classes;
+      announce("Hugo prüft deine Züge");
       return;
     }
     const item = items[index],
@@ -309,7 +315,7 @@ export function school({
  <section class="panel teaching">
  <div class="row"><h2>${custom ? "Schach-Guide" : practice ? "Übungen" : "Partieanalyse"}</h2>${custom ? "" : practice ? "<strong>★ " + solved.size + " / " + items.length + "</strong>" : '<button id="switch">' + colors[side] + icon("ArrowLeftRight") + "</button>"}</div>
  <select aria-label="${practice ? "Übung" : "Partiezug"}" id="pick">${choices}</select>
- <div class="speech"><img src="./hugo.svg" alt="Hugo"><p aria-live="polite"></p><button class="readMore" aria-label="Hugos Erklärung öffnen">${icon("ChevronRight")}</button></div>
+ <div class="speech"><img src="./hugo.svg" alt="Hugo"><p></p><button class="readMore" aria-label="Hugos Erklärung öffnen">${icon("ChevronRight")}</button></div>
  <div class="pair">${controls}</div>
  </section>
  <section class="panel path">
@@ -342,6 +348,7 @@ export function school({
  ${item.trap ? button("otherSide", item.failure ? "Angreifen" : "Abwehren") : custom ? button("classes", "Zu den Übungen") : ""}
  ${practice ? (moves.length ? button("review", "Partie besprechen") : "") : button("classes", "Zu den Übungen")}`;
     explainSquares($(".speech p"), feedback + text, !selected && show);
+    announce($(".speech p").textContent);
     $("#pick").onchange = (e) => select(+e.target.value);
     $("#earlier").onclick = () => select(index - 1);
     $("#later").onclick = () => select(index + 1);

@@ -33,7 +33,6 @@ for (const engine of [webkit, chromium]) {
       await click("[data-s=" + to + "]");
     };
     await click("#new");
-    await p.click("#guest");
     await p.selectOption("#mode", "two");
     await click("#timed");
     await p.selectOption("#timeControl", "3+2");
@@ -98,13 +97,11 @@ for (const engine of [webkit, chromium]) {
     assert.equal(await p.innerText("#clockBlack strong"), "00:00");
     assert.equal(await p.locator(".clockFace.running").count(), 0);
     await click("#new");
-    await p.click("#guest");
     await click("#learn");
     await click("#start");
     await p.waitForSelector("#lesson");
     assert.equal(await p.isVisible("#clock"), false);
     await click("#new");
-    await p.click("#guest");
     await click("#timed");
     await p.selectOption("#timeControl", "1+0");
     await click("#start");
@@ -116,7 +113,6 @@ for (const engine of [webkit, chromium]) {
     await p.waitForSelector("#pick");
     await click("#leave");
     await click("#new");
-    await p.click("#guest");
     await p.selectOption("#mode", "easy");
     await click("#start");
     await move("e2", "e4");
