@@ -97,24 +97,45 @@ async function fill(cache, urls, load = true) {
 // Each cache remembers the packs the family stored for offline use, so an
 // update keeps them complete even when a pack gains or changes files.
 const meta = new URL("offline-packs.json", scope).href;
-async function wanted(cache) {
+async function wanted(cache, old = false) {
   const response = await cache.match(meta);
-  if (response) return response.json().catch(() => []);
+  const have = await stored(cache);
   // Workers from before optional packs stored every file.
-  return (await cache.keys()).length ? [...optional.keys()] : [];
+  if (!response && old && have.size) return [...optional.keys()];
+  const packs = response ? await response.json().catch(() => []) : [];
+  // A pack completed through first use counts as stored, too.
+  for (const [pack, { urls }] of optional)
+    if (urls.every((url) => have.has(url))) packs.push(pack);
+  return packs;
 }
-async function remember(cache, packs) {
-  const known = [...new Set(packs)].filter((pack) => optional.has(pack));
-  await cache.put(meta, new Response(JSON.stringify(known)));
-  return known.flatMap((pack) => optional.get(pack).urls);
+// Serialize changes so concurrent pack downloads do not lose each other.
+let saving = Promise.resolve();
+function remember(cache, packs) {
+  saving = saving
+    .catch(() => {})
+    .then(async () => {
+      const response = await cache.match(meta);
+      const list = response ? await response.json().catch(() => []) : [];
+      const known = [...new Set([...list, ...packs])].filter((pack) =>
+        optional.has(pack),
+      );
+      await cache.put(meta, new Response(JSON.stringify(known)));
+    });
+  return saving;
 }
+const urlsOf = (packs) =>
+  [...new Set(packs)].flatMap((pack) => optional.get(pack)?.urls ?? []);
 async function install() {
   const cache = await caches.open(name);
-  const keep = (await Promise.all((await previous()).map(wanted))).flat();
-  const urls = await remember(cache, keep);
-  await fill(cache, [...core, ...urls]);
-  // Carry over unchanged files that were cached on first use.
+  const sources = await previous();
+  const keep = (await Promise.all(sources.map((c) => wanted(c, true)))).flat();
+  await remember(cache, keep);
+  await fill(cache, core);
+  // Carry over unchanged optional files, then complete stored packs as far as
+  // possible. The offline check finishes them later, so a full device or a
+  // flaky connection never blocks an update of the core package.
   await fill(cache, lazy, false);
+  await fill(cache, urlsOf(keep)).catch(() => {});
 }
 async function status() {
   const have = await stored(await caches.open(name));
@@ -146,8 +167,9 @@ self.addEventListener("activate", (event) =>
       // one was waiting.
       try {
         const cache = await caches.open(name);
-        const sources = [cache, ...(await previous())];
-        await remember(cache, (await Promise.all(sources.map(wanted))).flat());
+        const sources = await previous();
+        const keep = await Promise.all(sources.map((c) => wanted(c, true)));
+        await remember(cache, keep.flat());
         await fill(cache, lazy, false);
       } catch {}
       for (const key of await caches.keys()) {
@@ -172,9 +194,7 @@ self.addEventListener("message", (event) => {
           ),
         );
         // Complete stored packs afterwards, e.g. files new in this version.
-        await fill(cache, await remember(cache, await wanted(cache))).catch(
-          () => {},
-        );
+        await fill(cache, urlsOf(await wanted(cache))).catch(() => {});
       }),
     );
   if (event.data === "offline-packs") event.waitUntil(status().then(reply));
@@ -184,8 +204,8 @@ self.addEventListener("message", (event) => {
       caches
         .open(name)
         .then(async (cache) => {
-          await remember(cache, [...(await wanted(cache)), event.data.pack]);
           await fill(cache, pack.urls);
+          await remember(cache, [event.data.pack]);
         })
         .then(
           () => true,
