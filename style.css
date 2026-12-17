@@ -170,10 +170,22 @@ button:not(:disabled):hover {
 button:not(:disabled):active {
   translate: 0 1px;
 }
-button:focus-visible,
-select:focus-visible {
-  outline: 3px solid #70eeff;
+/* Two tones keep focus visible on light squares and on the dark interface.
+   The ring wins over component shadows such as `box-shadow: none`. */
+:is(button, select, input, textarea, a, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 3px solid #0b1f3a;
+  box-shadow: 0 0 0 6px #70eeff !important;
   z-index: 5;
+}
+.srOnly {
+  position: absolute;
+  inset: 0 auto auto 0;
+  margin: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 nav {
   gap: 12px;
@@ -284,6 +296,8 @@ main {
 }
 #board button {
   position: relative;
+  /* Safari keeps the rows square when squares are updated in place. */
+  aspect-ratio: 1;
   background: var(--light);
   color: var(--dark);
   border-radius: 0;
@@ -303,8 +317,16 @@ main {
   height: 100%;
   padding-right: 2px;
   color: #fff9dc;
-  text-shadow: 0 1px 2px #241423, 0 0 4px #271426;
   font: 900 clamp(11px, 3.9cqw, 20px)/1 Nunito, sans-serif;
+}
+/* A dark chip keeps the coordinates readable on every frame. */
+#board small::before {
+  content: attr(data-c);
+  min-width: 1.2em;
+  padding: 0.12em 0.2em;
+  border-radius: 0.4em;
+  background: #23142cd9;
+  text-align: center;
 }
 #board .file {
   inset: 100% auto auto 0;
@@ -1880,3 +1902,47 @@ form button { min-width: 44px; }
 #opponentOptions label { flex: 1; min-width: 0; }
 #opponentOptions select { padding-inline: 8px; }
 #huntInfo { color: var(--gold); line-height: 1.35; }
+
+/* Keyboard focus on squares keeps their own state markings. */
+#board button:focus-visible {
+  outline: 3px solid #0b1f3a;
+  box-shadow: 0 0 0 6px #70eeff !important;
+}
+#board .last:focus-visible {
+  box-shadow: 0 0 0 6px #70eeff, inset 0 0 0 60px #ffed437a !important;
+}
+#board :is(.suggest, .selected):focus-visible {
+  box-shadow: 0 0 0 6px #70eeff, inset 0 0 0 4px #299c81 !important;
+}
+#board .focusGoal:focus-visible {
+  box-shadow: 0 0 0 6px #70eeff, inset 0 0 0 4px #ffd134, inset 0 0 24px #fff587cc !important;
+}
+#board .testing:focus-visible {
+  box-shadow: 0 0 0 6px #70eeff, inset 0 0 0 4px #20fff4, inset 0 0 20px #1ce3e2 !important;
+}
+#board .patternGoal:focus-visible {
+  box-shadow: 0 0 0 6px #70eeff, inset 0 0 0 3px #167263, inset 0 0 0 5px #8fffea !important;
+}
+/* High contrast keeps the board's own colors and adds system colors for states. */
+@media (forced-colors: active) {
+  #board {
+    forced-color-adjust: none;
+    outline: 2px solid CanvasText;
+  }
+  #board small {
+    forced-color-adjust: auto;
+  }
+  #board small::before {
+    background: Canvas;
+    color: CanvasText;
+  }
+  #board :is(.selected, .suggest, .testing, .focusGoal, .patternGoal) {
+    outline: 4px solid Highlight;
+    outline-offset: -4px;
+  }
+  #board button:focus-visible {
+    outline: 4px solid Highlight;
+    outline-offset: 0;
+    box-shadow: 0 0 0 7px Canvas !important;
+  }
+}
