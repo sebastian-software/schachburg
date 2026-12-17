@@ -221,13 +221,19 @@ try {
     await route.abort();
   });
   await b.context().setOffline(false);
-  // Bo was in use. The app falls back to the guest and closes open dialogs.
-  await b.waitForFunction(() => {
-    dispatchEvent(new Event("online"));
-    return JSON.parse(localStorage["schachburg.family.v1"]).cloud.active === null;
-  }, null, { polling: 500 });
-  assert.ok(!lose);
-  assert.equal(await b.locator("dialog[open]").count(), 0);
+  await b.click("#profiles");
+  while (lose) {
+    await b.evaluate(() => dispatchEvent(new Event("online")));
+    await b.waitForTimeout(300);
+  }
+  // Bo was in use. The app falls back to the guest and says why.
+  const gone = '#state:has-text("nicht mehr in der Familie")';
+  await b.waitForSelector('#state:has-text("nicht erreichbar"), ' + gone);
+  if (!(await b.isVisible(gone))) {
+    await b.evaluate(() => dispatchEvent(new Event("online")));
+    await b.waitForSelector(gone);
+  }
+  await close(b);
   await b.click("#profiles");
   assert.match(await b.innerText("#state"), /„Bo“ ist nicht in der Familie/);
   assert.match(await b.innerText("#family"), /Anna/);

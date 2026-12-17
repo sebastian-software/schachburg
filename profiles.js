@@ -370,7 +370,7 @@ function sync() {
         store();
         // Another device deleted the profile in use. Switch to the guest before
         // the next batch, so nothing stores its game as the guest's.
-        if (current().id !== before) updateView();
+        if (g.events.length && current().id !== before) updateView();
       } while (g.events.length);
       status = "Abgeglichen";
       failed = false;
