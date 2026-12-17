@@ -42,7 +42,7 @@ Nach `npm run build` auf dem Mac die Datei „Schachburg.command“ doppelklicke
 
 ## Veröffentlichung
 
-Bei jedem Push auf `main` führt die [Pages-Pipeline](../.github/workflows/pages.yml) die vier Unit-Tests aus dem ersten Durchlauf aus. Dazu kommen Typprüfung und Tests des Familienservers sowie ein Test des gebündelten Bunny-Skripts. Danach baut sie die Seite und veröffentlicht den Inhalt von `dist` auf GitHub Pages. Ändern sich Dateien unter `backend/`, `package.json` oder `package-lock.json`, veröffentlicht die [Bunny-Pipeline](../.github/workflows/bunny.yml) nach denselben Backend-Tests auch die API. Die Browsertests laufen dort nicht.
+Bei jedem Push auf `main` führt die [Pages-Pipeline](../.github/workflows/pages.yml) die vier Unit-Tests aus dem ersten Durchlauf aus. Dazu kommen Typprüfung und Tests des Familienservers sowie ein Test des gebündelten Bunny-Skripts. Danach baut sie die Seite und veröffentlicht den Inhalt von `dist` auf GitHub Pages. Ändern sich Dateien unter `backend/`, `package.json`, `package-lock.json` oder die Pipeline selbst, veröffentlicht die [Bunny-Pipeline](../.github/workflows/bunny.yml) nach denselben Backend-Tests auch die API. Die Browsertests laufen dort nicht.
 
 ## Ein Kapitel ergänzen
 
@@ -94,7 +94,7 @@ Die fünf Aufnahmen der eigenen Komposition lassen sich mit Playwright, Chromium
 | Änderung | Passende Prüfung |
 | --- | --- |
 | Gegnerstärke oder Elo | [levels.test.mjs](../levels.test.mjs), [rating.test.mjs](../rating.test.mjs) mit Elo-Verlauf, Trainingshilfe und Rücknahme ausprobieren |
-| Spielstil und Mattjäger | [attack.test.mjs](../attack.test.mjs) für Angriff, Wild, Gambitantworten und ungewertetes Mattjäger-Training |
+| Spielstil und Mattjäger | [analysis.test.js](../analysis.test.js) für die Zugwahl von Angriff und Wild, [attack.test.mjs](../attack.test.mjs) für Gambitantworten im Browser und das ungewertete Mattjäger-Training |
 | Uhr und Ergebnisse | [chess-clock.test.js](../chess-clock.test.js), [clock.test.mjs](../clock.test.mjs), beide Farben und Zeitablauf prüfen |
 | Figuren und Layout | [looks.test.mjs](../looks.test.mjs), [mobile.test.mjs](../mobile.test.mjs), [history.test.mjs](../history.test.mjs) für lange Zuglisten auf Desktopgrößen, hell und dunkel, gedrehtes Brett, kleine Höhe und reduzierte Bewegung prüfen |
 | Grundablauf | [test.mjs](../test.mjs) für Tipp, Brettdrehung, Rücknahme, Besprechung und Schule, [welcome.test.mjs](../welcome.test.mjs) für Spielerauswahl und Profilwechsel |

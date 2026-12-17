@@ -8,7 +8,7 @@ Für [neue Issues](https://github.com/sebastian-software/schachburg/issues/new/c
 
 ## Änderungen vorbereiten
 
-Wie du die App lokal baust, testest und um Übungen, Sprachaufnahmen oder Figuren erweiterst, steht in [Änderungen entwickeln und prüfen](docs/entwicklung.md). Einen Überblick über Ziele, Architektur und Entscheidungen gibt die [Projektdokumentation](docs/README.md).
+Wie du die App lokal baust, testest und um Übungen oder Sprachaufnahmen erweiterst, steht in [Änderungen entwickeln und prüfen](docs/entwicklung.md). Einen Überblick über Ziele, Architektur und Entscheidungen gibt die [Projektdokumentation](docs/README.md).
 
 - Kleine, fokussierte Pull Requests gegen `main` lassen sich am besten prüfen.
 - Dokumentation und Oberfläche sind auf Deutsch. Commit-Nachrichten und Pull Requests schreiben wir auf Englisch.
