@@ -70,9 +70,17 @@ export function keepGame(state) {
     storageIssue = true;
   }
 }
+// Another tab may have written since its storage event reached us. Build on its state,
+// so no tab reuses a sequence number or drops queued events and stars.
+let adopt = () => {};
+function latest() {
+  const stored = localStorage.getItem(key);
+  if (stored && stored !== JSON.stringify(data)) adopt(stored, true);
+}
 export function record(event) {
-  const g = group();
   event.id = event.id ?? current().id;
+  latest();
+  const g = group();
   change(g.profiles, event);
   if (data.cloud) {
     g.events.push({ ...event, seq: ++g.seq });
@@ -81,6 +89,7 @@ export function record(event) {
   store();
 }
 export function rememberPrefs(prefs) {
+  latest();
   for (const k of Object.keys(defaults)) {
     if ((current()[k] ?? defaults[k]) === prefs[k]) continue;
     if (current().id) record({ kind: "edit", key: k, value: prefs[k] });
@@ -91,6 +100,7 @@ export function rememberPrefs(prefs) {
   }
 }
 export function solve(lesson) {
+  latest();
   if (current().stars.includes(lesson)) return;
   if (current().id) record({ kind: "star", lesson });
   else {
@@ -449,23 +459,33 @@ export function profiles({ modal, activate, apply, showRating }) {
     else if ($("#state") && data.cloud) $("#state").textContent = message();
   };
   $("#profiles").onclick = menu;
-  // Other tabs must not continue writing with a stale sequence or a revoked session.
-  window.addEventListener("storage", (event) => {
-    if (
-      event.key !== key ||
-      !event.newValue ||
-      event.newValue !== localStorage.getItem(key)
-    )
+  adopt = (stored, writing) => {
+    let incoming;
+    try {
+      incoming = JSON.parse(stored);
+    } catch {
       return;
-    const incoming = JSON.parse(event.newValue);
-    if (JSON.stringify(data) === event.newValue) return;
+    }
     const previous = current().id;
     const changedDevice = data.cloud?.device !== incoming.cloud?.device;
+    const active = (incoming.cloud || incoming.local)?.active ?? null;
+    // Switching players in the middle of a write would credit the wrong profile.
+    if (writing && (changedDevice || active !== (previous ?? null))) return;
     Object.assign(data, incoming);
     if (changedDevice || current().id !== previous) {
       dialog.close();
       activate();
     } else updateView();
+  };
+  // Other tabs must not continue writing with a stale sequence or a revoked session.
+  window.addEventListener("storage", (event) => {
+    if (
+      event.key === key &&
+      event.newValue &&
+      event.newValue === localStorage.getItem(key) &&
+      event.newValue !== JSON.stringify(data)
+    )
+      adopt(event.newValue);
   });
   window.addEventListener("online", sync);
   let hidden = 0;

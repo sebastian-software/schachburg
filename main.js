@@ -83,6 +83,7 @@ import { mission, preview } from "./discover.js";
 
 import {
   current,
+  gameKey,
   localGame,
   keepGame,
   profilePrefs,
@@ -405,36 +406,37 @@ const levelName = () =>
   ({ easy: "Einsteiger", medium: "Fortgeschritten", hunter: "Mattjäger", two: "Zu zweit" })[
     prefs.level
   ] || strengthLabel(prefs.level);
+const snapshot = () => ({
+  clock: clock?.snapshot(),
+  journey,
+  moves: game.history(),
+  recent,
+  learned,
+  logged,
+  reviewed,
+  guestElo: guestRating.elo,
+  guestHistory: guestRating.eloHistory,
+  prefs: {
+    tutor: prefs.tutor,
+    timeControl: prefs.timeControl,
+    kidsVoice: prefs.kidsVoice,
+    narrate: prefs.narrate,
+    commentate: prefs.commentate,
+    nativeMusic: prefs.nativeMusic,
+    music: prefs.music,
+    scene: prefs.scene,
+    cheers: prefs.cheers,
+    mode: prefs.mode,
+    level: prefs.level,
+    playStyle: prefs.playStyle,
+    human: prefs.human,
+    flip: prefs.flip,
+  },
+  training,
+  result,
+});
 function save() {
-  keepGame({
-    clock: clock?.snapshot(),
-    journey,
-    moves: game.history(),
-    recent,
-    learned,
-    logged,
-    reviewed,
-    guestElo: guestRating.elo,
-    guestHistory: guestRating.eloHistory,
-    prefs: {
-      tutor: prefs.tutor,
-      timeControl: prefs.timeControl,
-      kidsVoice: prefs.kidsVoice,
-      narrate: prefs.narrate,
-      commentate: prefs.commentate,
-      nativeMusic: prefs.nativeMusic,
-      music: prefs.music,
-      scene: prefs.scene,
-      cheers: prefs.cheers,
-      mode: prefs.mode,
-      level: prefs.level,
-      playStyle: prefs.playStyle,
-      human: prefs.human,
-      flip: prefs.flip,
-    },
-    training,
-    result,
-  });
+  keepGame(snapshot());
   rememberPrefs(prefs);
 }
 function finish() {
@@ -723,8 +725,12 @@ function draw() {
   $("#hint").lastChild.textContent = tip ? "Tipp ausblenden" : "Tipp zeigen";
 }
 function render() {
-  badge();
   save();
+  paint();
+}
+// Showing state never stores it: idle tabs would overwrite newer progress from other tabs.
+function paint() {
+  badge();
   document.body.dataset.theme = prefs.theme;
   document.body.dataset.pieces = prefs.pieces;
   document.body.dataset.fx = prefs.effects ? "on" : "off";
@@ -1625,22 +1631,35 @@ const family = profiles({
   showRating,
   activate() {
     picker?.refresh();
-    clear();
-    drag = null;
-    if (study) {
-      study.close(true);
-      study = null;
-    }
-    restore();
-    render();
-    respond();
+    load();
   },
   apply() {
     picker?.refresh();
     Object.assign(prefs, profilePrefs(), { tutor: !clock });
     if (!exploring()) plan = null;
-    if (!study && !drag) render();
+    if (!study && !drag) paint();
   },
+});
+function load() {
+  clear();
+  drag = null;
+  if (study) {
+    study.close(true);
+    study = null;
+  }
+  restore();
+  paint();
+  respond();
+}
+// Another tab saved this player's game, stars or guest Elo: show that instead of keeping a stale copy.
+window.addEventListener("storage", (e) => {
+  if (
+    e.storageArea === localStorage &&
+    e.key === gameKey() &&
+    e.newValue === localStorage.getItem(e.key) &&
+    e.newValue !== JSON.stringify(snapshot())
+  )
+    load();
 });
 picker = welcome({ ...family, current, pause: pauseClock, resume: syncClock, setup });
 render();
