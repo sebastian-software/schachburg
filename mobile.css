@@ -867,6 +867,17 @@
   }
   body:not(.learning) #arena #top { border-radius: 12px 0 0 12px; }
   body:not(.learning) #arena #bottom { border-radius: 0 12px 12px 0; }
+  /* Large system text: each player gets a full row, yours below the board.
+     Shorter phones keep the shared row so Hugo stays on screen. */
+  @media (min-height: 601px) {
+    @container (max-width: 15rem) {
+      body:not(.learning) #arena :is(#top, #bottom) {
+        grid-column: 1 / -1;
+        border-radius: 12px;
+      }
+      body:not(.learning) #arena #bottom { grid-row: 3; }
+    }
+  }
   .player :is(.avatar, .level, .myElo) { grid-row: 1 / 3; }
   .player :is(.level, .myElo) { grid-column: 3; }
   .player .playerName { grid-column: 2; align-self: end; white-space: nowrap; text-overflow: ellipsis; }

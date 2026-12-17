@@ -1305,7 +1305,7 @@ function takeBack() {
     clock?.undo();
   }
   render();
-  $("#coach").scrollTop = 0;
+  revealTraining();
 }
 $("#sound").onclick = () => {
   prefs.sound = !prefs.sound;
@@ -1364,8 +1364,17 @@ function showHint() {
         why,
     };
     draw();
-    $("#coach").scrollTop = 0;
+    revealTraining();
   });
+}
+// With large text Hugo's panel scrolls: keep the new training label in view.
+function revealTraining() {
+  const coach = $("#coach").getBoundingClientRect();
+  const label = $("#training").getBoundingClientRect();
+  if (!label.height) return;
+  if (label.top < coach.top) $("#coach").scrollTop -= coach.top - label.top;
+  else if (label.bottom > coach.bottom)
+    $("#coach").scrollTop += label.bottom - coach.bottom;
 }
 function modal(title, html, bind) {
   pauseClock();
