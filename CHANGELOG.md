@@ -5,7 +5,7 @@ Die Schachburg hat keine Versionsnummern. Jeder Stand auf `main` wird auf GitHub
 ## 2026-12-18 · Offline-Pakete (`b76b08c`)
 
 - Neue Installationen speichern beim ersten Besuch nur das Kernpaket mit 4,5 MB. Hugos Stimme in der Schachschule und die Musik über den Geräteplayer kommen beim ersten Gebrauch oder über „Für offline laden“ unter dem Zahnrad dazu. Wer offline üben will, lädt beides vorher.
-- Bestehende Installationen behalten beim Update alles, was schon offline gespeichert ist.
+- Bestehende Installationen behalten beim Update die schon gespeicherte Schulstimme und Musik.
 
 ## 2026-12-17 · Spielstile und Mattjäger (`6509626`)
 
