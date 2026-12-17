@@ -621,6 +621,18 @@ board.addEventListener("keydown", (e) => {
   e.preventDefault();
   board.children[next].focus();
 });
+// Lessons and Hugo mark squares after drawing. Their names say so too.
+const marks = {
+  fruit: "Banane",
+  beacon: "Hinweis",
+  patternGoal: "Ziel",
+  coachSquare: "Hugo zeigt hierhin",
+};
+function labelMarks() {
+  for (const [mark, text] of Object.entries(marks))
+    for (const square of board.querySelectorAll("." + mark))
+      square.setAttribute("aria-label", square.getAttribute("aria-label") + ", " + text);
+}
 function draw() {
   const game = view();
   const last = game.history({ verbose: true }).at(-1),
@@ -688,6 +700,7 @@ function draw() {
     react(board.querySelector('[data-s="' + selected + '"] .piece'));
   if (study) {
     study.paint(prefs.flip, selected);
+    labelMarks();
     if (!study.tap) readCoach($(".speech p")?.textContent);
     return;
   }
@@ -699,6 +712,7 @@ function draw() {
   else if (tip && (!selected || selected === tip.from))
     arrows([tip.from + tip.to], prefs.flip);
   explainSquares($("#advice"), coach(task), prefs.tutor && !selected && !plan);
+  labelMarks();
   announceAdvice();
   $("#training").hidden = !(exploring() && !end());
   $("#training").textContent = plan

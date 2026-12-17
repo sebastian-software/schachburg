@@ -170,10 +170,11 @@ button:not(:disabled):hover {
 button:not(:disabled):active {
   translate: 0 1px;
 }
-/* Two tones keep focus visible on light squares and on the dark interface. */
+/* Two tones keep focus visible on light squares and on the dark interface.
+   The ring wins over component shadows such as `box-shadow: none`. */
 :is(button, select, input, textarea, a, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
   outline: 3px solid #0b1f3a;
-  box-shadow: 0 0 0 6px #70eeff;
+  box-shadow: 0 0 0 6px #70eeff !important;
   z-index: 5;
 }
 .srOnly {
@@ -1905,22 +1906,22 @@ form button { min-width: 44px; }
 /* Keyboard focus on squares keeps their own state markings. */
 #board button:focus-visible {
   outline: 3px solid #0b1f3a;
-  box-shadow: 0 0 0 6px #70eeff;
+  box-shadow: 0 0 0 6px #70eeff !important;
 }
 #board .last:focus-visible {
-  box-shadow: 0 0 0 6px #70eeff, inset 0 0 0 60px #ffed437a;
+  box-shadow: 0 0 0 6px #70eeff, inset 0 0 0 60px #ffed437a !important;
 }
 #board :is(.suggest, .selected):focus-visible {
-  box-shadow: 0 0 0 6px #70eeff, inset 0 0 0 4px #299c81;
+  box-shadow: 0 0 0 6px #70eeff, inset 0 0 0 4px #299c81 !important;
 }
 #board .focusGoal:focus-visible {
-  box-shadow: 0 0 0 6px #70eeff, inset 0 0 0 4px #ffd134, inset 0 0 24px #fff587cc;
+  box-shadow: 0 0 0 6px #70eeff, inset 0 0 0 4px #ffd134, inset 0 0 24px #fff587cc !important;
 }
 #board .testing:focus-visible {
-  box-shadow: 0 0 0 6px #70eeff, inset 0 0 0 4px #20fff4, inset 0 0 20px #1ce3e2;
+  box-shadow: 0 0 0 6px #70eeff, inset 0 0 0 4px #20fff4, inset 0 0 20px #1ce3e2 !important;
 }
 #board .patternGoal:focus-visible {
-  box-shadow: 0 0 0 6px #70eeff, inset 0 0 0 3px #167263, inset 0 0 0 5px #8fffea;
+  box-shadow: 0 0 0 6px #70eeff, inset 0 0 0 3px #167263, inset 0 0 0 5px #8fffea !important;
 }
 /* High contrast keeps the board's own colors and adds system colors for states. */
 @media (forced-colors: active) {
@@ -1942,6 +1943,6 @@ form button { min-width: 44px; }
   #board button:focus-visible {
     outline: 4px solid Highlight;
     outline-offset: 0;
-    box-shadow: 0 0 0 7px Canvas;
+    box-shadow: 0 0 0 7px Canvas !important;
   }
 }
