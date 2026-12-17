@@ -10,7 +10,7 @@ import {
   mark,
   recommend,
 } from "./tactics.js";
-import { arrows } from "./school.js";
+import { arrows } from "./arrows.js";
 import { lines } from "./narrator.js";
 
 const $ = (s) => document.querySelector(s);

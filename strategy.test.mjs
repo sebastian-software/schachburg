@@ -23,6 +23,7 @@ for (const engine of [webkit, chromium]) {
     await p.context().setOffline(true);
     p.setDefaultTimeout(7500);
     await tap("#school");
+    await p.waitForSelector("#leave");
     assert.ok(await p.evaluate(() => ["#frame","#personal","#why","#leave"].every(s => {
       const r = document.querySelector(s).getBoundingClientRect();
       return r.top >= 0 && r.bottom <= innerHeight;
