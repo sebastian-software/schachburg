@@ -43,6 +43,21 @@ for (const engine of [webkit, chromium]) {
     await a.waitForTimeout(300);
     assert.deepEqual((await stored(a, "schachburg.game.guest")).moves, ["e4"]);
     assert.equal((await stored(a, family)).guest.sound, !defaults.sound);
+
+    // A click must neither be lost nor revert what another tab stored a moment earlier.
+    await a.evaluate(() => {
+      const k = "schachburg.family.v1";
+      const data = JSON.parse(localStorage.getItem(k));
+      data.guest.effects = false;
+      data.guest.stars.push(0);
+      localStorage.setItem(k, JSON.stringify(data));
+    });
+    await a.click("#sound");
+    await a.waitForFunction(() => document.body.dataset.fx === "off");
+    const { guest } = await stored(a, family);
+    assert.equal(guest.sound, defaults.sound);
+    assert.equal(guest.effects, false);
+    assert.deepEqual(guest.stars, [0]);
     await context.close();
 
     // A tab that has not yet seen another tab's queued event must not reuse its number.
@@ -85,6 +100,18 @@ for (const engine of [webkit, chromium]) {
     assert.equal(cloud.seq, 2);
     assert.deepEqual(cloud.profiles[0].stars, [0]);
     assert.equal(cloud.profiles[0].name, "Anna");
+
+    // Once another tab disconnected, this tab must not bring back the old connection.
+    await c.evaluate(() => {
+      const k = "schachburg.family.v1";
+      const data = JSON.parse(localStorage.getItem(k));
+      data.cloud = null;
+      localStorage.setItem(k, JSON.stringify(data));
+    });
+    await c.click("#sound");
+    await c.waitForFunction(() => document.querySelector("#profiles b").textContent === "Profile");
+    assert.equal((await stored(c, family)).cloud, null);
+    assert.ok(await stored(c, "schachburg.game." + p.id));
     await context.close();
     console.log(engine.name(), "tabs keep newer games and queued events OK");
   } finally {

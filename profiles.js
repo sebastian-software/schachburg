@@ -31,10 +31,13 @@ const group = () => data.cloud || data.local;
 export const current = () =>
   group().profiles.find((p) => p.id === group().active) || data.guest;
 export const gameKey = () => "schachburg.game." + (current().id || "guest");
+// The values the game last took over. rememberPrefs() stores only what differs from them,
+// so it never reverts a newer value that another tab stored meanwhile.
+let shown = {};
 export const profilePrefs = () =>
-  Object.fromEntries(
+  (shown = Object.fromEntries(
     Object.keys(defaults).map((k) => [k, current()[k] ?? defaults[k]]),
-  );
+  ));
 let timer,
   running,
   status = "",
@@ -63,9 +66,9 @@ if (!read(key, null)) {
 export function localGame() {
   return read(gameKey(), {});
 }
-export function keepGame(state) {
+export function keepGame(state, k = gameKey()) {
   try {
-    localStorage.setItem(gameKey(), JSON.stringify(state));
+    localStorage.setItem(k, JSON.stringify(state));
   } catch {
     storageIssue = true;
   }
@@ -74,13 +77,21 @@ export function keepGame(state) {
 // so no tab reuses a sequence number or drops queued events and stars.
 let adopt = () => {};
 function latest() {
-  const stored = localStorage.getItem(key);
+  let stored;
+  try {
+    stored = localStorage.getItem(key);
+  } catch {
+    return;
+  }
   if (stored && stored !== JSON.stringify(data)) adopt(stored, true);
 }
 export function record(event) {
   event.id = event.id ?? current().id;
   latest();
   const g = group();
+  // Another tab disconnected or replaced the family this change belonged to.
+  if (event.kind !== "add" && !g.profiles.some((p) => p.id === event.id))
+    return;
   change(g.profiles, event);
   if (data.cloud) {
     g.events.push({ ...event, seq: ++g.seq });
@@ -89,10 +100,14 @@ export function record(event) {
   store();
 }
 export function rememberPrefs(prefs) {
+  const id = current().id;
   latest();
+  if (current().id !== id) return;
   for (const k of Object.keys(defaults)) {
-    if ((current()[k] ?? defaults[k]) === prefs[k]) continue;
-    if (current().id) record({ kind: "edit", key: k, value: prefs[k] });
+    if (prefs[k] === shown[k] || (current()[k] ?? defaults[k]) === prefs[k])
+      continue;
+    shown[k] = prefs[k];
+    if (id) record({ kind: "edit", key: k, value: prefs[k] });
     else {
       data.guest[k] = prefs[k];
       store();
@@ -100,9 +115,11 @@ export function rememberPrefs(prefs) {
   }
 }
 export function solve(lesson) {
+  const id = current().id;
   latest();
-  if (current().stars.includes(lesson)) return;
-  if (current().id) record({ kind: "star", lesson });
+  const p = id ? group().profiles.find((x) => x.id === id) : data.guest;
+  if (!p || p.stars.includes(lesson)) return;
+  if (id) record({ kind: "star", lesson, id });
   else {
     data.guest.stars.push(lesson);
     store();
@@ -219,6 +236,7 @@ function sync() {
 export function profiles({ modal, activate, apply, showRating }) {
   const dialog = $("dialog");
   function choose(id) {
+    latest();
     group().active = id;
     store();
     dialog.close();
@@ -468,14 +486,17 @@ export function profiles({ modal, activate, apply, showRating }) {
     }
     const previous = current().id;
     const changedDevice = data.cloud?.device !== incoming.cloud?.device;
-    const active = (incoming.cloud || incoming.local)?.active ?? null;
-    // Switching players in the middle of a write would credit the wrong profile.
-    if (writing && (changedDevice || active !== (previous ?? null))) return;
     Object.assign(data, incoming);
-    if (changedDevice || current().id !== previous) {
-      dialog.close();
-      activate();
-    } else updateView();
+    const refresh =
+      changedDevice || current().id !== previous
+        ? () => {
+            dialog.close();
+            activate();
+          }
+        : updateView;
+    // A write in progress finishes for the player it started with; the game follows afterwards.
+    if (writing) setTimeout(refresh);
+    else refresh();
   };
   // Other tabs must not continue writing with a stale sequence or a revoked session.
   window.addEventListener("storage", (event) => {

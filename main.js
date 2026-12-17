@@ -231,7 +231,7 @@ const audio = gameAudio(musicStatus),
   tone = audio.tone;
 const game = new Chess();
 let clock, ticker, deferredReply;
-let prefs, training, result, guestRating, recent, reviewed, logged, learned, journey, lastRead;
+let stateKey, prefs, training, result, guestRating, recent, reviewed, logged, learned, journey, lastRead;
 const matchVoice = matchSpeech(voice);
 const playedComments = new Map();
 function speakComment(kind, final = false) {
@@ -347,6 +347,7 @@ function restore() {
   voice.stop();
   matchVoice.reset();
   lastRead = null;
+  stateKey = gameKey();
   const saved = localGame();
   journey = saved.journey ?? { stars: [], retry: [] };
   recent = topics(saved.recent);
@@ -436,7 +437,8 @@ const snapshot = () => ({
   result,
 });
 function save() {
-  keepGame(snapshot());
+  // Until a profile switch from another tab is shown, the game stays with its own player.
+  keepGame(snapshot(), stateKey);
   rememberPrefs(prefs);
 }
 function finish() {
@@ -1031,7 +1033,8 @@ function respond() {
   busy = true;
   delay = setTimeout(() => {
     const done = (m) => {
-      if ($("#welcome").open || (clock && !clock.running)) {
+      // A hidden tab waits, so two tabs showing the same game do not both answer.
+      if ($("#welcome").open || (clock && !clock.running) || document.hidden) {
         deferredReply = () => done(m);
         return;
       }
@@ -1655,7 +1658,7 @@ function load() {
 window.addEventListener("storage", (e) => {
   if (
     e.storageArea === localStorage &&
-    e.key === gameKey() &&
+    e.key === stateKey &&
     e.newValue === localStorage.getItem(e.key) &&
     e.newValue !== JSON.stringify(snapshot())
   )
