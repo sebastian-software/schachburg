@@ -12,6 +12,8 @@ for (const name of (
   .sort()) {
   const relative = name.split(sep).slice(1).join("/");
   if (relative === "sw.js") continue;
+  // Only link previews and install dialogs load these images.
+  if (/^(preview|screenshot-)/.test(relative)) continue;
   files[relative] =
     "sha256-" +
     createHash("sha256")
@@ -28,10 +30,12 @@ const release =
     .update(JSON.stringify(files))
     .digest("hex")
     .slice(0, 8);
+// Keep the charset declaration first in the document.
 const html = (await readFile("dist/index.html", "utf8")).replace(
-  "<head>",
-  `<head>\n    <meta name="app-version" content="${release}">`,
+  /<meta charset="utf-8" \/>/,
+  `$&\n    <meta name="app-version" content="${release}">`,
 );
+if (!html.includes('name="app-version"')) throw Error("app-version not injected");
 await writeFile("dist/index.html", html);
 files["index.html"] =
   "sha256-" + createHash("sha256").update(html).digest("base64");
