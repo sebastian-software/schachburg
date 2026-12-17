@@ -30,12 +30,26 @@ node commentary.test.mjs
 
 Für den vollständigen Offline-Test in einer separaten Shell ohne `GAME_URL` den Befehl `node offline.test.mjs` ausführen. Er betreibt einen eigenen lokalen Server, simuliert ein Update und prüft auch die Reparatur fehlender Dateien. Für den Geräteabgleich gibt es [eigene Tests mit temporärer Datenbank](../backend/README.md#tests-ohne-cloud-zugang).
 
+Die Dateien `public/stockfish-19-lite-single.*` stammen unverändert aus dem npm-Paket stockfish 19.0.2. Bei einem Versionswechsel Worker-Pfad und Dateien zusammen aktualisieren.
+
+## Offline-Paket und Updates
+
+Der Produktionsbuild erzeugt einen Service Worker mit Prüfsummen für die Spieldateien. Er läuft über HTTPS oder auf localhost. Wie die App Updates prüft und anzeigt, beschreibt die [Spielanleitung](anleitung.md#offline-und-updates). Installierte Apps wechseln erst verzögert zur neuen Version. Ältere Clients sprechen deshalb eine Weile mit einer neueren API und umgekehrt. Änderungen am Abgleich, an gespeicherten Daten und am Service Worker müssen mit der zuletzt veröffentlichten Version zusammenarbeiten.
+
+## Im lokalen Netz spielen
+
+Nach `npm run build` auf dem Mac die Datei „Schachburg.command“ doppelklicken. Im Terminal stehen die lokalen Adressen. Auf dem iPhone im selben vertrauenswürdigen WLAN die Netzwerkadresse in Safari öffnen. Der Mac muss dabei wach bleiben. Zum Beenden im Terminal Ctrl+C drücken. Der Server stellt nur den Ordner dist im lokalen Netzwerk bereit.
+
+## Veröffentlichung
+
+Bei jedem Push auf `main` führt die [Pages-Pipeline](../.github/workflows/pages.yml) die vier Unit-Tests aus dem ersten Durchlauf aus. Dazu kommen Typprüfung und Tests des Familienservers sowie ein Test des gebündelten Bunny-Skripts. Danach baut sie die Seite und veröffentlicht den Inhalt von `dist` auf GitHub Pages. Ändern sich Dateien unter `backend/`, `package.json` oder `package-lock.json`, veröffentlicht die [Bunny-Pipeline](../.github/workflows/bunny.yml) nach denselben Backend-Tests auch die API. Die Browsertests laufen dort nicht.
+
 ## Ein Kapitel ergänzen
 
 1. Den fachlichen Ort wählen. [practice.js](../practice.js) führt Grundlagen, [Eröffnungen](../openings.js), [Merkbilder](../patterns.js), [Eröffnungsfallen](../traps.js), [fortgeschrittene Übungen](../advanced.js) und [Meisterakademie](../academy.js) zusammen. Die [Lernreise](../tactics.js) bewertet Versuche separat.
 2. Einen dauerhaften Schlüssel vergeben. Gelöste Kapitel verweisen auf diesen Schlüssel. Umbenennungen können Häkchen verschwinden lassen. Die Sterne der fünf Einstiegsaufgaben und der Lernreise hängen dagegen an Positionsnummern. Vor einer Umsortierung alte Spielstände prüfen.
 3. Anfangsstellung, Zugrecht und Folge gemeinsam entwerfen. Pro Halbzug eine passende Erklärung und bei Bedarf Pfeile angeben. Vor der Lösung fragen, was auffällt. Nach dem Zug zeigen, welche Antwort jetzt möglich ist. In einer Falle beide Rollen und die verknüpfte Gegenübung prüfen.
-4. In [explanations.js](../explanations.js) die Idee für „Hugo erklärt“ ergänzen. Die Erklärung soll helfen, das Motiv in einer anderen Stellung zu erkennen. Die [Sprachproduktion](../README.md#hugos-stimme-produzieren) und die Tests der betroffenen Kapitel mitziehen.
+4. In [explanations.js](../explanations.js) die Idee für „Hugo erklärt“ ergänzen. Die Erklärung soll helfen, das Motiv in einer anderen Stellung zu erkennen. Die [Sprachproduktion](#hugos-stimme-produzieren) und die Tests der betroffenen Kapitel mitziehen.
 5. Mit `analysis.test.js` die Zugfolgen prüfen. Im Browser aus der richtigen Perspektive spielen, einen anderen legalen Zug versuchen, die Antwort anzeigen und danach ohne Hilfen abschließen. Für einen neuen Kurs auch Auswahl, Fortschrittsanzeige und Empfehlungen prüfen.
 
 ### Beispiel aus der Fesselung
@@ -62,14 +76,31 @@ Erst `--generate` ruft den Sprachdienst auf und kann Credits verbrauchen. Ein fr
 
 Die Zuordnung zwischen Text und Aufnahme entsteht beim Verpacken. Die JSON-Indizes und die zugehörigen Binärdateien zusammen übernehmen. Nach Änderungen an gemeinsam genutzten Phrasen auch die Schulplanung prüfen. `speech-plan.test.js` kontrolliert vollständige Ansagen und Bytebereiche. Hörproben bleiben wichtig für Feldnamen, Pausen und die Betonung nach Sieg und Niederlage.
 
+### Hugos Stimme produzieren
+
+Die Sprachaufnahmen wurden mit [ElevenLabs](https://elevenlabs.io/) erzeugt. Zum Spielen, Bauen und Testen ist kein Schlüssel erforderlich. Die Lernreise verwendet `hugo.json`, die übrigen Texte stehen in `coach-lines.json`, `reactions.json`, den Übungen in `analysis.js` und dem Generator `render-voice.mjs`.
+
+1. `node render-voice.mjs --plan` erstellt die Textliste in `.voice-cache/script.json` und zählt die noch fehlenden Zeichen. Der lokale Cache berücksichtigt Stimme, Text und Modelleinstellungen.
+2. Für neue Aufnahmen `ELEVENLABS_API_KEY` als Umgebungsvariable setzen oder `HUGO_ENV` auf eine private Datei mit diesem Eintrag zeigen lassen. Der Schlüssel gehört weder ins Repository noch in die Browser-App. Mit `HUGO_VOICE` kann die Stimme gewechselt werden.
+3. `HUGO_MAX_CHARS=100 node render-voice.mjs --sample --generate --pack` erzeugt eine kurze Zugprobe im Cache. Für die gesamte Serie `--sample` weglassen und die Zeichengrenze entsprechend dem Plan setzen. Die Grenze bezieht sich auf Textzeichen. Der Dienst berechnet je nach Stimme und Modell Credits. Ohne `--generate` gibt es keine API-Aufrufe.
+4. Zum Verpacken vorhandener Aufnahmen mit FFmpeg erst `node render-voice.mjs --pack` und dann `node render-voice.mjs --school --pack` ausführen. Für Planung und neue Aufnahmen der Schule ebenfalls `--school` ergänzen. Die Texte stehen in `school-speech.js` und `explanations.js`. Die Lernreise nutzt einzelne Ogg-Dateien. Die übrigen Clips liegen als separate Ogg-Streams in `public/hugo-coach.bin` und `public/hugo-school-*.bin`. Die Bytebereiche stehen in `voice-index.json` und `school-index.json`. Mit `node --test speech-plan.test.js` die Zuordnung vor dem Veröffentlichen prüfen.
+
+## Musik neu erzeugen
+
+Die fünf Aufnahmen der eigenen Komposition lassen sich mit Playwright, Chromium und FFmpeg über `node render-music.mjs` neu erzeugen. Die App spielt sie als Ogg Opus über den Geräteplayer. Ohne Geräteplayer erzeugt Web Audio dieselbe Komposition direkt im Browser.
+
 ## Weitere Prüfwege
 
 | Änderung | Passende Prüfung |
 | --- | --- |
-| Gegnerstärke oder Elo | [levels.test.mjs](../levels.test.mjs), [rating.test.mjs](../rating.test.mjs), Trainingshilfe und Rücknahme ausprobieren |
+| Gegnerstärke oder Elo | [levels.test.mjs](../levels.test.mjs), [rating.test.mjs](../rating.test.mjs) mit Elo-Verlauf, Trainingshilfe und Rücknahme ausprobieren |
+| Spielstil und Mattjäger | [attack.test.mjs](../attack.test.mjs) für Angriff, Wild, Gambitantworten und ungewertetes Mattjäger-Training |
 | Uhr und Ergebnisse | [chess-clock.test.js](../chess-clock.test.js), [clock.test.mjs](../clock.test.mjs), beide Farben und Zeitablauf prüfen |
-| Figuren und Layout | [looks.test.mjs](../looks.test.mjs), [mobile.test.mjs](../mobile.test.mjs), hell und dunkel, gedrehtes Brett, kleine Höhe und reduzierte Bewegung prüfen |
-| Lernreise und Schule | [junior.test.mjs](../junior.test.mjs), [openings.test.mjs](../openings.test.mjs), [traps.test.mjs](../traps.test.mjs), [academy.test.mjs](../academy.test.mjs) |
+| Figuren und Layout | [looks.test.mjs](../looks.test.mjs), [mobile.test.mjs](../mobile.test.mjs), [history.test.mjs](../history.test.mjs) für lange Zuglisten auf Desktopgrößen, hell und dunkel, gedrehtes Brett, kleine Höhe und reduzierte Bewegung prüfen |
+| Grundablauf | [test.mjs](../test.mjs) für Tipp, Brettdrehung, Rücknahme, Besprechung und Schule, [welcome.test.mjs](../welcome.test.mjs) für Spielerauswahl und Profilwechsel |
+| Musik und Geräusche | [soundtrack.test.mjs](../soundtrack.test.mjs) für Regler, Jubel und Audiositzung, [player.test.mjs](../player.test.mjs) für den Geräteplayer |
+| Lernreise und Schule | [junior.test.mjs](../junior.test.mjs), [openings.test.mjs](../openings.test.mjs), [traps.test.mjs](../traps.test.mjs), [academy.test.mjs](../academy.test.mjs), [analysis.test.js](../analysis.test.js) für Übungsstellungen und das Mattbeispiel |
+| Familienserver | `npm test --prefix backend`, [backend/family.test.mjs](../backend/family.test.mjs) mit zwei Browsern, [backend/edge.test.mjs](../backend/edge.test.mjs) nach `npm run build:edge` für das gebündelte Bunny-Skript |
 | Neue Engine-Dateien | Worker-Pfade, WASM und [mitgelieferte Quellen und Lizenzen](../README.md#drittanbieter) gemeinsam prüfen |
 
 Die [Pages-Pipeline](../.github/workflows/pages.yml) führt nur einen Teil dieser Prüfungen aus. Vor Änderungen an Touch, Medien oder Installation zusätzlich auf einem echten iPhone in Safari und vom Home-Bildschirm testen. Ein Browserfenster mit iPhone-Maßen bildet Audio-Unterbrechungen und die Systemleisten nur begrenzt ab.

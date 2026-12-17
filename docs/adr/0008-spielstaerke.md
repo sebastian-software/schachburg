@@ -18,4 +18,4 @@ Nur native Stufen würden eine eigene Schwächungslogik sparen, aber Einsteigern
 
 Ein neues Profil beginnt bei 1000 und trifft im Modus „Entspannt“ auf ungefähr 850. Ein Sieg gegen einen gleich eingestuften Gegner bringt bei 1000 nach aktueller Formel 16 Punkte. In einer Trainingspartie bleibt der Wert erhalten, etwa nach Tipp, Zuglupe oder Rücknahme. Bei einem Engine-Wechsel oder vor Aussagen über Vergleichbarkeit mit Turnierwertungen die Skala erneut prüfen.
 
-[Stufen](../../strength.js) · [Wertung](../../backend/model.js) · [Partieabschluss](../../main.js) · [Tests](../../levels.test.mjs) · [Aktuelle Parameter](../../README.md#spielstärke)
+[Stufen](../../strength.js) · [Wertung](../../backend/model.js) · [Partieabschluss](../../main.js) · [Tests](../../levels.test.mjs) · [Aktuelle Parameter](../anleitung.md#spielstärke)
