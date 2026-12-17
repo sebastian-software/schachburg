@@ -1575,7 +1575,11 @@ function setup() {
     },
   );
 }
-$("#new").onclick = () => picker.newGame();
+$("#new").onclick = () => {
+  // Once the game is over, the pending timer only shows the result dialog.
+  if (end()) clearTimeout(delay);
+  picker.newGame();
+};
 const designs = () =>
   modal(
     "Brett und Figuren",

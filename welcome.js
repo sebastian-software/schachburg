@@ -5,7 +5,7 @@ const key = "schachburg.lastChoice";
 export function welcome({ players, current, choose, create, canCreate, pause, resume, setup }) {
   const panel = document.querySelector("#welcome");
   const modal = document.querySelector("dialog");
-  let last = 0, timer, starting = false, missed;
+  let last = 0, timer, starting = false, missed, tapped;
   try { last = Number(sessionStorage.getItem(key)) || 0; } catch {}
 
   function active() {
@@ -95,20 +95,23 @@ export function welcome({ players, current, choose, create, canCreate, pause, re
   for (const event of ["pointerdown", "keydown", "click"]) {
     document.addEventListener(event, e => {
       if (!e.isTrusted) return;
-      // The click of the tap that opened the picker must not pick a player.
+      // The click finishing the tap that opened the picker must not pick a
+      // player; it marks a completed board tap to replay afterwards.
       if (event === "click" && waking) {
         waking = false;
+        missed = tapped;
         e.preventDefault();
         e.stopImmediatePropagation();
         return;
       }
-      if (event === "pointerdown") waking = false;
+      if (event !== "click") waking = false;
       if (panel.open || document.hidden) return;
       if (Date.now() - last >= timeout) {
         e.preventDefault();
         e.stopImmediatePropagation();
-        waking = event === "pointerdown";
-        missed = event === "keydown" ? null : e.target.closest?.("#board [data-s]")?.dataset.s;
+        waking = event === "pointerdown" && e.button === 0;
+        tapped = waking ? e.target.closest?.("#board [data-s]")?.dataset.s : null;
+        missed = null;
         show(false);
       } else active();
     }, true);

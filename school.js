@@ -208,7 +208,7 @@ export function school({
     }
   }
   function paint(flip, selected) {
-    keepFocus(() => draw(flip, selected));
+    keepFocus(() => draw(flip, selected), "#pick, #classes");
   }
   function draw(flip, selected) {
     const back = button("leave", "Zur Partie");
