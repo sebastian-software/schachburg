@@ -26,7 +26,7 @@ function kill() {
 function crash() {
   // A search stuck before ours belonged to a cancelled session: ours gets a
   // fresh worker instead of a fallback.
-  const queued = owner?.id && ids[0] !== owner.id;
+  const queued = owner && ids.length && ids[0] !== owner.id;
   kill();
   if (queued) owner.retry();
   else owner?.fail();
@@ -60,6 +60,7 @@ function receive(data) {
     const id = ids.shift();
     watch();
     if (owner && id === owner.id) owner.answer(data);
+    else if (!ids.length) owner?.flush();
   } else if (owner && owner.id && ids[0] === owner.id) owner.info(data);
 }
 
@@ -76,8 +77,10 @@ export function session({ info = () => {}, best, fail, cancel = () => {} }) {
       s.id = 0;
       best(data);
     },
+    // Wait for a cancelled search to finish: Stockfish.js runs "stop" at
+    // once but queues "go", so mixing both would start obsolete searches.
     flush() {
-      if (!commands) return;
+      if (!commands || ids.length) return;
       clearTimeout(timer);
       s.id = ++count;
       ids.push(s.id);

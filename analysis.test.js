@@ -333,7 +333,9 @@ test("Stockfish läuft in einem Worker weiter und erholt sich nach Fehlern", asy
   stop();
   assert.equal(w.sent.at(-1), "stop");
   search(game, "2000", done);
+  assert.equal(w.sent.at(-1), "stop");
   w.emit("bestmove a2a3");
+  assert.equal(w.sent.at(-1), "go movetime 600");
   assert.deepEqual(moves, ["e2e4"]);
   w.emit("bestmove d2d4");
   assert.deepEqual(moves, ["e2e4", "d2d4"]);
@@ -385,6 +387,7 @@ test("Stockfish läuft in einem Worker weiter und erholt sich nach Fehlern", asy
   assert.deepEqual(failed, [true]);
 
   // A stuck search from a cancelled game restarts the worker for the next one.
+  limits.wait = 1000;
   search(game, "1500", done);
   stop();
   search(game, "1500", done);
