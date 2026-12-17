@@ -136,7 +136,7 @@ for (const engine of [webkit, chromium]) {
       if (id === "designs") await tap("#gear");
       await tap("#" + id);
       await checkTargets(id);
-      if (id === "new") { await tap("#guest"); await checkTargets("setup"); }
+      if (id === "new") assert.ok(await p.isVisible("#switchPlayer"));
       await tap("form button");
     }
     await tap("#history");
