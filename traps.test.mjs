@@ -32,6 +32,7 @@ for (const engine of [webkit, chromium]) {
     await p.addStyleTag({content:":root.sim {--top:59px;--bottom:34px}"});
     await p.evaluate(() => document.documentElement.classList.add("sim"));
     await tap("#school");
+    await p.waitForSelector("#leave");
     await p.evaluate(() => document.fonts.ready);
     await shot("school");
     const header = async () => {

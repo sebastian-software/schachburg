@@ -107,6 +107,7 @@ for (const engine of [webkit, chromium]) {
     await check("plan");
     await tap("#retryMove");
     await tap("#school");
+    await p.waitForSelector("#leave");
     for (const [width, height] of [
       [393, 659],
       [393, 852],

@@ -15,8 +15,7 @@ import { narrator } from "./narrator.js";
 import { bindOffline } from "./offline.js";
 import { gameAudio } from "./soundtrack.js";
 import { identifyOpening } from "./openings.js";
-import { explanations } from "./explanations.js";
-import { chapters, strategy, guide, topics, gameTopic, reviewTopic } from "./practice.js";
+import { gameTopic, reviewTopic } from "./game-topics.js";
 import "@fontsource/fredoka/latin-600.css";
 import "@fontsource/nunito/latin-700.css";
 import "@fontsource/nunito/latin-800.css";
@@ -97,9 +96,55 @@ import {
 import { target, strengthLabel } from "./strength.js";
 import { ratingDialog } from "./rating.js";
 import { avatars, updateRating } from "./backend/model.js";
-import { school, arrows } from "./school.js";
+import { arrows } from "./arrows.js";
 import { names, colors } from "./analysis.js";
-let study, plan;
+let study, plan, lesson, loadingLessons, lessonTicket = 0, schoolPending = 0;
+// The school and its chapters load on first use and stay in the offline
+// precache. Saved topics are checked against the chapters once they exist.
+function lessons() {
+  return (loadingLessons ??= Promise.all([
+    import("./practice.js"),
+    import("./explanations.js"),
+    import("./school.js"),
+  ]).then(
+    ([practice, { explanations }, { school }]) => {
+      lesson = { ...practice, explanations, school };
+      checkTopics();
+      return lesson;
+    },
+    (error) => {
+      loadingLessons = null;
+      throw error;
+    },
+  ));
+}
+function checkTopics() {
+  if (!lesson) return;
+  recent = lesson.topics(recent);
+  learned = lesson.chapters.filter((c) => learned.includes(c.key)).map((c) => c.key);
+}
+// Only the latest tap opens the school or guide, and only if nothing else,
+// such as the junior journey or a dialog, took over in the meantime.
+async function withLessons() {
+  const ticket = ++lessonTicket,
+    before = study,
+    // modal() swaps the content of #options, so a new node means a new dialog.
+    covered = () => [dialog.open, $("#welcome").open, $("#options").firstChild];
+  const screen = covered();
+  try {
+    await lessons();
+  } catch {
+    // Another tab may have installed an update that removed this version's
+    // chunks. A reload picks up the matching package.
+    location.reload();
+    return false;
+  }
+  return (
+    ticket === lessonTicket &&
+    study === before &&
+    covered().every((value, i) => value === screen[i])
+  );
+}
 const exploring = () => prefs.explore && prefs.tutor;
 
 const view = () => study?.board || plan?.board || game;
@@ -134,7 +179,7 @@ function bindStrategy(c, auto = prefs.narrate) {
     matchVoice.cancel();
     playing = true;
     button.innerHTML = icon("VolumeX") + "Stopp";
-    const text = [c.rule, explanations[c.key], c.course == null ? c.example : c.ask].filter(Boolean).join(" ");
+    const text = [c.rule, lesson.explanations[c.key], c.course == null ? c.example : c.ask].filter(Boolean).join(" ");
     voice.play(null, text, ok => {
       reset();
       if (!ok) button.textContent = "Ton nicht verfügbar · Erneut versuchen";
@@ -148,16 +193,22 @@ function bindStrategy(c, auto = prefs.narrate) {
   if (auto && prefs.sound) button.click();
   return stop;
 }
-function openGuide(chapter) {
+async function openGuide(chapter) {
   voice.stop();
-  guide(modal, current().name, recent, learned, baseline(), (i) => {
+  if (!(await withLessons())) return;
+  lesson.guide(modal, current().name, recent, learned, baseline(), (i) => {
     dialog.close();
     if (!study) openSchool(false, i);
     else study.chapter(i);
   }, chapter, bindStrategy);
 }
-function openSchool(reviewNow = false, chapter) {
+async function openSchool(reviewNow = false, chapter) {
   pauseClock();
+  // syncClock() keeps the clock paused while the school loads.
+  schoolPending++;
+  const ready = await withLessons().finally(() => schoolPending--);
+  if (!ready) return syncClock();
+  const { school, chapters, strategy } = lesson;
   dialog.close();
   clear();
   drag = null;
@@ -352,8 +403,14 @@ function restore() {
   stateKey = gameKey();
   const saved = localGame();
   journey = saved.journey ?? { stars: [], retry: [] };
-  recent = topics(saved.recent);
-  learned = chapters.filter((c) => Array.isArray(saved.learned) && saved.learned.includes(c.key)).map((c) => c.key);
+  const key = (value) => (typeof value === "string" ? value : null);
+  recent = Array.isArray(saved.recent)
+    ? saved.recent.slice(0, 5).map((entry) => key(entry?.topic ?? entry))
+    : [];
+  learned = Array.isArray(saved.learned)
+    ? [...new Set(saved.learned.filter(key))]
+    : [];
+  checkTopics();
   logged = !!saved.logged;
   reviewed = !!saved.reviewed;
   guestRating = {
@@ -1022,7 +1079,7 @@ function pauseClock() {
 function syncClock() {
   clearInterval(ticker);
   if (clock) $("#clockControl").textContent = clock.control.replace("+0", " min");
-  if (document.hidden || dialog.open || $("#welcome").open || study || end()) {
+  if (document.hidden || dialog.open || $("#welcome").open || study || schoolPending || end()) {
     if (clock) {
       pauseClock();
       paintClock();

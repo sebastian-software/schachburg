@@ -110,19 +110,26 @@ const examples = [
   },
 ];
 
+// Replay the moves only when a lesson needs its position. Recognising an
+// opening during a game only compares the move names.
 export const openings = examples.map(({ moves, prefix, black, ...chapter }) => {
-  const board = new Chess();
-  const start = black ? 1 : 0;
-  if (black) board.move(moves[0][0]);
-  const fen = board.fen();
-  const steps = moves.slice(start);
+  const steps = moves.slice(black ? 1 : 0);
+  let replay;
+  function play() {
+    if (replay) return replay;
+    const board = new Chess();
+    if (black) board.move(moves[0][0]);
+    const fen = board.fen();
+    return (replay = { fen, line: steps.map(([san]) => board.move(san).lan) });
+  }
   return {
-    ...chapter, fen, opening: true,
+    ...chapter, opening: true,
+    get fen() { return play().fen; },
+    get line() { return play().line; },
     signature: moves.slice(0, prefix).map(([san]) => san),
     notation: moves.map(([san], i) =>
       (i % 2 ? "" : (i / 2 + 1) + ". ") +
       san.replace(/^N/, "S").replace(/^B/, "L")).join(" "),
-    line: steps.map(([san]) => board.move(san).lan),
     notes: steps.map(([, text]) => text),
     arrows: steps.map(([, , arrows]) => arrows ?? []),
   };

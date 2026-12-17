@@ -29,7 +29,6 @@ function createSky(canvas) {
     alpha: false,
     antialias: false,
     depth: false,
-    preserveDrawingBuffer: true,
   });
   if (!gl) return;
   const prog = gl.createProgram();
@@ -123,12 +122,48 @@ function stands(canvas) {
 }
 
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
+// Rest the sky behind dialogs and while nobody touches the device. A child
+// may think about a move for minutes; the last frame simply stays visible.
+const restAfter = 45000;
 let sport = false,
   blueSky = false,
   enabled = true,
   sky,
   timer,
+  loop,
+  covered = false,
+  lost = false,
+  lastInput = performance.now(),
   ready = false;
+const moving = () =>
+  !!sky &&
+  !lost &&
+  enabled &&
+  !document.hidden &&
+  !motion.matches &&
+  !covered &&
+  performance.now() - lastInput < restAfter;
+function halt() {
+  cancelAnimationFrame(loop);
+  clearTimeout(timer);
+  loop = timer = 0;
+}
+function paint() {
+  halt();
+  if (document.hidden || !enabled || !sky || lost) return;
+  const start = performance.now();
+  sky((start / 1000) % 600, sport ? 1 : blueSky ? 2 : 0);
+  if (!moving()) return;
+  // A timer keeps the frame rate low, the next draw waits for the display.
+  const budget = innerWidth > 800 ? 55 : 110;
+  timer = setTimeout(
+    () => (loop = requestAnimationFrame(paint)),
+    Math.max(0, budget - (performance.now() - start) - 8),
+  );
+}
+function wake() {
+  if (!timer && !loop && moving()) paint();
+}
 export function ambience(theme, fx) {
   const arena = theme === "stadium";
   const blue = theme === "wood";
@@ -140,9 +175,8 @@ export function ambience(theme, fx) {
   const canvas = document.querySelector("#sky");
   const stadium = document.querySelector("#stands");
   if (arena) stands(stadium);
-  clearTimeout(timer);
   const frame = () => {
-    clearTimeout(timer);
+    halt();
     if (document.hidden || !enabled) return;
     canvas.width = innerWidth > 800 ? 720 : 320;
     canvas.height = Math.round((canvas.width * innerHeight) / innerWidth);
@@ -152,29 +186,45 @@ export function ambience(theme, fx) {
     }
     const gl = canvas.getContext("webgl");
     gl?.viewport(0, 0, canvas.width, canvas.height);
-    function tick() {
-      if (document.hidden || !enabled || !sky) return;
-      sky((performance.now() / 1000) % 600, sport ? 1 : blueSky ? 2 : 0);
-      if (!motion.matches)
-        timer = setTimeout(tick, innerWidth > 800 ? 55 : 110);
-    }
-    tick();
+    paint();
   };
   if (!canvas.dataset.bound) {
     canvas.dataset.bound = "1";
     document.addEventListener("visibilitychange", frame);
     motion.addEventListener("change", frame);
+    let resizing;
     addEventListener("resize", () => {
-      if (sport) stands(stadium);
-      frame();
+      clearTimeout(resizing);
+      resizing = setTimeout(() => {
+        if (sport) stands(stadium);
+        frame();
+      }, 150);
     });
+    const cover = () => {
+      covered = !!document.querySelector("dialog[open]");
+      wake();
+    };
+    new MutationObserver(cover).observe(document.body, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["open"],
+    });
+    cover();
+    const input = () => {
+      lastInput = performance.now();
+      wake();
+    };
+    for (const type of ["pointerdown", "pointermove", "keydown", "wheel"])
+      addEventListener(type, input, { capture: true, passive: true });
     canvas.addEventListener("webglcontextlost", (e) => {
       e.preventDefault();
-      clearTimeout(timer);
+      lost = true;
+      halt();
       canvas.classList.add("fallback");
     });
     canvas.addEventListener("webglcontextrestored", () => {
       sky = null;
+      lost = false;
       frame();
     });
   }

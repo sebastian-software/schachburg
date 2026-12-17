@@ -41,9 +41,15 @@ const keys = { wood: 0, jungle: 5, stadium: 2, lake: -3, moss: -5 };
 export const beats = { wood: 82, jungle: 88, stadium: 98, lake: 72, moss: 76 };
 
 export function instruments(ctx) {
-  const noise = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
-  const samples = noise.getChannelData(0);
-  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+  // Fill the noise only when the first rustle needs it.
+  let noise;
+  function hiss() {
+    if (noise) return noise;
+    noise = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
+    const samples = noise.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+    return noise;
+  }
   function envelope(source, out, t, length, level, attack) {
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0, t);
@@ -66,7 +72,7 @@ export function instruments(ctx) {
   function rustle(out, t, center, length, level, attack = 0.004) {
     const source = ctx.createBufferSource(),
       filter = ctx.createBiquadFilter();
-    source.buffer = noise;
+    source.buffer = hiss();
     filter.type = "bandpass";
     filter.frequency.value = center;
     filter.Q.value = 0.75;
@@ -175,6 +181,7 @@ export function gameAudio(onState) {
     synth,
     master,
     timer,
+    rest,
     theme,
     enabled = false;
   const tracks = {};
@@ -260,11 +267,12 @@ export function gameAudio(onState) {
   function retry(event) {
     if (event?.target?.closest?.("#startMusic,#volume,#sound,#nativeMusic"))
       return;
+    // Native music plays without Web Audio, so it doesn't wake the context.
+    const synth = settings.scene || (settings.music && !settings.nativeMusic);
     if (
       enabled &&
-      (settings.music || settings.scene) &&
-      (ctx?.state !== "running" ||
-        (settings.nativeMusic && settings.music && player.paused))
+      ((synth && ctx?.state !== "running") ||
+        (settings.nativeMusic && settings.music && player.paused && !ducked))
     )
       unlock();
   }
@@ -326,6 +334,21 @@ export function gameAudio(onState) {
       schedule();
       timer = setInterval(schedule, 200);
     }
+    settle();
+  }
+  // A running context keeps the audio thread busy even at zero gain. Suspend
+  // it once the last sound has faded; the next tone or track resumes it.
+  function settle() {
+    clearTimeout(rest);
+    if (ctx?.state !== "running" || !quiet()) return;
+    const idle = ctx;
+    rest = setTimeout(() => {
+      if (ctx === idle && ctx.state === "running" && quiet())
+        ctx.suspend().catch(() => {});
+    }, 4000);
+  }
+  function quiet() {
+    return !enabled || document.hidden || !Object.keys(tracks).length;
   }
   function restore() {
     if (!document.hidden && started) retry();
@@ -379,8 +402,10 @@ export function gameAudio(onState) {
         );
     },
     celebrate(mate) {
-      if (enabled && master && settings.cheers && !document.hidden)
-        synth.celebrate(master, ctx.currentTime + 0.08, mate);
+      if (!enabled || !master || !settings.cheers || document.hidden) return;
+      if (ctx.state === "suspended") ctx.resume().catch(update);
+      synth.celebrate(master, ctx.currentTime + 0.08, mate);
+      settle();
     },
   };
 }

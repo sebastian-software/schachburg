@@ -1,13 +1,29 @@
 import lines from "./hugo.json";
 import coach from "./voice-index.json";
 import { planSpeech } from "./speech-plan.js";
-import school from "./school-index.json";
 export { lines };
 
-const index = { ...coach, ...school };
 const sizes = new Map();
-for (const [, end, bank = "coach"] of Object.values(index))
-  sizes.set(bank, Math.max(sizes.get(bank) ?? 0, end));
+function measure(phrases) {
+  for (const [, end, bank = "coach"] of Object.values(phrases))
+    sizes.set(bank, Math.max(sizes.get(bank) ?? 0, end));
+}
+measure(coach);
+// The school phrases are large. Fetch them with the first free-form speech.
+// Without them, Hugo still speaks everything the coach recordings cover.
+let index;
+function phrases() {
+  return (index ??= import("./school-index.json").then(
+    ({ default: school }) => {
+      measure(school);
+      return { ...coach, ...school };
+    },
+    () => {
+      index = null;
+      return coach;
+    },
+  ));
+}
 
 // A chained Ogg file can stop at the first stream on mobile. Decode
 // fragments and give the system player one temporary mono PCM recording.
@@ -100,7 +116,9 @@ export function narrator(audio) {
     try {
       let remaining = [];
       if (!key) {
-        const parts = planSpeech(text, index);
+        const known = await phrases();
+        if (id !== token) return;
+        const parts = planSpeech(text, known);
         if (!parts) return finish();
         remaining = await Promise.all(parts.map(async ([a, b, bank = "coach"]) =>
           (await load(bank)).slice(a, b, "audio/ogg")));
