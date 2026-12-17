@@ -83,6 +83,7 @@ import { mission, preview } from "./discover.js";
 
 import {
   current,
+  gameKey,
   localGame,
   keepGame,
   profilePrefs,
@@ -230,7 +231,7 @@ const audio = gameAudio(musicStatus),
   tone = audio.tone;
 const game = new Chess();
 let clock, ticker, deferredReply;
-let prefs, training, result, guestRating, recent, reviewed, logged, learned, journey, lastRead;
+let stateKey, prefs, training, result, guestRating, recent, reviewed, logged, learned, journey, lastRead;
 const matchVoice = matchSpeech(voice);
 const playedComments = new Map();
 function speakComment(kind, final = false) {
@@ -346,6 +347,7 @@ function restore() {
   voice.stop();
   matchVoice.reset();
   lastRead = null;
+  stateKey = gameKey();
   const saved = localGame();
   journey = saved.journey ?? { stars: [], retry: [] };
   recent = topics(saved.recent);
@@ -405,36 +407,38 @@ const levelName = () =>
   ({ easy: "Einsteiger", medium: "Fortgeschritten", hunter: "Mattjäger", two: "Zu zweit" })[
     prefs.level
   ] || strengthLabel(prefs.level);
+const snapshot = () => ({
+  clock: clock?.snapshot(),
+  journey,
+  moves: game.history(),
+  recent,
+  learned,
+  logged,
+  reviewed,
+  guestElo: guestRating.elo,
+  guestHistory: guestRating.eloHistory,
+  prefs: {
+    tutor: prefs.tutor,
+    timeControl: prefs.timeControl,
+    kidsVoice: prefs.kidsVoice,
+    narrate: prefs.narrate,
+    commentate: prefs.commentate,
+    nativeMusic: prefs.nativeMusic,
+    music: prefs.music,
+    scene: prefs.scene,
+    cheers: prefs.cheers,
+    mode: prefs.mode,
+    level: prefs.level,
+    playStyle: prefs.playStyle,
+    human: prefs.human,
+    flip: prefs.flip,
+  },
+  training,
+  result,
+});
 function save() {
-  keepGame({
-    clock: clock?.snapshot(),
-    journey,
-    moves: game.history(),
-    recent,
-    learned,
-    logged,
-    reviewed,
-    guestElo: guestRating.elo,
-    guestHistory: guestRating.eloHistory,
-    prefs: {
-      tutor: prefs.tutor,
-      timeControl: prefs.timeControl,
-      kidsVoice: prefs.kidsVoice,
-      narrate: prefs.narrate,
-      commentate: prefs.commentate,
-      nativeMusic: prefs.nativeMusic,
-      music: prefs.music,
-      scene: prefs.scene,
-      cheers: prefs.cheers,
-      mode: prefs.mode,
-      level: prefs.level,
-      playStyle: prefs.playStyle,
-      human: prefs.human,
-      flip: prefs.flip,
-    },
-    training,
-    result,
-  });
+  // Until a profile switch from another tab is shown, the game stays with its own player.
+  keepGame(snapshot(), stateKey);
   rememberPrefs(prefs);
 }
 function finish() {
@@ -459,17 +463,23 @@ function finish() {
     opponent,
     time: Math.floor(Date.now() / 1000),
   };
-  if (current().id) record(event);
-  else updateRating(guestRating, event);
-  const delta = baseline() - before;
+  // Another tab may switch players meanwhile: report the rating of the player who played.
+  const named = !!current().id;
+  let after = before;
+  if (named) after = record(event)?.elo ?? before;
+  else {
+    updateRating(guestRating, event);
+    after = guestRating.elo;
+  }
+  const delta = after - before;
   result =
-    (current().id ? "Schachburg-Elo " : "Gast-Elo ") +
-    baseline() +
+    (named ? "Schachburg-Elo " : "Gast-Elo ") +
+    after +
     " (" +
     (delta > 0 ? "+" : "") +
     delta +
     ")";
-  const next = nextLevel(prefs.mode);
+  const next = target(prefs.mode, after);
   if (next) result += " · Nächster Gegner " + strengthLabel(next);
 }
 function badge() {
@@ -723,8 +733,12 @@ function draw() {
   $("#hint").lastChild.textContent = tip ? "Tipp ausblenden" : "Tipp zeigen";
 }
 function render() {
-  badge();
   save();
+  paint();
+}
+// Showing state never stores it: idle tabs would overwrite newer progress from other tabs.
+function paint() {
+  badge();
   document.body.dataset.theme = prefs.theme;
   document.body.dataset.pieces = prefs.pieces;
   document.body.dataset.fx = prefs.effects ? "on" : "off";
@@ -1025,7 +1039,8 @@ function respond() {
   busy = true;
   delay = setTimeout(() => {
     const done = (m) => {
-      if ($("#welcome").open || (clock && !clock.running)) {
+      // A hidden tab waits, so two tabs showing the same game do not both answer.
+      if ($("#welcome").open || (clock && !clock.running) || document.hidden) {
         deferredReply = () => done(m);
         return;
       }
@@ -1625,22 +1640,38 @@ const family = profiles({
   showRating,
   activate() {
     picker?.refresh();
-    clear();
-    drag = null;
-    if (study) {
-      study.close(true);
-      study = null;
-    }
-    restore();
-    render();
-    respond();
+    load();
   },
   apply() {
     picker?.refresh();
     Object.assign(prefs, profilePrefs(), { tutor: !clock });
     if (!exploring()) plan = null;
-    if (!study && !drag) render();
+    if (!study && !drag) paint();
   },
+});
+function load() {
+  clear();
+  drag = null;
+  if (study) {
+    study.close(true);
+    study = null;
+  }
+  restore();
+  paint();
+  respond();
+}
+// Another tab saved this player's game, stars or guest Elo: show that instead of keeping a stale copy.
+window.addEventListener("storage", (e) => {
+  if (
+    e.storageArea === localStorage &&
+    e.key === stateKey &&
+    e.newValue === localStorage.getItem(e.key) &&
+    e.newValue !== JSON.stringify(snapshot())
+  ) {
+    // A promotion choice belongs to the replaced position.
+    if (dialog.querySelector("[data-m]")) dialog.close();
+    load();
+  }
 });
 picker = welcome({ ...family, current, pause: pauseClock, resume: syncClock, setup });
 render();

@@ -21,6 +21,11 @@ function read(k, fallback) {
     return fallback;
   }
 }
+// The family state this tab last read or stored. Anything else in storage came from another tab.
+let persisted = null;
+try {
+  persisted = localStorage.getItem(key);
+} catch {}
 const initial = () => ({ profiles: [], active: null });
 const data = read(key, {
   local: initial(),
@@ -31,17 +36,22 @@ const group = () => data.cloud || data.local;
 export const current = () =>
   group().profiles.find((p) => p.id === group().active) || data.guest;
 export const gameKey = () => "schachburg.game." + (current().id || "guest");
+// The values the game last took over. rememberPrefs() stores only what differs from them,
+// so it never reverts a newer value that another tab stored meanwhile.
+let shown = {};
 export const profilePrefs = () =>
-  Object.fromEntries(
+  (shown = Object.fromEntries(
     Object.keys(defaults).map((k) => [k, current()[k] ?? defaults[k]]),
-  );
+  ));
 let timer,
   running,
   status = "",
   storageIssue = false;
 function store() {
   try {
-    localStorage.setItem(key, JSON.stringify(data));
+    const value = JSON.stringify(data);
+    localStorage.setItem(key, value);
+    persisted = value;
   } catch {
     storageIssue = true;
   }
@@ -63,27 +73,54 @@ if (!read(key, null)) {
 export function localGame() {
   return read(gameKey(), {});
 }
-export function keepGame(state) {
+export function keepGame(state, k = gameKey()) {
   try {
-    localStorage.setItem(gameKey(), JSON.stringify(state));
+    localStorage.setItem(k, JSON.stringify(state));
   } catch {
     storageIssue = true;
   }
 }
+// Another tab may have written since its storage event reached us. Build on its state,
+// so no tab reuses a sequence number or drops queued events and stars.
+let adopt = () => {};
+function latest() {
+  let stored;
+  try {
+    stored = localStorage.getItem(key);
+  } catch {
+    return;
+  }
+  // A failed write leaves the older value in storage; that is no change from another tab.
+  if (stored && stored !== persisted) adopt(stored, true);
+}
 export function record(event) {
-  const g = group();
   event.id = event.id ?? current().id;
+  const device = data.cloud?.device;
+  latest();
+  const g = group();
+  // Another tab connected, disconnected or replaced the family this change was meant for.
+  if (
+    data.cloud?.device !== device ||
+    (event.kind !== "add" && !g.profiles.some((p) => p.id === event.id))
+  )
+    return;
   change(g.profiles, event);
   if (data.cloud) {
     g.events.push({ ...event, seq: ++g.seq });
     schedule();
   }
   store();
+  return g.profiles.find((p) => p.id === event.id);
 }
 export function rememberPrefs(prefs) {
+  const id = current().id;
+  latest();
+  if (current().id !== id) return;
   for (const k of Object.keys(defaults)) {
-    if ((current()[k] ?? defaults[k]) === prefs[k]) continue;
-    if (current().id) record({ kind: "edit", key: k, value: prefs[k] });
+    if (prefs[k] === shown[k] || (current()[k] ?? defaults[k]) === prefs[k])
+      continue;
+    shown[k] = prefs[k];
+    if (id) record({ kind: "edit", key: k, value: prefs[k] });
     else {
       data.guest[k] = prefs[k];
       store();
@@ -91,8 +128,11 @@ export function rememberPrefs(prefs) {
   }
 }
 export function solve(lesson) {
-  if (current().stars.includes(lesson)) return;
-  if (current().id) record({ kind: "star", lesson });
+  const id = current().id;
+  latest();
+  const p = id ? group().profiles.find((x) => x.id === id) : data.guest;
+  if (!p || p.stars.includes(lesson)) return;
+  if (id) record({ kind: "star", lesson, id });
   else {
     data.guest.stars.push(lesson);
     store();
@@ -184,6 +224,7 @@ function sync() {
         )
           events.pop();
         const result = await request(g, null, events);
+        latest();
         if (data.cloud !== g) {
           if (data.cloud?.events.length) schedule();
           return;
@@ -209,6 +250,9 @@ function sync() {
 export function profiles({ modal, activate, apply, showRating }) {
   const dialog = $("dialog");
   function choose(id) {
+    latest();
+    // Another tab replaced the family: its refresh shows the new players.
+    if (id && !group().profiles.some((p) => p.id === id)) return;
     group().active = id;
     store();
     dialog.close();
@@ -312,7 +356,7 @@ export function profiles({ modal, activate, apply, showRating }) {
               Object.assign(profile, profilePrefs(), {
                 stars: [...data.guest.stars],
               });
-            record({ kind: "add", id: profile.id, profile });
+            if (!record({ kind: "add", id: profile.id, profile })) return;
             choose(profile.id);
             saved?.();
           }
@@ -376,7 +420,8 @@ export function profiles({ modal, activate, apply, showRating }) {
                       (p) => p.id === select.value,
                     );
                     const profile = { ...local, id: uid() };
-                    record({ kind: "add", id: profile.id, profile });
+                    if (!record({ kind: "add", id: profile.id, profile }))
+                      return;
                     choose(profile.id);
                   };
                 },
@@ -449,23 +494,39 @@ export function profiles({ modal, activate, apply, showRating }) {
     else if ($("#state") && data.cloud) $("#state").textContent = message();
   };
   $("#profiles").onclick = menu;
+  adopt = (stored, writing) => {
+    let incoming;
+    try {
+      incoming = JSON.parse(stored);
+    } catch {
+      return;
+    }
+    persisted = stored;
+    const previous = current().id;
+    const changedDevice = data.cloud?.device !== incoming.cloud?.device;
+    Object.assign(data, incoming);
+    const refresh =
+      changedDevice || current().id !== previous
+        ? () => {
+            dialog.close();
+            activate();
+          }
+        : updateView;
+    // A write in progress finishes for the player it started with; the game follows afterwards.
+    if (writing) setTimeout(refresh);
+    else refresh();
+  };
   // Other tabs must not continue writing with a stale sequence or a revoked session.
   window.addEventListener("storage", (event) => {
     if (
       event.key !== key ||
       !event.newValue ||
-      event.newValue !== localStorage.getItem(key)
+      event.newValue !== localStorage.getItem(key) ||
+      event.newValue === persisted
     )
       return;
-    const incoming = JSON.parse(event.newValue);
-    if (JSON.stringify(data) === event.newValue) return;
-    const previous = current().id;
-    const changedDevice = data.cloud?.device !== incoming.cloud?.device;
-    Object.assign(data, incoming);
-    if (changedDevice || current().id !== previous) {
-      dialog.close();
-      activate();
-    } else updateView();
+    persisted = event.newValue;
+    if (event.newValue !== JSON.stringify(data)) adopt(event.newValue);
   });
   window.addEventListener("online", sync);
   let hidden = 0;
