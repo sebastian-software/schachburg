@@ -123,11 +123,13 @@ function checkTopics() {
   recent = lesson.topics(recent);
   learned = lesson.chapters.filter((c) => learned.includes(c.key)).map((c) => c.key);
 }
-// Only the latest tap opens the school or guide, and only if the junior
-// journey hasn't started in the meantime.
+// Only the latest tap opens the school or guide, and only if nothing else,
+// such as the junior journey or a dialog, took over in the meantime.
 async function withLessons() {
   const ticket = ++lessonTicket,
-    before = study;
+    before = study,
+    covered = () => [dialog.open, $("#welcome").open].join();
+  const screen = covered();
   try {
     await lessons();
   } catch {
@@ -136,7 +138,7 @@ async function withLessons() {
     location.reload();
     return false;
   }
-  return ticket === lessonTicket && study === before;
+  return ticket === lessonTicket && study === before && covered() === screen;
 }
 const exploring = () => prefs.explore && prefs.tutor;
 
@@ -198,6 +200,8 @@ async function openGuide(chapter) {
 async function openSchool(reviewNow = false, chapter) {
   pauseClock();
   if (!(await withLessons())) return;
+  // Returning to the app during the load may have restarted the clock.
+  pauseClock();
   const { school, chapters, strategy } = lesson;
   dialog.close();
   clear();

@@ -272,7 +272,7 @@ export function gameAudio(onState) {
     if (
       enabled &&
       ((synth && ctx?.state !== "running") ||
-        (settings.nativeMusic && settings.music && player.paused))
+        (settings.nativeMusic && settings.music && player.paused && !ducked))
     )
       unlock();
   }
