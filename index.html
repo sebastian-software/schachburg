@@ -2,21 +2,64 @@
 <html lang="de">
   <head>
     <meta charset="utf-8" />
+    <!-- Pages cannot send headers. The engine needs WebAssembly, Hugo's voice
+    plays from blob: URLs and the family server may live on any HTTPS origin. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self'; media-src 'self' blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; worker-src 'self'; object-src 'none'; base-uri 'none'"
+    />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
+    <title>Schachburg</title>
+    <meta
+      name="description"
+      content="Schach für Kinder und Familien: mit Professor Hugo spielen, auf der Lernreise und in der Schachschule üben. Ohne Anmeldung, auch offline."
+    />
+    <link rel="canonical" href="https://sebastian-software.github.io/schachburg/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Schachburg" />
+    <meta property="og:title" content="Schachburg" />
+    <meta
+      property="og:description"
+      content="Schach für Kinder und Familien: mit Professor Hugo spielen, auf der Lernreise und in der Schachschule üben. Ohne Anmeldung, auch offline."
+    />
+    <meta property="og:url" content="https://sebastian-software.github.io/schachburg/" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:image" content="https://sebastian-software.github.io/schachburg/preview.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Schachburg: Schachbrett mit Professor Hugo" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#071f40" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Schachburg" />
     <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./castle-192.png" />
     <link rel="apple-touch-icon" href="./castle-180.png" />
-    <title>Schachburg</title>
+    <noscript>
+      <style>
+        header, main { display: none !important; }
+        noscript .panel { max-width: 34rem; margin: 12vh auto 0; line-height: 1.5; }
+        noscript p { margin: 1em 0 0; }
+      </style>
+    </noscript>
     <link rel="stylesheet" href="/style.css" />
     <link rel="stylesheet" href="/mobile.css" />
     <link rel="stylesheet" href="/junior.css" />
   </head>
   <body>
+    <noscript>
+      <section class="panel">
+        <h1>Schachburg</h1>
+        <p>Schachburg ist ein Schachspiel für Kinder und Familien. Professor Hugo spielt mit dir, erklärt Züge und begleitet dich durch Lernreise und Schachschule. Alles läuft direkt im Browser, nach dem ersten Besuch auch ohne Internet.</p>
+        <p>Dafür braucht die Schachburg JavaScript. Bitte schalte es für diese Seite ein oder öffne sie in einem anderen Browser.</p>
+        <p><a href="https://github.com/sebastian-software/schachburg#readme">Anleitung und Quellcode auf GitHub</a></p>
+      </section>
+    </noscript>
     <div id="night" aria-hidden="true"></div>
     <header>
       <nav aria-label="Spielmenü">
