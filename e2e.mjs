@@ -4,6 +4,7 @@
 //   node e2e.mjs mobile.test.mjs    selected suites
 //   node e2e.mjs --shard=2/3        every third suite, starting with the second
 //   node e2e.mjs --retries=1        rerun a failed suite once and report it
+//   node e2e.mjs --warmup           load the game once per browser first
 //   node e2e.mjs serve              only serve dist until Ctrl+C
 // For a GAME_URL outside this machine the suites run without a local server.
 // Vite preview is no substitute: it sends stockfish-source.tar.gz with
@@ -80,10 +81,11 @@ if (args[0] === "serve") {
 } else {
   const shard = args.find((a) => a.startsWith("--shard="));
   const retry = args.find((a) => a.startsWith("--retries="));
+  const warmup = args.includes("--warmup");
   const retries = retry ? Number(retry.slice(10)) : 0;
   if (!(Number.isInteger(retries) && retries >= 0))
     throw Error("Use --retries=n with n >= 0, not " + retry);
-  let files = args.filter((a) => a !== shard && a !== retry);
+  let files = args.filter((a) => a !== shard && a !== retry && a !== "--warmup");
   if (!files.length)
     files = [
       ...(await readdir(".")).filter((f) => f.endsWith(".test.mjs")).sort(),
@@ -97,6 +99,20 @@ if (args[0] === "serve") {
     files = files.filter((_, i) => i % total === index - 1);
   }
   const server = local ? await serve() : undefined;
+  // A fresh CI machine needs a while for the first browser start, which would
+  // otherwise eat the short click timeouts of whichever suite runs first.
+  if (warmup) {
+    const { chromium, webkit } = await import("playwright");
+    for (const engine of [chromium, webkit]) {
+      const browser = await engine.launch({
+        executablePath: engine === webkit ? process.env.WEBKIT : process.env.CHROME,
+      });
+      const page = await browser.newPage();
+      await page.goto(url.href);
+      await page.waitForSelector("#guest", { timeout: 60000 });
+      await browser.close();
+    }
+  }
   const failed = [],
     flaky = [];
   for (const file of files) {
