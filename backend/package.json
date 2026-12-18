@@ -1,6 +1,7 @@
 {
   "name": "schachburg-api",
   "private": true,
+  "license": "MIT OR Apache-2.0",
   "type": "module",
   "scripts": {
     "start": "node server.ts",

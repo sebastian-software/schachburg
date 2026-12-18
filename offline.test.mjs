@@ -167,9 +167,18 @@ for (const engine of [chromium, webkit]) {
         "./nn-61e7af4bb97d.nnue",
         "./stockfish-source.tar.gz",
         "./Licenses.txt",
+        "./LICENSE-MIT.txt",
+        "./LICENSE-APACHE.txt",
       ]),
-      [true, true, true, false, false, false, false, false],
+      [true, true, true, false, false, false, false, false, false, false],
     );
+    // The licence and source links in the settings point at shipped files.
+    const shipped = await p.$$eval('dialog small a[href^="./"]', (all) =>
+      all.map((a) => a.href),
+    );
+    assert.equal(shipped.length, 6);
+    for (const href of shipped)
+      assert.equal((await p.request.head(href)).status(), 200, href);
     const pack = (name) =>
       p.waitForFunction(
         (name) =>
