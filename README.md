@@ -22,3 +22,9 @@ Was offline funktioniert und wie Updates ankommen, steht in der [Spielanleitung]
 ## Drittanbieter
 
 [Stockfish.js v19.0.2](https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.2) wird unter [GPLv3](public/Copying.txt) ausgeliefert. Das [Quellarchiv](public/stockfish-source.tar.gz) enthält die Build-Skripte. Für den Lite-Build das [Netz von Chris Bao](public/nn-61e7af4bb97d.nnue) nach src/ im entpackten Archiv kopieren und dort gemäß Upstream-Anleitung im Projektstamm `npm run build-single-lite` ausführen. Die [Lizenzhinweise](public/Licenses.txt) enthalten auch chess.js, Lucide, Fredoka und Nunito.
+
+## Rechtliches
+
+[Impressum](https://sebastian-software.de/imprint) · [Datenschutz](https://sebastian-software.de/privacy)
+
+Was die App selbst speichert und was sie beim Familienabgleich überträgt, steht unter [Daten und Familienabgleich](docs/daten.md).

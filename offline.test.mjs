@@ -129,6 +129,25 @@ for (const engine of [chromium, webkit]) {
         "Offline bereit",
     );
     console.log(engine.name(), "ready");
+    // Legal links open outside the installed app instead of replacing it.
+    const legal = [
+      ["Impressum", "https://sebastian-software.de/imprint"],
+      ["Datenschutz", "https://sebastian-software.de/privacy"],
+    ];
+    const links = (page, scope) =>
+      page.$$eval(`${scope} a[href^="https://sebastian-software.de/"]`, (all) =>
+        all.map((a) => [a.textContent, a.href, a.target, a.rel]),
+      );
+    const expected = legal.map(([text, href]) => [text, href, "_blank", "noopener"]);
+    assert.deepEqual(await links(p, "dialog"), expected);
+    // Without JavaScript the fallback panel and the 404 page show them too.
+    const plain = await browser.newContext({ javaScriptEnabled: false });
+    const page = await plain.newPage();
+    await page.goto(url);
+    assert.deepEqual(await links(page, "body > noscript .panel"), expected);
+    await page.goto(new URL("404.html", url).href);
+    assert.deepEqual(await links(page, "main .legal"), expected);
+    await plain.close();
     const has = (paths) =>
       p.evaluate(
         (paths) =>
