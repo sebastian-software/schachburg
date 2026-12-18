@@ -5,7 +5,9 @@ const key = "schachburg.lastChoice";
 export function welcome({ players, current, choose, create, canCreate, pause, resume, setup }) {
   const panel = document.querySelector("#welcome");
   const modal = document.querySelector("dialog");
-  let last = 0, timer, starting = false, missed, tapped;
+  // Chromium fires "close" only with the next frame. Until then the picker
+  // still counts as open, so an early key or tap cannot reopen it.
+  let last = 0, timer, starting = false, missed, tapped, picking = false;
   try { last = Number(sessionStorage.getItem(key)) || 0; } catch {}
 
   function active() {
@@ -15,7 +17,7 @@ export function welcome({ players, current, choose, create, canCreate, pause, re
   }
   function schedule() {
     clearTimeout(timer);
-    if (document.hidden || panel.open) return;
+    if (document.hidden || picking) return;
     const left = timeout - (Date.now() - last);
     if (!last || left <= 0 || left > timeout) show(false);
     else timer = setTimeout(schedule, left);
@@ -25,6 +27,7 @@ export function welcome({ players, current, choose, create, canCreate, pause, re
     panel.close();
   }
   panel.onclose = () => {
+    picking = false;
     const same = current().id === before;
     active();
     if (starting) return newGame();
@@ -91,6 +94,7 @@ export function welcome({ players, current, choose, create, canCreate, pause, re
       create(finish, () => modal.close());
     };
     if (!panel.open) panel.showModal();
+    picking = true;
     list.scrollTop = 0;
   }
   panel.oncancel = e => {
@@ -112,7 +116,7 @@ export function welcome({ players, current, choose, create, canCreate, pause, re
         return;
       }
       if (event !== "click") waking = false;
-      if (panel.open || document.hidden) return;
+      if (picking || document.hidden) return;
       if (Date.now() - last >= timeout) {
         e.preventDefault();
         e.stopImmediatePropagation();

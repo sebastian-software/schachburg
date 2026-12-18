@@ -57,10 +57,7 @@ jobs:
       # GitHub's runners are slower than a desktop, and several suites click
       # with 5 s timeouts. Warm up both browsers first; a retry is logged as
       # RETRY so flaky suites stay visible.
-      # looks.test.mjs: the picker reopens on the first keypress on these runners only.
       - run: npm run test:e2e -- --shard=${{ matrix.shard }}/3 --warmup --retries=1
-        env:
-          SKIP_KEYBOARD_FOCUS: "1"
       # The suites write screenshots to /tmp along the way.
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

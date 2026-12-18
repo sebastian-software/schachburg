@@ -21,6 +21,14 @@ for (const engine of [webkit, chromium]) {
     if (!(await fresh.isVisible("#welcome")))
       assert.ok(await fresh.evaluate(() => sessionStorage.getItem("schachburg.lastChoice")));
     await fresh.close();
+    // A key pressed right after choosing must not reopen the picker, even
+    // before Chromium has fired the picker's close event.
+    const quick = await browser.newPage();
+    await quick.goto(url);
+    await quick.click("#guest");
+    await quick.keyboard.press("Tab");
+    assert.equal(await quick.isVisible("#welcome"), false);
+    await quick.close();
     await p.goto(url);
     await p.waitForSelector("#guest");
     await p.screenshot({path:"/tmp/start-"+engine.name()+".png"});
