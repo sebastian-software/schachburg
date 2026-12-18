@@ -129,6 +129,24 @@ for (const engine of [chromium, webkit]) {
         "Offline bereit",
     );
     console.log(engine.name(), "ready");
+    // Legal links open outside the installed app instead of replacing it.
+    const legal = [
+      ["Impressum", "https://sebastian-software.de/imprint"],
+      ["Datenschutz", "https://sebastian-software.de/privacy"],
+    ];
+    assert.deepEqual(
+      await p.$$eval('dialog a[href^="https://sebastian-software.de/"]', (links) =>
+        links.map((a) => [a.textContent, a.href, a.target, a.rel]),
+      ),
+      legal.map(([text, href]) => [text, href, "_blank", "noopener"]),
+    );
+    for (const page of [html, await readFile("dist/404.html", "utf8")])
+      for (const [text, href] of legal)
+        assert.ok(
+          page.includes(
+            `<a href="${href}" target="_blank" rel="noopener">${text}</a>`,
+          ),
+        );
     const has = (paths) =>
       p.evaluate(
         (paths) =>
