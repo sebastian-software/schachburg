@@ -33,7 +33,7 @@ test("Postgres family isolation, validation, replay, concurrent updates and limi
     isolated: true,
     families: { a: code, b: other },
     origins: [origin],
-    limit: 20,
+    limit: 24,
     query: async (sql, args) => {
       queries++;
       return db.query(sql, args);
@@ -175,6 +175,45 @@ test("Postgres family isolation, validation, replay, concurrent updates and limi
   assert.deepEqual(removed.rejected, []);
   assert.ok(!removed.profiles.some((p: any) => p.id === ids[0]));
   assert.ok(removed.profiles.some((p: any) => p.id === late));
+  // Older clients send no partial flag. A change for a deleted profile must not
+  // block their queue, while the following result still counts once.
+  const old = await call(
+    token,
+    [
+      { kind: "edit", id: ids[0], key: "theme", value: "lake", seq: 9 },
+      { kind: "result", id: late, opponent: 1000, score: 1, seq: 10 },
+    ],
+    b,
+    "sync",
+    origin,
+    false,
+  );
+  assert.equal(old.status, 200);
+  assert.equal(old.ack, 10);
+  assert.equal(old.profiles.find((p: any) => p.id === late).wins, 1);
+  // A malformed change keeps its 422, even for a missing profile.
+  for (const event of [
+    { kind: "result", seq: 11 },
+    { kind: "result", id: ids[0], seq: 11 },
+  ])
+    assert.equal(
+      (await call(token, [event], b, "sync", origin, false)).status,
+      422,
+    );
+  // Adding to a full family still answers 422 for them.
+  assert.equal(
+    (
+      await call(
+        token,
+        [{ kind: "add", id: ids[0], profile: fresh(ids[0], "Ida", 4), seq: 11 }],
+        b,
+        "sync",
+        origin,
+        false,
+      )
+    ).status,
+    422,
+  );
   // A full device table forgets the least active device instead of refusing new ones.
   const seen = Object.fromEntries(
     Array.from({ length: 128 }, (_, i) => [

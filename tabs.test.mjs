@@ -113,6 +113,118 @@ for (const engine of [webkit, chromium]) {
     assert.equal((await stored(c, family)).cloud, null);
     assert.ok(await stored(c, "schachburg.game." + p.id));
     await context.close();
+
+    // Seeded once per context; later loads skip the welcome screen.
+    const ada = fresh("a".repeat(32), "Ada", 1);
+    const adaGame = "schachburg.game." + ada.id;
+    const seeded = async (extra = {}) => {
+      const context = await browser.newContext({ serviceWorkers: "block" });
+      await context.addInitScript((storage) => {
+        sessionStorage.setItem("schachburg.lastChoice", String(Date.now()));
+        if (localStorage.getItem("seeded")) return;
+        localStorage.setItem("seeded", "1");
+        for (const [k, v] of Object.entries(storage)) localStorage.setItem(k, JSON.stringify(v));
+      }, {
+        [family]: { local: { profiles: [ada], active: ada.id }, cloud: null, guest: { ...defaults, stars: [] } },
+        ...extra,
+      });
+      return context;
+    };
+    const page = async (context) => {
+      const p = await context.newPage();
+      p.setDefaultTimeout(5000);
+      p.on("pageerror", (e) => console.error(e.message));
+      await p.goto(url);
+      await p.waitForSelector("#board button");
+      return p;
+    };
+    const wipe = () => {
+      for (const k of Object.keys(localStorage)) if (k.startsWith("schachburg")) localStorage.removeItem(k);
+    };
+    const wins = (p) => stored(p, family).then((d) => d.local.profiles[0]?.wins);
+
+    // A result counts once per game, even when a second window reaches the same end.
+    const nearMate = { id: "game-1", moves: ["e4", "e5", "Bc4", "Nc6", "Qh5", "Nf6"], prefs: { tutor: true, level: "easy", mode: "relaxed", human: "w" } };
+    context = await seeded({ [adaGame]: nearMate });
+    let one = await page(context), two;
+    const mate = async () => {
+      await one.click("[data-s=h5]");
+      await one.click("[data-s=f7]");
+      await one.waitForFunction((k) => JSON.parse(localStorage.getItem(k)).result, adaGame);
+    };
+    await mate();
+    assert.equal(await wins(one), 1);
+    assert.deepEqual(await stored(one, "schachburg.recorded"), ["game-1"]);
+    await one.evaluate(([k, g]) => localStorage.setItem(k, JSON.stringify(g)), [adaGame, nearMate]);
+    await one.reload();
+    await one.waitForSelector("#board button");
+    await mate();
+    assert.equal(await wins(one), 1);
+    assert.match((await stored(one, adaGame)).result, /anderen Fenster/);
+    await context.close();
+    // A game from before ids gets one at once, so a second window shows it with the same id.
+    context = await seeded({ [adaGame]: { moves: ["e4", "e5"], prefs: { tutor: true, level: "easy", mode: "relaxed", human: "w" } } });
+    one = await page(context);
+    const legacy = (await stored(one, adaGame)).id;
+    assert.equal(typeof legacy, "string");
+    assert.deepEqual((await stored(one, adaGame)).moves, ["e4", "e5"]);
+    two = await page(context);
+    await two.click("[data-s=g1]");
+    await two.click("[data-s=f3]");
+    await one.waitForFunction((k) => JSON.parse(localStorage.getItem(k)).moves.length > 2, adaGame);
+    assert.equal((await stored(one, adaGame)).id, legacy);
+    await context.close();
+    // The guest rating lives in the game. A window that loses the claim keeps the winner's rating.
+    context = await seeded({ "schachburg.game.guest": nearMate });
+    one = await page(context);
+    await one.click("#profiles");
+    await one.click(".member:last-child");
+    await one.evaluate(() => {
+      const k = "schachburg.game.guest";
+      localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k)), guestElo: 1009, guestHistory: [[1, 1000, 1009, 600, 1]] }));
+      localStorage.setItem("schachburg.recorded", JSON.stringify(["game-1"]));
+    });
+    await one.click("[data-s=h5]");
+    await one.click("[data-s=f7]");
+    await one.waitForFunction(() => JSON.parse(localStorage.getItem("schachburg.game.guest")).result);
+    assert.equal((await stored(one, "schachburg.game.guest")).guestElo, 1009);
+    await context.close();
+
+    // The unrated notice closes when another tab replaces the game, so its choice cannot hit the new one.
+    context = await seeded({ [adaGame]: { id: "game-2", moves: [], prefs: { tutor: true, level: "easy", mode: "relaxed", human: "w" } } });
+    one = await page(context);
+    two = await page(context);
+    await one.bringToFront();
+    await one.waitForTimeout(300);
+    await one.click("#hint");
+    await one.waitForSelector("#unrate");
+    await two.evaluate((k) => localStorage.setItem(k, JSON.stringify({ id: "game-3", moves: [], prefs: { tutor: true, level: "easy", mode: "relaxed", human: "w" } })), adaGame);
+    await one.waitForSelector("#unrate", { state: "hidden" });
+    assert.equal(await one.isVisible("#training"), false);
+    await context.close();
+
+    // A reset of local data stays a reset: no open tab writes the old profiles back.
+    context = await seeded({ [adaGame]: { id: "game-4", moves: ["e4"] } });
+    one = await page(context);
+    await one.evaluate(wipe);
+    await Promise.all([one.waitForEvent("load"), one.click("#sound")]);
+    await one.waitForSelector("#board button");
+    assert.deepEqual((await stored(one, family)).local.profiles, []);
+    assert.equal(await stored(one, adaGame), null);
+    await context.close();
+    context = await seeded();
+    one = await page(context);
+    two = await page(context);
+    await Promise.all([one.waitForEvent("load"), two.evaluate(() => {
+      // As the reset of the start failure screen does.
+      for (const k of Object.keys(localStorage)) if (k.startsWith("schachburg")) localStorage.removeItem(k);
+      location.reload();
+    })]);
+    await one.waitForSelector("#board button");
+    await one.click("#sound");
+    await one.waitForTimeout(300);
+    assert.deepEqual((await stored(one, family)).local.profiles, []);
+    await context.close();
     console.log(engine.name(), "tabs keep newer games and queued events OK");
   } finally {
     await browser.close();
