@@ -18,15 +18,6 @@ for (const mobile of [false, true]) {
       console.log(String(err));
     });
     p.setDefaultTimeout(4500);
-    p.on("console", (m) => { if (m.text().startsWith("DBGM")) console.log(m.text()); });
-    await p.addInitScript(() => {
-      const show = HTMLDialogElement.prototype.showModal;
-      HTMLDialogElement.prototype.showModal = function () {
-        console.log("DBGM showModal " + this.id + " now=" + Date.now() + " last=" + sessionStorage.getItem("schachburg.lastChoice") + " hidden=" + document.hidden + " " + new Error().stack.split("\n").slice(1, 6).join(" | "));
-        return show.call(this);
-      };
-      for (const t of ["focus", "visibilitychange", "pageshow"]) window.addEventListener(t, () => console.log("DBGM event " + t + " hidden=" + document.hidden + " now=" + Date.now()), true);
-    });
     await p.goto(process.env.GAME_URL || "http://127.0.0.1:4173/");
     await p.click("#guest");
     const click = (s) => p.click(s);
@@ -100,14 +91,9 @@ for (const mobile of [false, true]) {
           document.querySelectorAll('#board [tabindex="0"]').length,
         ]);
       await p.focus("[data-s=a1]");
-      const where = async (k) => console.log("DBG", k, await p.evaluate(() => [document.activeElement.tagName, document.activeElement.id, document.activeElement.getAttribute("aria-label"), document.activeElement.dataset?.s, document.querySelector("dialog[open]")?.id, innerWidth, innerHeight]));
-      await where("start");
-      for (const key of ["End", "Home", "ArrowRight", "ArrowRight", "ArrowRight", "ArrowRight", "ArrowUp"]) {
+      for (const key of ["End", "Home", "ArrowRight", "ArrowRight", "ArrowRight", "ArrowRight", "ArrowUp"])
         await p.keyboard.press(key);
-        await where(key);
-      }
       await p.keyboard.press("Enter");
-      await where("Enter");
       assert.deepEqual(await focused(), ["E2, weißer Bauer, ausgewählt", 1]);
       await p.keyboard.press("ArrowUp");
       await p.keyboard.press("ArrowUp");
