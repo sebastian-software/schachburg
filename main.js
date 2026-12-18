@@ -1090,9 +1090,10 @@ function pauseClock() {
   clearInterval(ticker);
   if (!clock?.running) return;
   clock.pause();
-  save();
   paintClock();
+  // flagFall saves after the result, so it keeps a guest rating another window already recorded.
   if (clock.expired) flagFall();
+  else save();
 }
 function syncClock() {
   clearInterval(ticker);
