@@ -69,6 +69,7 @@ body {
   --b1: #516185;
   --b2: #26314e;
   --b3: #10162c;
+  overflow-x: clip;
 }
 body[data-theme="lake"] {
   --deep: #102e46;
@@ -222,7 +223,7 @@ body[data-pieces="gold"] {
   position: absolute;
   bottom: 0;
   left: 0;
-  width: 54%;
+  width: 50.1%;
   height: 100%;
   filter: var(--hill-filter);
 }
@@ -230,6 +231,7 @@ body[data-pieces="gold"] {
   left: auto;
   right: 0;
   transform: scaleX(-1);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
 }
 .moon {
   position: absolute;
@@ -354,10 +356,12 @@ main {
   width: var(--size);
 }
 .player {
+  min-width: 0;
   height: clamp(54px, 7.6vh, 75px);
   gap: 10px;
   font-weight: 800;
-  font-size: 1.15rem;
+  font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+  overflow-wrap: anywhere;
   text-shadow: var(--player-shadow);
 }
 .avatar {
@@ -650,10 +654,12 @@ dialog::backdrop {
 form button {
   float: right;
   width: 34px;
+  min-width: 44px;
   height: 34px;
 }
 #options {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 17px;
   margin-top: 24px;
 }
@@ -706,12 +712,6 @@ output {
 }
 #board button > * {
   pointer-events: none;
-}
-.side1 {
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-}
-.hill {
-  width: 50.1%;
 }
 @media (min-width: 801px) and (max-width: 980px) and (min-height: 541px) {
   :root {
@@ -952,14 +952,6 @@ output {
   overflow-wrap: anywhere;
   color: #ffde9a;
 }
-#options {
-  grid-template-columns: minmax(0, 1fr);
-}
-.player {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font-size: clamp(0.95rem, 1.3vw, 1.15rem);
-}
 .player > * {
   flex-shrink: 0;
 }
@@ -1073,9 +1065,6 @@ body[data-pieces="pals"] {
   z-index: 9;
   pointer-events: none;
 }
-body {
-  overflow-x: clip;
-}
 #board .piece {
   z-index: 2;
 }
@@ -1106,9 +1095,7 @@ body:has(#coach.risk) .arrows g {
   fill: #ff6555;
 }
 #assist:not([hidden]),
-#decision:not([hidden]),
-#looks,
-#sample {
+#decision:not([hidden]) {
   display: flex;
   gap: 8px;
 }
@@ -1146,10 +1133,13 @@ body:has(#coach.risk) .arrows g {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 2px;
   padding: 5px;
+  color: white;
   background: var(--deep);
-  border-radius: 10px;
-  font-size: 0.84rem;
+  border-radius: 11px;
+  box-shadow: none;
+  font: 800 0.85rem Nunito;
 }
 #sample svg {
   position: static;
@@ -1238,7 +1228,6 @@ body[data-theme="jungle"] #board button:not(:nth-of-type(8n)) .file::after {
 #board .animal {
   width: 93%;
   height: 93%;
-  --outline: #2c1a27;
 }
 body[data-pieces="monkeys"] {
   --w1: #fffdf0;
@@ -1286,13 +1275,6 @@ body[data-pieces="monkeys"] {
 #options #looks #monkeys {
   background: #85482d;
   border-color: #d98947;
-}
-#options #sample .demo {
-  border-radius: 11px;
-  font: 800 0.85rem Nunito;
-  color: white;
-  box-shadow: none;
-  gap: 2px;
 }
 #options #sample .demo:hover {
   outline: 2px solid #ffdc7e;
@@ -1774,7 +1756,6 @@ body[data-theme="aurora"] .player { background:var(--plate); padding-inline:8px;
 #options .guidePage p { margin-top: .8rem; }
 #options .guidePage p:first-of-type { color: var(--gold); }
 #options .guideTabs button, #study button:not(.readMore), form button { min-height: 44px; }
-form button { min-width: 44px; }
 #top #why {
   background: var(--control);
   border: 1px solid var(--edge);

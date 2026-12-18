@@ -82,6 +82,9 @@
 .explanation p {
   font-size: 1.1rem;
 }
+#musicRange[hidden] {
+  display: none;
+}
 @media (max-width: 800px), (max-height: 540px) and (max-width: 1024px) {
   :root {
     --top: env(safe-area-inset-top, 0px);
@@ -187,7 +190,6 @@
     gap: 9px;
     flex: 1;
     width: 100%;
-    margin: 0;
     min-height: 0;
   }
   .learning aside:not(#study) {
@@ -205,6 +207,7 @@
     gap: 6px;
     padding: 8px 10px;
     border-radius: 18px;
+    container-type: size;
   }
   #coach .row {
     display: none;
@@ -217,7 +220,7 @@
   #coach #lesson {
     margin: 0;
     gap: 10px;
-    min-height: 0;
+    min-height: 44px;
     flex: 1 0 auto;
     position: relative;
   }
@@ -231,23 +234,24 @@
   #lesson img,
   .speech img {
     height: 100%;
-    width: 21%;
+    width: 17%;
     object-fit: contain;
     max-height: 112px;
     margin: 0;
   }
   #lesson p,
   #study .speech p {
-    font-size: 0.92rem;
-    line-height: 1.23;
+    font-size: 0.88rem;
+    line-height: 1.16;
     padding: 0 20px 0 8px;
+    /* A transparent border keeps clamped lines out of the padding. */
+    border-block: 2px solid transparent;
     max-height: 100%;
     overflow: hidden;
     display: -webkit-box;
     -webkit-line-clamp: var(--lines, 2);
     -webkit-box-orient: vertical;
     border-radius: 8px;
-    box-shadow: 0 0 0 4px var(--bubble);
     flex: 1;
   }
   #lesson p:before {
@@ -326,10 +330,12 @@
   }
   #options {
     grid-column: 1/-1;
-    margin-top: 12px;
+    grid-auto-rows: max-content;
+    align-content: start;
+    margin-top: 8px;
     gap: 14px;
     overflow: auto;
-    max-height: 100%;
+    min-height: 0;
     overscroll-behavior: contain;
     padding: 4px 4px 8px;
     align-self: stretch;
@@ -395,12 +401,7 @@
   #study .speech {
     height: clamp(48px, calc(var(--usable) - var(--board) - 318px), 100px);
     gap: 10px;
-  }
-  #study .speech p {
-    font-size: 0.85rem;
-  }
-  #study .speech img {
-    width: 17%;
+    container-type: size;
   }
   #study .pair button,
   #study .branches button,
@@ -420,6 +421,136 @@
     height: 62px;
     width: auto;
   }
+  .learning #top,
+  .learning #bottom {
+    width: var(--size);
+    margin-left: calc((var(--board) - var(--size)) / 2);
+  }
+  #coach:has(#training:not([hidden])) {
+    gap: 3px;
+    padding-block: 5px;
+  }
+  /* rem thresholds: large system text keeps the compact layout. */
+  @container (min-height: 10.5rem) {
+    #coach .row {
+      display: flex;
+    }
+    #coach #lesson img {
+      width: 24%;
+    }
+    #coach #lesson p {
+      font-size: 1rem;
+      border-block-width: 8px;
+      line-height: 1.25;
+    }
+  }
+  @container (max-height: 6rem) {
+    #coach #lesson p {
+      font-size: 0.82rem;
+    }
+    #coach #lesson img {
+      width: 13%;
+    }
+  }
+  #study:has(.branches) .speech {
+    height: clamp(42px, calc(var(--usable) - var(--board) - 300px), 92px);
+  }
+  #study:has(.branches) > button {
+    min-width: 0;
+  }
+  #coach.off {
+    container-type: size;
+    padding: 7px 10px;
+  }
+  #clock {
+    container-type: normal;
+  }
+  .clockHeading {
+    margin-bottom: min(7cqh, 10px);
+  }
+  .clockHeading h2 {
+    font-size: 1.15rem;
+  }
+  .clockFace {
+    padding: min(7cqh, 12px) 0;
+    gap: 2px;
+    font-size: 0.9rem;
+  }
+  .clockFace strong {
+    font-size: min(13cqw, 35cqh);
+  }
+  @container (max-height: 124px) {
+    .clockHeading {
+      display: none;
+    }
+    .clockFace strong {
+      font-size: min(13cqw, 46cqh);
+    }
+  }
+  /* Mobile toolbar and controls. The chessboard keeps its own eight-file grid. */
+  header nav {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1.15fr) minmax(0, 1fr) 44px 44px;
+    gap: clamp(5px, 2vw, 12px);
+    container-type: inline-size;
+  }
+  header nav :is(#kids, #school) span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* With large system text the labels no longer fit: keep the icons. */
+  @container (max-width: 16rem) {
+    body header nav :is(#kids, #school) span {
+      display: none;
+    }
+  }
+  header nav :is(button, #kids, #school, #profiles) {
+    padding: 0;
+    width: 100%;
+    height: 44px;
+    border-radius: 13px;
+  }
+  header nav button svg, .controls button svg { width: 25px; height: 25px; }
+  #arena .player:has(.myElo), .learning #top { min-height: 44px; }
+  .myElo { min-height: 44px; border-radius: 14px; }
+  #arena #leave, form button { min-width: 44px; min-height: 44px; }
+  #study .teaching #switch, #study .speech, #study .readMore { min-height: 44px; }
+  #study .teaching #switch { padding: 4px 7px; }
+  #coach:not(.off) { padding-block: 6px; }
+  #options :is(input:not([type=checkbox],[type=radio]), select, summary),
+  #options label:has(input[type=checkbox]) { min-height: 44px; }
+  #options :is(select, input), #study #pick { font-size: 1rem; }
+  #options label:has(input[type=checkbox]):not([hidden]) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  #options label input[type=checkbox] { width: 22px; height: 22px; margin-right: 8px; }
+  #gameType input[type=radio] { width: 19px; height: 19px; }
+  #options #start { min-height: 44px; }
+  #options .guideTabs button, #options #looks button,
+  #options :is(#offlineRetry,#updateApp,#startMusic) { min-height: 44px; }
+  /* Put previous/next alongside the picker instead of consuming another row. */
+  .learning #study .path > .pair { display: contents; }
+  #study .path .pair button {
+    order: -1;
+    flex: 0 0 44px;
+    height: 44px;
+    font-size: 0;
+    align-self: center;
+  }
+  #study .speech p { --lines: 2; }
+  @container (min-height: 55px) {
+    #study .speech p { --lines: 3; }
+  }
+  #study .teaching > .row strong { white-space: nowrap; }
+  #study .pair button { gap: 2px; }
+  #study .teaching .speech .readMore { height: 100%; }
+  #coach #lesson .readMore { height: 100%; }
+  #options button:active, nav button:active { filter: brightness(1.25); }
 }
 @media (max-width: 800px) and (min-height: 730px) {
   #coach {
@@ -440,6 +571,150 @@
 @media (display-mode: standalone) {
   .install {
     display: none;
+  }
+}
+@media (max-width: 800px) and (orientation: portrait) {
+  body:not(.learning):has(#training:not([hidden])) {
+    --board: min(var(--size), calc(var(--usable) - 336px));
+  }
+  body.learning:has(#study .branches) {
+    --board: min(var(--size), calc(var(--usable) - 358px));
+  }
+  #study:has(.branches) .speech {
+    height: clamp(44px, calc(var(--usable) - var(--board) - 350px), 98px);
+  }
+  #study #personal {
+    flex-grow: 1.35;
+  }
+  #study > button {
+    line-height: 1.05;
+    font-size: 0.81rem;
+  }
+  /* WebKit samples a fixed, opaque edge for the installed app's status
+     bar. The full-screen scenery behind the page is not a header. */
+  body {
+    --toolbar: 52px;
+    padding-top: calc(var(--top) + var(--toolbar));
+  }
+  body.learning {
+    --toolbar: clamp(46px, 6.5dvh, 52px);
+    padding-top: calc(var(--top) + var(--toolbar));
+  }
+  header, body.learning #top {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 10;
+    width: 100%;
+    margin: 0;
+    height: calc(var(--top) + var(--toolbar));
+    padding: var(--top) calc((100% - var(--size)) / 2) 0;
+    background: var(--night);
+    border-radius: 0;
+  }
+  body.learning .schoolName {
+    font-size: clamp(1rem, 5vw, 1.26rem);
+    white-space: nowrap;
+  }
+  #arena .player:has(.bot) { height: 32px; }
+  #arena #frame { --rail: clamp(15px, 4.65cqw, 26px); }
+  .learning #study:has(.teaching) { padding-block: 5px; gap: 4px; }
+  /* The trees frame a narrow screen. */
+  body[data-theme="jungle"] #grove { width: 145%; left: -24%; }
+}
+@media (max-width: 365px) {
+  .status { max-width: 30%; }
+}
+@media (orientation: portrait) and (max-width: 460px) and (max-height: 720px) {
+  body:not(.learning) #arena {
+    --board: min(var(--size), calc(var(--usable) - 282px));
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: var(--size);
+  }
+  body:not(.learning):has(#training:not([hidden])) #arena {
+    --board: min(var(--size), calc(var(--usable) - 304px));
+  }
+  body:not(.learning) #arena #frame {
+    grid-area: 2 / 1 / 3 / -1;
+    width: var(--board);
+    justify-self: center;
+  }
+  body:not(.learning) #arena .player {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-content: center;
+    height: auto;
+    min-height: 44px;
+    gap: 0 4px;
+    padding: 0 4px;
+    font-size: .85rem;
+    background: var(--deep);
+    border-radius: 0;
+  }
+  body:not(.learning) #arena #top { border-radius: 12px 0 0 12px; }
+  body:not(.learning) #arena #bottom { border-radius: 0 12px 12px 0; }
+  /* Large system text: each player gets a full row, yours below the board.
+     Shorter phones keep the shared row so Hugo keeps room. */
+  @media (min-height: 700px) {
+    @container (max-width: 15rem) {
+      body:not(.learning) #arena :is(#top, #bottom) {
+        grid-column: 1 / -1;
+        border-radius: 12px;
+      }
+      body:not(.learning) #arena #bottom { grid-row: 3; }
+    }
+  }
+  .player :is(.avatar, .level, .myElo) { grid-row: 1 / 3; }
+  .player :is(.level, .myElo) { grid-column: 3; }
+  .player .playerName { grid-column: 2; align-self: end; white-space: nowrap; text-overflow: ellipsis; }
+  .player .playerName:has(~ .status:empty) { grid-row: 1 / 3; align-self: center; }
+  .player .status {
+    grid-area: 2 / 2;
+    align-self: start;
+    text-align: left;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    display: block;
+    font-size: .75rem;
+    max-width: 100%;
+    margin: 0;
+    color: #87ffd1;
+  }
+  .player .status::before { display: none; }
+  .player .status[data-short] { font-size: 0; }
+  .player .status[data-short]::after { content: attr(data-short); font-size: .75rem; }
+  .player .level { font-size: .81rem; max-width: 23vw; overflow-wrap: normal; }
+  .myElo { padding: 0 5px; font-size: .8rem; }
+  .myElo svg { display: none; }
+}
+@media (orientation: portrait) and (max-width: 364px) and (max-height: 720px) {
+  body:not(.learning) #arena .player { grid-template-columns: 0 minmax(0, 1fr) auto; }
+  .player .avatar { display: none; }
+}
+/* Very short portrait phones: tighter gaps leave more room for the board. */
+@media (orientation: portrait) and (max-width: 460px) and (max-height: 600px) {
+  body {
+    padding-bottom: calc(var(--bottom) + 4px);
+  }
+  body:not(.learning) #arena {
+    --board: min(var(--size), calc(var(--usable) - 262px));
+  }
+  body:not(.learning):has(#training:not([hidden])) #arena {
+    --board: min(var(--size), calc(var(--usable) - 284px));
+  }
+  body:not(.learning) main {
+    gap: 5px;
+  }
+  body:not(.learning) #frame {
+    margin: 2px 0 6px;
+  }
+  body:not(.learning) aside:not(#study) {
+    gap: 6px;
+  }
+  #coach:not(.off) {
+    padding-block: 4px;
+    gap: 4px;
   }
 }
 @media (orientation: landscape) and (max-height: 540px) and (max-width: 1024px) {
@@ -489,7 +764,7 @@
     max-height: 100%;
   }
   #study .speech {
-    height: 64px;
+    height: 44px;
   }
   .player .avatar,
   .status:before {
@@ -514,72 +789,14 @@
     font-size: 0.98rem;
   }
   .learning #study:has(.teaching) {
-    align-content: center;
+    align-content: stretch;
+    flex: none;
+    padding-block: 4px;
+    gap: 4px;
   }
   #coach {
     --lines: 4;
   }
-}
-@media (max-width: 800px), (max-height: 540px) and (max-width: 1024px) {
-  #options {
-    grid-auto-rows: max-content;
-    align-content: start;
-    margin-top: 8px;
-    max-height: none;
-    min-height: 0;
-  }
-  .learning #top,
-  .learning #bottom {
-    width: var(--size);
-    margin-left: calc((var(--board) - var(--size)) / 2);
-  }
-  #coach {
-    container-type: size;
-  }
-  #lesson img {
-    width: 17%;
-  }
-  #lesson p,
-  #study .speech p {
-    background-color: var(--bubble);
-    box-shadow: none;
-    /* A transparent border keeps clamped lines out of the padding. */
-    padding-block: 0;
-    border-block: 2px solid transparent;
-    line-height: 1.16;
-    font-size: 0.88rem;
-  }
-  #coach:has(#training:not([hidden])) {
-    gap: 3px;
-    padding-block: 5px;
-  }
-  /* rem thresholds: large system text keeps the compact layout. */
-  @container (min-height: 10.5rem) {
-    #coach .row {
-      display: flex;
-    }
-    #coach #lesson img {
-      width: 24%;
-    }
-    #coach #lesson p {
-      font-size: 1rem;
-      border-block-width: 8px;
-      line-height: 1.25;
-    }
-  }
-  @container (max-height: 6rem) {
-    #coach #lesson p {
-      font-size: 0.82rem;
-    }
-    #coach #lesson img {
-      width: 13%;
-    }
-  }
-  #study .teaching h2 {
-    display: none;
-  }
-}
-@media (orientation: landscape) and (max-height: 540px) and (max-width: 1024px) {
   .learning #top,
   .learning #bottom {
     width: 100%;
@@ -589,112 +806,37 @@
     flex-shrink: 1;
     line-height: 1.05;
   }
-  #study .speech {
-    height: 50px;
+  header nav { gap: clamp(4px, 1vw, 8px); }
+  /* Landscape phones: the board uses the full height. Both player bars
+     move beside it, above and below Hugo. */
+  body:not(.learning) {
+    --board: min(
+      calc(var(--usable) - 11px),
+      calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 30px - min(46vw, 280px))
+    );
+    grid-template-rows: 48px auto minmax(0, 1fr) auto;
   }
-  .learning #study:has(.teaching) {
-    align-content: stretch;
-    flex: none;
+  body:not(.learning) #arena {
+    display: contents;
   }
-}
-
-#musicRange[hidden] {
-  display: none;
-}
-@media (max-width: 800px), (max-height: 540px) and (max-width: 1024px) {
-  #study:has(.branches) .speech {
-    height: clamp(42px, calc(var(--usable) - var(--board) - 300px), 92px);
-  }
-  #study:has(.branches) > button {
-    min-width: 0;
-  }
-  #study .teaching > .row strong {
-    font-size: 0.77rem;
-  }
-}
-@media (max-width: 800px) and (orientation: portrait) {
-  body:not(.learning):has(#training:not([hidden])) {
-    --board: min(var(--size), calc(var(--usable) - 336px));
-  }
-  body.learning:has(#study .branches) {
-    --board: min(var(--size), calc(var(--usable) - 358px));
-  }
-  .learning #study:has(.branches) {
-    gap: 4px;
-    padding-block: 6px;
-  }
-  #study:has(.branches) .speech {
-    height: clamp(44px, calc(var(--usable) - var(--board) - 350px), 98px);
-  }
-  #study #personal {
-    flex-grow: 1.35;
-  }
-  #study > button {
-    line-height: 1.05;
-    font-size: 0.81rem;
-  }
-}
-
-/* WebKit samples a fixed, opaque edge for the installed app's status
-   bar. The full-screen scenery behind the page is not a header. */
-@media (max-width: 800px) and (orientation: portrait) {
-  body {
-    --toolbar: 52px;
-    padding-top: calc(var(--top) + var(--toolbar));
-  }
-  body.learning {
-    --toolbar: clamp(46px, 6.5dvh, 52px);
-    padding-top: calc(var(--top) + var(--toolbar));
-  }
-  header, body.learning #top {
-    position: fixed;
-    inset: 0 0 auto;
-    z-index: 10;
-    width: 100%;
+  body:not(.learning) #frame {
+    --rail: clamp(16px, var(--board) * 0.057, 31px);
+    container-type: inline-size;
+    grid-area: 1 / 1 / -1;
+    align-self: center;
+    width: var(--board);
     margin: 0;
-    height: calc(var(--top) + var(--toolbar));
-    padding: var(--top) calc((100% - var(--size)) / 2) 0;
-    background: var(--night);
-    border-radius: 0;
   }
-  body.learning .schoolName {
-    font-size: clamp(1rem, 5vw, 1.26rem);
-    white-space: nowrap;
+  body:not(.learning) #top {
+    grid-area: 2 / 2;
   }
-}
-
-@media (max-width: 800px), (max-height: 540px) and (max-width: 1024px) {
-  #coach.off {
-    container-type: size;
-    padding: 7px 10px;
+  body:not(.learning) aside:not(#study) {
+    grid-row: 3;
   }
-  #clock {
-    container-type: normal;
-  }
-  .clockHeading {
-    margin-bottom: min(7cqh, 10px);
-  }
-  .clockHeading h2 {
-    font-size: 1.15rem;
-  }
-  .clockFace {
-    padding: min(7cqh, 12px) 0;
-    gap: 2px;
-    font-size: 0.9rem;
-  }
-  .clockFace strong {
-    font-size: min(13cqw, 35cqh);
-  }
-  @container (max-height: 124px) {
-    .clockHeading {
-      display: none;
-    }
-    .clockFace strong {
-      font-size: min(13cqw, 46cqh);
-    }
+  body:not(.learning) #bottom {
+    grid-area: 4 / 2;
   }
 }
-
 /* A wide match can use the space alongside the board for all controls. */
 @media (min-width: 1120px) and (min-aspect-ratio: 3/2) and (min-height: 460px),
   (min-width: 1025px) and (max-width: 1119px) and (min-aspect-ratio: 5/3) and (min-height: 460px) {
@@ -784,163 +926,6 @@
     margin: 0;
   }
 }
-
-/* Mobile toolbar and controls. The chessboard keeps its own eight-file grid. */
-@media (max-width: 800px), (max-height: 540px) and (max-width: 1024px) {
-  header nav {
-    width: 100%;
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1.15fr) minmax(0, 1fr) 44px 44px;
-    gap: clamp(5px, 2vw, 12px);
-    container-type: inline-size;
-  }
-  header nav :is(#kids, #school) span {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  /* With large system text the labels no longer fit: keep the icons. */
-  @container (max-width: 16rem) {
-    body header nav :is(#kids, #school) span {
-      display: none;
-    }
-  }
-  header nav :is(button, #kids, #school, #profiles) {
-    padding: 0;
-    width: 100%;
-    height: 44px;
-    border-radius: 13px;
-  }
-  header nav button svg, .controls button svg { width: 25px; height: 25px; }
-  #arena .player:has(.myElo), .learning #top { min-height: 44px; }
-  .myElo { min-height: 44px; border-radius: 14px; }
-  #arena #leave, form button { min-width: 44px; min-height: 44px; }
-  #study .teaching #switch, #study .speech, #study .readMore { min-height: 44px; }
-  #study .teaching #switch { padding: 4px 7px; }
-  #coach:not(.off) { padding-block: 6px; }
-  #coach #lesson { min-height: 44px; }
-  #options :is(input:not([type=checkbox],[type=radio]), select, summary),
-  #options label:has(input[type=checkbox]) { min-height: 44px; }
-  #options :is(select, input), #study #pick { font-size: 1rem; }
-  #options label:has(input[type=checkbox]):not([hidden]) {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-  }
-  #options label input[type=checkbox] { width: 22px; height: 22px; margin-right: 8px; }
-  #gameType input[type=radio] { width: 19px; height: 19px; }
-  #options #start { min-height: 44px; }
-  #options .guideTabs button, #options #looks button,
-  #options :is(#offlineRetry,#updateApp,#startMusic) { min-height: 44px; }
-}
-@media (max-width: 800px) and (orientation: portrait) {
-  #arena .player:has(.bot) { height: 32px; }
-  #arena #frame { --rail: clamp(15px, 4.65cqw, 26px); }
-  .learning #study:has(.teaching) { padding-block: 5px; gap: 4px; }
-  /* The trees frame a narrow screen. */
-  body[data-theme="jungle"] #grove { width: 145%; left: -24%; }
-}
-@media (max-width: 365px) {
-  .status { max-width: 30%; }
-}
-@media (orientation: landscape) and (max-height: 540px) and (max-width: 1024px) {
-  header nav { gap: clamp(4px, 1vw, 8px); }
-  #study .speech { height: 44px; }
-  .learning #study:has(.teaching) { padding-block: 4px; gap: 4px; }
-}
-
-/* Put previous/next alongside the picker instead of consuming another row. */
-@media (max-width: 800px), (max-height: 540px) and (max-width: 1024px) {
-  .learning #study .path > .pair { display: contents; }
-  #study .path .pair button {
-    order: -1;
-    flex: 0 0 44px;
-    height: 44px;
-    font-size: 0;
-    align-self: center;
-  }
-  #study .speech { container-type: size; }
-  #study .speech p { --lines: 2; }
-  @container (min-height: 55px) {
-    #study .speech p { --lines: 3; }
-  }
-
-  #study .teaching > .row strong { white-space: nowrap; }
-  #study .pair button { gap: 2px; }
-  #study .teaching .speech .readMore { height: 100%; }
-  #coach #lesson .readMore { height: 100%; }
-  #options button:active, nav button:active { filter: brightness(1.25); }
-}
-@media (orientation: portrait) and (max-width: 460px) and (max-height: 720px) {
-  body:not(.learning) #arena {
-    --board: min(var(--size), calc(var(--usable) - 282px));
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: var(--size);
-  }
-  body:not(.learning):has(#training:not([hidden])) #arena {
-    --board: min(var(--size), calc(var(--usable) - 304px));
-  }
-  body:not(.learning) #arena #frame {
-    grid-area: 2 / 1 / 3 / -1;
-    width: var(--board);
-    justify-self: center;
-  }
-  body:not(.learning) #arena .player {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-rows: auto auto;
-    align-content: center;
-    height: auto;
-    min-height: 44px;
-    gap: 0 4px;
-    padding: 0 4px;
-    font-size: .85rem;
-    background: var(--deep);
-    border-radius: 0;
-  }
-  body:not(.learning) #arena #top { border-radius: 12px 0 0 12px; }
-  body:not(.learning) #arena #bottom { border-radius: 0 12px 12px 0; }
-  /* Large system text: each player gets a full row, yours below the board.
-     Shorter phones keep the shared row so Hugo keeps room. */
-  @media (min-height: 700px) {
-    @container (max-width: 15rem) {
-      body:not(.learning) #arena :is(#top, #bottom) {
-        grid-column: 1 / -1;
-        border-radius: 12px;
-      }
-      body:not(.learning) #arena #bottom { grid-row: 3; }
-    }
-  }
-  .player :is(.avatar, .level, .myElo) { grid-row: 1 / 3; }
-  .player :is(.level, .myElo) { grid-column: 3; }
-  .player .playerName { grid-column: 2; align-self: end; white-space: nowrap; text-overflow: ellipsis; }
-  .player .playerName:has(~ .status:empty) { grid-row: 1 / 3; align-self: center; }
-  .player .status {
-    grid-area: 2 / 2;
-    align-self: start;
-    text-align: left;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    display: block;
-    font-size: .75rem;
-    max-width: 100%;
-    margin: 0;
-    color: #87ffd1;
-  }
-  .player .status::before { display: none; }
-  .player .status[data-short] { font-size: 0; }
-  .player .status[data-short]::after { content: attr(data-short); font-size: .75rem; }
-  .player .level { font-size: .81rem; max-width: 23vw; overflow-wrap: normal; }
-  .myElo { padding: 0 5px; font-size: .8rem; }
-  .myElo svg { display: none; }
-}
-@media (orientation: portrait) and (max-width: 364px) and (max-height: 720px) {
-  body:not(.learning) #arena .player { grid-template-columns: 0 minmax(0, 1fr) auto; }
-  .player .avatar { display: none; }
-}
-
 @media (min-width: 801px) and (min-height: 541px), (min-width: 1025px) {
   body.learning {
     --size: min(100dvh - 128px, 100vw - 422px, 810px);
@@ -979,62 +964,4 @@
   #study .speech p { font-size: .94rem; padding: 10px; }
   #study .speech img { width: 20%; }
   #study > button { padding: 4px; }
-}
-
-/* Landscape phones: the board uses the full height. Both player bars
-   move beside it, above and below Hugo. */
-@media (orientation: landscape) and (max-height: 540px) and (max-width: 1024px) {
-  body:not(.learning) {
-    --board: min(
-      calc(var(--usable) - 11px),
-      calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 30px - min(46vw, 280px))
-    );
-    grid-template-rows: 48px auto minmax(0, 1fr) auto;
-  }
-  body:not(.learning) #arena {
-    display: contents;
-  }
-  body:not(.learning) #frame {
-    --rail: clamp(16px, var(--board) * 0.057, 31px);
-    container-type: inline-size;
-    grid-area: 1 / 1 / -1;
-    align-self: center;
-    width: var(--board);
-    margin: 0;
-  }
-  body:not(.learning) #top {
-    grid-area: 2 / 2;
-  }
-  body:not(.learning) aside:not(#study) {
-    grid-row: 3;
-  }
-  body:not(.learning) #bottom {
-    grid-area: 4 / 2;
-  }
-}
-
-/* Very short portrait phones: tighter gaps leave more room for the board. */
-@media (orientation: portrait) and (max-width: 460px) and (max-height: 600px) {
-  body {
-    padding-bottom: calc(var(--bottom) + 4px);
-  }
-  body:not(.learning) #arena {
-    --board: min(var(--size), calc(var(--usable) - 262px));
-  }
-  body:not(.learning):has(#training:not([hidden])) #arena {
-    --board: min(var(--size), calc(var(--usable) - 284px));
-  }
-  body:not(.learning) main {
-    gap: 5px;
-  }
-  body:not(.learning) #frame {
-    margin: 2px 0 6px;
-  }
-  body:not(.learning) aside:not(#study) {
-    gap: 6px;
-  }
-  #coach:not(.off) {
-    padding-block: 4px;
-    gap: 4px;
-  }
 }
