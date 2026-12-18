@@ -160,7 +160,12 @@ for (const mobile of [false, true]) {
     const glow = () =>
       still.evaluate(() => document.querySelector(".firefly").getAnimations()[0]?.playState);
     assert.equal(await glow(), "running");
-    await still.clock.fastForward(46000);
+    // Input postpones the rest: 45 s after the last touch, not after loading.
+    await still.clock.fastForward(30000);
+    await still.mouse.move(10, 10);
+    await still.clock.fastForward(20000);
+    assert.equal(await glow(), "running");
+    await still.clock.fastForward(26000);
     assert.equal(await glow(), "paused");
     await still.mouse.move(20, 20);
     assert.equal(await glow(), "running");
