@@ -91,9 +91,14 @@ for (const mobile of [false, true]) {
           document.querySelectorAll('#board [tabindex="0"]').length,
         ]);
       await p.focus("[data-s=a1]");
-      for (const key of ["End", "Home", "ArrowRight", "ArrowRight", "ArrowRight", "ArrowRight", "ArrowUp"])
+      const where = async (k) => console.log("DBG", k, await p.evaluate(() => [document.activeElement.tagName, document.activeElement.id, document.activeElement.getAttribute("aria-label"), document.activeElement.dataset?.s, document.querySelector("dialog[open]")?.id, innerWidth, innerHeight]));
+      await where("start");
+      for (const key of ["End", "Home", "ArrowRight", "ArrowRight", "ArrowRight", "ArrowRight", "ArrowUp"]) {
         await p.keyboard.press(key);
+        await where(key);
+      }
       await p.keyboard.press("Enter");
+      await where("Enter");
       assert.deepEqual(await focused(), ["E2, weißer Bauer, ausgewählt", 1]);
       await p.keyboard.press("ArrowUp");
       await p.keyboard.press("ArrowUp");
