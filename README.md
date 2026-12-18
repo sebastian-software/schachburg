@@ -21,7 +21,9 @@ Was offline funktioniert und wie Updates ankommen, steht in der [Spielanleitung]
 
 ## Lizenz
 
-Der eigene Code und die eigenen Inhalte der Schachburg stehen nach Wahl unter der [MIT-Lizenz](LICENSE-MIT) oder der [Apache-Lizenz 2.0](LICENSE-APACHE). Dazu gehören Lektionen, Texte, Grafiken, Figurensets, Musik und Hugos Sprachaufnahmen. Copyright 2026 Sebastian Software GmbH. Beiträge zum Projekt stehen unter denselben beiden Lizenzen, sofern nicht ausdrücklich anders angegeben.
+Der eigene Code und die eigenen Inhalte der Schachburg stehen nach Wahl unter der [MIT-Lizenz](LICENSE-MIT) oder der [Apache-Lizenz 2.0](LICENSE-APACHE). Dazu gehören Lektionen, Texte, Grafiken, Figurensets und Musik. Copyright 2026 Sebastian Software GmbH. Beiträge zum Projekt stehen unter denselben beiden Lizenzen, sofern nicht ausdrücklich anders angegeben.
+
+Hugos Sprachaufnahmen (`public/hugo-*.ogg`, `public/hugo-coach.bin` und `public/hugo-school-*.bin`) sind davon ausgenommen. Sie sind mit ElevenLabs erzeugt, und alle Rechte daran bleiben vorbehalten. Du darfst sie als Teil der Schachburg nutzen und unverändert mit ihr weitergeben. Zusätzlich gelten die [Nutzungsbedingungen](https://elevenlabs.io/terms-of-use-eu) und die [Prohibited Use Policy](https://elevenlabs.io/use-policy) von ElevenLabs. Die Aufnahmen dürfen insbesondere nicht zum Trainieren oder Verbessern von KI-Modellen, in Datensätzen oder zum Nachbilden der Stimme verwendet werden. Die Texte, aus denen sie entstehen, und `render-voice.mjs` stehen unter MIT oder Apache 2.0.
 
 Bestandteile von Drittanbietern behalten ihre eigenen Lizenzen.
 
