@@ -15,7 +15,7 @@ for (const engine of [webkit, chromium]) {
     const tap = id => mobile ? p.tap(id) : p.click(id);
     const playing = () => p.waitForFunction(() => window.player?.currentTime > .1 &&
       !window.player.paused && window.player.duration > 10);
-    await p.goto(process.env.GAME_URL || "http://127.0.0.1:4493/");
+    await p.goto(process.env.GAME_URL || "http://127.0.0.1:4173/");
     await tap("#guest");
     await tap("#gear");
     await p.waitForFunction(() => document.querySelector("#offlineState").textContent === "Offline bereit");

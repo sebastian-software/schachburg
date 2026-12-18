@@ -54,19 +54,20 @@ Beim Update auch den Familienserver aus diesem Stand bereitstellen. Alte Server 
 
 ## Tests ohne Cloud-Zugang
 
-Im Stammverzeichnis mit Node 24 ausführen. PGlite führt das SQL in einer temporären PostgreSQL-Umgebung aus.
+Im Stammverzeichnis mit Node 24 ausführen. PGlite führt das SQL in einer temporären PostgreSQL-Umgebung aus. `npm run check` prüft auch die Edge-Dateien `bunny.ts` und `planetscale.ts`.
 
 ```sh
 npm ci
 npm ci --prefix backend
 npm run check --prefix backend
 npm test --prefix backend
+npm run build:edge && node --test backend/edge.test.mjs
 npm run build
 npx playwright install chromium webkit
-npm run preview -- --host 127.0.0.1 --port 4191 --strictPort
+npm run test:e2e -- backend/family.test.mjs
 ```
 
-Im zweiten Terminal `node backend/family.test.mjs` ausführen. Der Test startet eine kurzlebige API mit zufälligem Code auf der Loopback-Adresse und prüft zwei getrennte Browser.
+Der letzte Befehl stellt `dist` bereit, startet eine kurzlebige API mit zufälligem Code auf der Loopback-Adresse und prüft zwei getrennte Browser.
 
 ## Bunny Edge Scripting
 

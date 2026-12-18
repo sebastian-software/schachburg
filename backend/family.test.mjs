@@ -7,7 +7,7 @@ import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 const db = new PGlite();
 await db.exec(await readFile(new URL("./schema.sql", import.meta.url), "utf8"));
-const url = process.env.GAME_URL || "http://127.0.0.1:4191/";
+const url = process.env.GAME_URL || "http://127.0.0.1:4173/";
 const code = randomBytes(24).toString("hex");
 const server = api({
   families: { test: code },

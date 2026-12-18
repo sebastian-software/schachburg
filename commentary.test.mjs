@@ -28,11 +28,20 @@ for (const engine of [webkit, chromium]) {
         if (this.src.startsWith("blob:")) window.commentary.push(this);
         return play.call(this);
       };
+      // Keep each clip's Blob: the CSP blocks fetching blob URLs, and the
+      // narrator revokes them as soon as a clip ends.
+      window.blobs = new Map();
+      const create = URL.createObjectURL;
+      URL.createObjectURL = (blob) => {
+        const url = create(blob);
+        window.blobs.set(url, blob);
+        return url;
+      };
       const later = window.setTimeout.bind(window);
       window.setTimeout = (fn, ms, ...a) =>
         later(fn, ms === 45000 ? 1000 : ms, ...a);
     });
-    await p.goto(process.env.GAME_URL || "http://127.0.0.1:4192/");
+    await p.goto(process.env.GAME_URL || "http://127.0.0.1:4173/");
     await p.click("#guest");
     const click = (id) => (mobile ? p.tap(id) : p.click(id));
     const count = () => p.evaluate(() => window.commentary.length);
@@ -87,8 +96,8 @@ for (const engine of [webkit, chromium]) {
       assert.match(text, human === "w" ? /Kopf hoch/ : /Du hast gewonnen/);
       await p.waitForFunction(() => window.commentary.length === 1);
       const played = await p.evaluate(async () => {
-        const response = await fetch(window.commentary[0].src);
-        return Array.from(new Uint8Array(await response.arrayBuffer()));
+        const blob = window.blobs.get(window.commentary[0].src);
+        return Array.from(new Uint8Array(await blob.arrayBuffer()));
       });
       const [[a, b]] = planSpeech(text, index);
       assert.ok(bank.subarray(a, b).equals(Buffer.from(played)));

@@ -12,7 +12,7 @@ for (const engine of [webkit, chromium]) {
     p.on("pageerror", e => { console.error(e); errors.push(e); });
     p.setDefaultTimeout(7500);
     const tap = id => mobile ? p.tap(id) : p.click(id);
-    await p.goto(process.env.GAME_URL || "http://127.0.0.1:4493/");
+    await p.goto(process.env.GAME_URL || "http://127.0.0.1:4173/");
     await tap("#guest");
     await tap("#school");
     await tap("#personal");

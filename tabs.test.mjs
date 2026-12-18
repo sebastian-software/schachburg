@@ -2,7 +2,7 @@ import { chromium, webkit } from "playwright";
 import assert from "node:assert/strict";
 import { defaults, fresh } from "./backend/model.js";
 
-const url = process.env.GAME_URL || "http://127.0.0.1:4192/";
+const url = process.env.GAME_URL || "http://127.0.0.1:4173/";
 const family = "schachburg.family.v1";
 const stored = (p, k) => p.evaluate((k) => JSON.parse(localStorage.getItem(k)), k);
 async function open(context) {

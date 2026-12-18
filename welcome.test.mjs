@@ -11,7 +11,7 @@ for (const engine of [webkit, chromium]) {
     const errors = [];
     p.on("pageerror", e => { errors.push(e.message); console.error(e.message); });
     const click = s => mobile ? p.tap(s) : p.click(s);
-    const url = process.env.GAME_URL || "http://127.0.0.1:4297/";
+    const url = process.env.GAME_URL || "http://127.0.0.1:4173/";
     // Escape may close the picker without a cancelable event; the game must still resume.
     const fresh = await browser.newPage();
     await fresh.goto(url);

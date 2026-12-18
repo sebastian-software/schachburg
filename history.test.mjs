@@ -39,7 +39,7 @@ for (const engine of [webkit, chromium]) {
       [1280, 540],
     ]) {
       await p.setViewportSize({ width, height });
-      await p.goto(process.env.GAME_URL || "http://127.0.0.1:4192/");
+      await p.goto(process.env.GAME_URL || "http://127.0.0.1:4173/");
       await p.waitForSelector("#board button");
       if (await p.isVisible("#guest")) await p.click("#guest");
       await p.evaluate(() => document.fonts.ready);

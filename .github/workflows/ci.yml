@@ -1,0 +1,19 @@
+name: CI
+# Pushes to main run the same reusable checks inside pages.yml and bunny.yml
+# before deploying, so this workflow only covers pull requests.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    uses: ./.github/workflows/app-checks.yml
+  backend:
+    uses: ./.github/workflows/backend-checks.yml

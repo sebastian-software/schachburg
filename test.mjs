@@ -39,7 +39,8 @@ for (const mobile of [false, true]) {
     await p.waitForSelector(".suggest");
     assert.equal(await p.innerText("#training"), "Training · ohne Elo");
     const coordinates = async () =>
-      (await p.locator("#board .file").allTextContents()).join("");
+      (await p.locator("#board .file").evaluateAll((files) =>
+        files.map((f) => f.dataset.c))).join("");
     assert.equal(await coordinates(), "ABCDEFGH");
     assert.equal(await p.locator("#advice mark").count(), 2);
     assert.equal(await p.locator(".coachSquare").count(), 2);
@@ -51,8 +52,10 @@ for (const mobile of [false, true]) {
     await p.screenshot({
       path: mobile ? "/tmp/hintWeb.png" : "/tmp/hintDesk.png",
     });
+    await click("#gear");
     await click("#flip");
     assert.equal(await coordinates(), "HGFEDCBA");
+    await click("#gear");
     await click("#flip");
     await click("#hint");
     assert.equal(await p.locator(".coachSquare, #board .arrows").count(), 0);
@@ -63,14 +66,12 @@ for (const mobile of [false, true]) {
     await p.waitForSelector("#moves span:nth-child(3)", { state: "attached" });
     await click("#undo");
     await click("#new");
-    await p.click("#guest");
     await p.selectOption("#mode", "sf");
     await p.selectOption("#side", "b");
     await click("#start");
     await p.waitForSelector("#moves span", { state: "attached" });
     assert.match(await p.innerText("#top"), /Stockfish/);
     await click("#new");
-    await p.click("#guest");
     await p.selectOption("#mode", "two");
     await click("#start");
     await move("f2 f3 e7 e5 g2 g4 d8 h4");
@@ -104,7 +105,7 @@ for (const mobile of [false, true]) {
     });
     await click("#forward");
     await move("c7 a8");
-    assert.match(await p.innerText(".speech"), /Turm gewonnen/);
+    assert.match(await p.innerText(".speech"), /Den Turm hast du!/);
     await click("#leave");
     assert.match(await p.innerText("#advice"), /Schachmatt/);
     await p.reload();

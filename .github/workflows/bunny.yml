@@ -6,7 +6,9 @@ on:
       - backend/**
       - package.json
       - package-lock.json
+      - .nvmrc
       - .github/workflows/bunny.yml
+      - .github/workflows/backend-checks.yml
   workflow_dispatch:
 
 permissions:
@@ -19,25 +21,7 @@ concurrency:
 jobs:
   build:
     if: github.repository == 'sebastian-software/schachburg' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-      - run: npm ci --ignore-scripts
-      - run: npm ci --prefix backend --ignore-scripts
-      - run: npm run check --prefix backend
-      - run: npm test --prefix backend
-      - run: npm run build:edge && node --test backend/edge.test.mjs
-      - uses: actions/upload-artifact@v7
-        with:
-          name: edge-script
-          path: backend/dist/schachburg.js
-          if-no-files-found: error
-          retention-days: 1
+    uses: ./.github/workflows/backend-checks.yml
 
   publish:
     needs: build
@@ -45,7 +29,7 @@ jobs:
     permissions: {}
     timeout-minutes: 5
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: edge-script
       - name: Publish tested bundle

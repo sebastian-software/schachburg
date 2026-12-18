@@ -49,7 +49,7 @@ for (const mobile of [false, true]) {
         return connect.call(this, node, ...args);
       };
     });
-    await p.goto(process.env.GAME_URL || "http://127.0.0.1:4191/");
+    await p.goto(process.env.GAME_URL || "http://127.0.0.1:4173/");
     await p.click("#guest");
     await p.click("#gear");
     await p.click("#designs");
