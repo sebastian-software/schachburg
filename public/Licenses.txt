@@ -331,8 +331,8 @@ Die Aufnahmen (hugo-*.ogg, hugo-coach.bin, hugo-school-*.bin) stehen nicht
 unter MIT oder Apache 2.0. Alle Rechte vorbehalten. Sie dürfen in der
 Schachburg und in abgewandelten Fassungen davon genutzt und weitergegeben
 werden, solange die Aufnahmen selbst unverändert bleiben und dieser Hinweis
-dabei ist. Zusätzlich
-gelten die Nutzungsbedingungen und die Prohibited Use Policy von ElevenLabs:
+dabei ist. Zusätzlich gelten die Nutzungsbedingungen und die Prohibited
+Use Policy von ElevenLabs:
 https://elevenlabs.io/terms-of-use-eu
 https://elevenlabs.io/use-policy
 Insbesondere dürfen die Aufnahmen nicht zum Trainieren oder Verbessern von
