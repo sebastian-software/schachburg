@@ -4,6 +4,7 @@ precision mediump float;
 varying vec2 uv;
 uniform float time;
 uniform float skyMode;
+uniform float hue;
 void main(){
  vec2 p=uv; float t=time*.36;
  float x=p.x*8.+.23*sin(4.*p.y+t);
@@ -22,7 +23,14 @@ void main(){
    float beam=exp(-10.*abs(a-b))+exp(-9.*abs(a-b-.42));
    glow=vec3(.47,.79,1.)*(beam*exp(-d*2.)+.5*exp(-length(v)*10.));
  }
- gl_FragColor=vec4(glow,1.);
+ // CSS hue-rotate(), computed here: as a CSS filter it costs a full-screen
+ // pass on every repaint of the page when there is no GPU.
+ vec3 c=clamp(glow,0.,1.),l=vec3(.213,.715,.072);
+ float k=cos(hue),s=sin(hue);
+ gl_FragColor=vec4(clamp(vec3(
+   dot(c,l+k*vec3(.787,-.715,-.072)+s*vec3(-.213,-.715,.928)),
+   dot(c,l+k*vec3(-.213,.285,-.072)+s*vec3(.143,.140,-.283)),
+   dot(c,l+k*vec3(-.213,-.715,.928)+s*vec3(-.787,.715,.072))),0.,1.),1.);
 }`;
 function createSky(canvas) {
   const gl = canvas.getContext("webgl", {
@@ -57,10 +65,12 @@ function createSky(canvas) {
   gl.enableVertexAttribArray(attr);
   gl.vertexAttribPointer(attr, 2, gl.FLOAT, false, 0, 0);
   const time = gl.getUniformLocation(prog, "time"),
-    mode = gl.getUniformLocation(prog, "skyMode");
-  return (t, skyMode) => {
+    mode = gl.getUniformLocation(prog, "skyMode"),
+    turn = gl.getUniformLocation(prog, "hue");
+  return (t, skyMode, hue) => {
     gl.uniform1f(time, t);
     gl.uniform1f(mode, skyMode);
+    gl.uniform1f(turn, (hue * Math.PI) / 180);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 }
@@ -124,21 +134,30 @@ function stands(canvas) {
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 // Rest the sky behind dialogs and while nobody touches the device. A child
 // may think about a move for minutes; the last frame simply stays visible.
+// The stars, fireflies and glints in style.css rest with it via data-rest.
 const restAfter = 45000;
-let sport = false,
+// Glitzerreich and Dschungel already twinkle with stars and fireflies, so
+// their sky holds still. Without a GPU, WebKit managed only about 10 and 25
+// fps at 1440x900 while both moved. The sky's light is faint in both themes.
+const calm = ["aurora", "jungle"];
+let scene,
+  sport = false,
   blueSky = false,
+  still = false,
+  hue = 0,
   enabled = true,
   sky,
   timer,
   loop,
+  idle,
   covered = false,
   lost = false,
-  lastInput = performance.now(),
-  ready = false;
+  lastInput = performance.now();
 const moving = () =>
   !!sky &&
   !lost &&
   enabled &&
+  !still &&
   !document.hidden &&
   !motion.matches &&
   !covered &&
@@ -152,7 +171,7 @@ function paint() {
   halt();
   if (document.hidden || !enabled || !sky || lost) return;
   const start = performance.now();
-  sky((start / 1000) % 600, sport ? 1 : blueSky ? 2 : 0);
+  sky((start / 1000) % 600, sport ? 1 : blueSky ? 2 : 0, hue);
   if (!moving()) return;
   // A timer keeps the frame rate low, the next draw waits for the display.
   const budget = innerWidth > 800 ? 55 : 110;
@@ -164,17 +183,23 @@ function paint() {
 function wake() {
   if (!timer && !loop && moving()) paint();
 }
+// Marks the page as resting once nobody touched it for restAfter.
+function rest() {
+  const left = restAfter - (performance.now() - lastInput);
+  idle = left > 0 ? setTimeout(rest, left) : 0;
+  document.body.toggleAttribute("data-rest", !idle);
+}
 export function ambience(theme, fx) {
-  const arena = theme === "stadium";
-  const blue = theme === "wood";
-  if (ready && sport === arena && blueSky === blue && enabled === fx) return;
-  ready = true;
-  sport = arena;
-  blueSky = blue;
+  if (scene === theme && enabled === fx) return;
+  scene = theme;
+  sport = theme === "stadium";
+  blueSky = theme === "wood";
+  still = calm.includes(theme);
   enabled = fx;
   const canvas = document.querySelector("#sky");
   const stadium = document.querySelector("#stands");
-  if (arena) stands(stadium);
+  hue = parseFloat(getComputedStyle(canvas).getPropertyValue("--sky-hue")) || 0;
+  if (sport) stands(stadium);
   const frame = () => {
     halt();
     if (document.hidden || !enabled) return;
@@ -212,8 +237,10 @@ export function ambience(theme, fx) {
     cover();
     const input = () => {
       lastInput = performance.now();
+      if (!idle) rest();
       wake();
     };
+    rest();
     for (const type of ["pointerdown", "pointermove", "keydown", "wheel"])
       addEventListener(type, input, { capture: true, passive: true });
     canvas.addEventListener("webglcontextlost", (e) => {

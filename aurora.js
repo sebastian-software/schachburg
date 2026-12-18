@@ -72,9 +72,16 @@ export function magicPiece(type, color) {
     </g></svg>`;
 }
 
+// Each star draws its own 5px glow, scaled to its viewBox. As a CSS filter on
+// the twinkling element, the glow kept WebKit without a GPU busy for seconds
+// after every page load.
+const sizes = [6, 10, 14, 18, 22];
+const glows = "<defs>" + sizes.map((size, i) =>
+  `<filter id="glow${i}" x="-2" y="-2" width="5" height="5" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="0" stdDeviation="${+(60 / size).toFixed(2)}" flood-color="#fff"/></filter>`).join("") + "</defs>";
+
 export function dreamSky() {
   let lights = "";
   for (let i=0; i<56; i++)
-    lights += `<svg viewBox="-12 -12 24 24" style="left:${(i*57+3)%99}%;top:${(i*i*11+i*17+2)%97}%;width:${6+i%5*4}px;animation-delay:-${i*.47}s"><path fill="${["#fff6b8","#fff","#9effff"][i%3]}" d="${star}"/></svg>`;
+    lights += `<svg viewBox="-12 -12 24 24" style="left:${(i*57+3)%99}%;top:${(i*i*11+i*17+2)%97}%;width:${sizes[i%5]}px;animation-delay:-${i*.47}s">${i ? "" : glows}<path fill="${["#fff6b8","#fff","#9effff"][i%3]}" filter="url(#glow${i%5})" d="${star}"/></svg>`;
   return '<div id="dreamSky" aria-hidden="true"><div class="prism"></div><div class="foam"></div>'+lights+'</div>';
 }

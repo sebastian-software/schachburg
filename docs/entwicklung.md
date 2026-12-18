@@ -65,7 +65,13 @@ Im Kapitel `pin` in [practice.js](../practice.js) steht der weiße Läufer auf F
 
 Farben stehen als Tokens am Anfang von [style.css](../style.css): gemeinsame Farben wie Sprechblase und Fokusring, dazu die Themenfarben mit den Werten von Honigholz. Ein neues Thema setzt in einem eigenen Block `body[data-theme="…"]` nur seine Tokens für Flächen, Rahmen, Felder, Brettrahmen und Kulisse. Seinen Namen in [backend/model.js](../backend/model.js) und in der Auswahl in [main.js](../main.js) ergänzen. Komponenten lesen Themenfarben und gemeinsame Farben nur aus Tokens. Einzelne Zustandsfarben, etwa Hugos Warnblase, stehen direkt in ihrer Regel. Eigene Selektoren braucht ein Thema nur für Kulisse und Schmuck, etwa die Linien im Stadion. Handyregeln stehen in [mobile.css](../mobile.css) unter einer gemeinsamen Media Query für Hoch- und Querformat, Stapelebenen als `--z-…` ebenfalls bei den Tokens.
 
-Kleine Schrift auf der hervorgehobenen Fläche `--action`, etwa im aktuellen Profil, nutzt `--text-soft-on-action` und `--gold-on-action`. Beide halten 4,5:1 auf `--action` in jedem Thema. Ein neues Thema prüft das mit [contrast.test.mjs](../contrast.test.mjs). Animierter Schmuck braucht keine eigene Pause für Dialoge: Solange einer offen ist, hält eine Regel in style.css alle Animationen dahinter an, damit der Browser die Unschärfe nicht in jedem Bild neu berechnet.
+Kleine Schrift auf der hervorgehobenen Fläche `--action`, etwa im aktuellen Profil, nutzt `--text-soft-on-action` und `--gold-on-action`. Beide halten 4,5:1 auf `--action` in jedem Thema. Ein neues Thema prüft das mit [contrast.test.mjs](../contrast.test.mjs). Animierter Schmuck braucht keine eigene Pause für Dialoge: Solange einer offen ist, hält eine Regel in style.css alle Animationen dahinter an, damit der Browser die Unschärfe nicht in jedem Bild neu berechnet. Nach 45 Sekunden ohne Eingabe ruhen Kulisse und Brettschmuck wie der Himmel (`data-rest`).
+
+Ohne GPU-Beschleunigung, etwa in WebKit auf Linux, kostet jedes Bild viel Rechenzeit. Drei Regeln halten die Themen dort flüssig:
+
+- Hat ein Thema eigenen animierten Schmuck wie Sterne oder Glühwürmchen, bleibt sein Himmel still (`calm` in [effects.js](../effects.js)). Bewegen sich beide, fällt Glitzerreich auf unter 10 Bilder pro Sekunde.
+- Den Farbton des Himmels setzt ein Thema über `--sky-hue`. Der Shader dreht die Farben selbst, denn ein CSS-Filter auf dem Canvas kostet bei jedem Bild.
+- Leuchtet ein animiertes `<svg>`-Element, gehört das Leuchten als SVG-Filter in seine Zeichnung, nicht als CSS-Filter auf das Element. So zeichnet [aurora.js](../aurora.js) die Sterne. Als CSS-Filter verzögerte ihr Leuchten nach jedem Laden die ersten Bilder um Sekunden.
 
 ## Hugos Ton oder Sprache ändern
 
