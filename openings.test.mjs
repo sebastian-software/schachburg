@@ -38,6 +38,15 @@ for (const mobile of [true, false]) {
     await click("#openings");
     assert.equal(await page.locator("[data-chapter]:visible").count(), 8);
     await page.screenshot({path: "/tmp/guide-openings-" + mobile + ".png"});
+    // Back from a chapter, the overview shows its section again and keyboard
+    // focus returns to the chapter.
+    const italian = page.locator("[data-chapter]").filter({hasText:"Italienische Partie"});
+    await italian.focus();
+    await page.keyboard.press("Enter");
+    await page.focus("#contents");
+    await page.keyboard.press("Enter");
+    assert.ok(await italian.evaluate(b => b === document.activeElement));
+    assert.equal(await page.locator("[data-chapter]:visible").count(), 8);
     for (const [title, moves] of [
       ["Italienische Partie", ["e2e4", "g1f3", "f1c4", "e1g1"]],
       ["Sizilianische Verteidigung", ["c7c5", "d7d6", "c5d4"]],

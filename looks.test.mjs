@@ -84,10 +84,7 @@ for (const mobile of [false, true]) {
     await checkLongPress("[data-s=e2]");
     await checkLongPress("#board small");
     await checkLongPress("#advice", false);
-    // On GitHub's Linux runners the "Wer spielt?" picker reopens on the first
-    // keypress here, so CI sets SKIP_KEYBOARD_FOCUS until that race is fixed.
-    if (process.env.SKIP_KEYBOARD_FOCUS) console.log("keyboard focus check skipped");
-    else if (!mobile) {
+    if (!mobile) {
       const focused = () =>
         p.evaluate(() => [
           document.activeElement.getAttribute("aria-label"),
@@ -104,6 +101,30 @@ for (const mobile of [false, true]) {
       await p.keyboard.press("Escape");
       assert.deepEqual(await focused(), ["E4, leer", 1]);
     }
+    // A new page in an open dialog starts on its heading, and going back
+    // returns to the control that opened the page.
+    const active = () =>
+      p.evaluate(() => [
+        document.activeElement.id,
+        document.querySelector("#title").textContent,
+      ]);
+    const press = async (selector) => {
+      await p.focus(selector);
+      await p.keyboard.press("Enter");
+    };
+    await press("#gear");
+    await press("#designs");
+    assert.deepEqual(await active(), ["title", "Brett und Figuren"]);
+    await p.keyboard.press("Escape");
+    await press("#gear");
+    await press("#manage");
+    assert.deepEqual(await active(), ["title", "Wer spielt?"]);
+    await press("#create");
+    assert.deepEqual(await active(), ["title", "Neues Profil"]);
+    await press("#cancelEdit");
+    assert.deepEqual(await active(), ["create", "Wer spielt?"]);
+    await p.keyboard.press("Escape");
+    await p.waitForSelector("dialog:not(#welcome)", { state: "hidden" });
     await shot("castle");
     await click("#gear");
     await click("#designs");

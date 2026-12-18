@@ -151,7 +151,8 @@ export function guide(modal, name, recent, learned, elo, play, chapter, bindStra
         ? "Probier mal, drei Schritte vorauszudenken. Du ziehst, Schwarz antwortet. Und dann?"
         : "Probier’s doch erst mal selbst. Ich helfe dir, wenn du magst.";
   let course = chapter?.course ?? next.course ?? 0;
-  const list = () => modal("Hugos Schach-Guide", `
+  // Open the overview on the section to show, before modal() picks the focus.
+  const list = (id = section(chapter ?? next)) => modal("Hugos Schach-Guide", `
     <div class="explanation"><img src="./hugo.svg" alt="Hugo"><p id="guideWelcome"></p></div>
     <button id="suggested">Jetzt üben · ${next.title}</button>
     <div class="guideHead">Nachschlagen <span>${learned.length} / ${chapters.length} gelöst</span></div>
@@ -200,7 +201,7 @@ export function guide(modal, name, recent, learned, elo, play, chapter, bindStra
       });
     }
     tabs.forEach(b => b.onclick = () => group(b.id));
-    group(section(chapter ?? next));
+    group(id);
 
     document.querySelector("#suggested").onclick = () => play(chapters.indexOf(next));
     document.querySelectorAll("[data-chapter]").forEach((button) => {
@@ -216,7 +217,7 @@ export function guide(modal, name, recent, learned, elo, play, chapter, bindStra
             <button class="quiet" id="contents">Zur Meisterakademie</button>`, () => {
             const stop = bindStrategy(c);
             document.querySelector("#tryChapter").onclick = () => { stop(); play(i); };
-            document.querySelector("#contents").onclick = () => { stop(); list(); group("academy"); };
+            document.querySelector("#contents").onclick = () => { stop(); list("academy"); };
           });
           return;
         }
@@ -228,7 +229,7 @@ export function guide(modal, name, recent, learned, elo, play, chapter, bindStra
           <button class="quiet" id="contents">Zur Kapitelübersicht</button>`, () => {
           const stop = bindStrategy(c);
           document.querySelector("#tryChapter").onclick = () => { stop(); play(i); };
-          document.querySelector("#contents").onclick = () => { stop(); list(); group(section(c)); };
+          document.querySelector("#contents").onclick = () => { stop(); list(section(c)); };
         });
       };
     });

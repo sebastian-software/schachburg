@@ -1377,17 +1377,38 @@ function revealTraining() {
   else if (label.bottom > coach.bottom)
     $("#coach").scrollTop += label.bottom - coach.bottom;
 }
+// Swapping the content of an open dialog drops keyboard focus to <body>.
+// Remember the control that led away from each page, so "Zurück" returns there.
+const trail = new Map();
+dialog.addEventListener("close", () => trail.clear());
+function locate(control) {
+  if (control.id) return "#" + CSS.escape(control.id);
+  const data = control
+    .getAttributeNames()
+    .find((name) => name.startsWith("data-") && name !== "data-icon");
+  return data && `[${data}="${CSS.escape(control.getAttribute(data))}"]`;
+}
 function modal(title, html, bind) {
   pauseClock();
+  const swap = dialog.open,
+    from = document.activeElement;
+  if (swap && $("#options").contains(from))
+    trail.set($("#title").textContent, locate(from));
   $("#title").textContent = title;
   $("#options").innerHTML = html;
   dialog.removeAttribute("aria-describedby");
   bind();
   if (!dialog.open) dialog.showModal();
-  // Results and promotions start on their main action instead of the close button.
-  $("#options [autofocus]")?.focus();
   dialog.scrollTop = 0;
   $("#options").scrollTop = 0;
+  // Results and promotions start on their main action instead of the close
+  // button. A new page in an open dialog starts on its heading, or on the
+  // control that led away from it before.
+  const back = swap && trail.get(title),
+    target =
+      $("#options [autofocus]") || (back ? $("#options").querySelector(back) : null);
+  if (target?.getClientRects().length && !target.disabled) target.focus();
+  else if (swap && !dialog.contains(document.activeElement)) $("#title").focus();
 }
 $("#history").onclick = () => {
   modal("Zugverlauf", '<div class="historyList"></div>', () => {

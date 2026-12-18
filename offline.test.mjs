@@ -22,6 +22,7 @@ for (const engine of [chromium, webkit]) {
   let stopped = false,
     upgrade = false,
     corrupt = false,
+    missing = false,
     legacy = "";
   // Worker downloads revalidate and carry "Cache-Control: max-age=0".
   const downloads = [];
@@ -53,7 +54,10 @@ for (const engine of [chromium, webkit]) {
         .end(legacy);
       return;
     }
-    if (!/^(assets\/)?[a-zA-Z0-9._-]+$/.test(file)) {
+    if (
+      !/^(assets\/)?[a-zA-Z0-9._-]+$/.test(file) ||
+      (missing && file === "hugo-map.ogg")
+    ) {
       res.writeHead(404).end();
       return;
     }
@@ -131,7 +135,8 @@ for (const engine of [chromium, webkit]) {
           Promise.all(paths.map(async (path) => !!(await caches.match(path)))),
         paths,
       );
-    assert.ok(downloads.includes("hugo-coach.bin"));
+    // Only this test's own server sees the worker's requests.
+    if (!process.env.GAME_URL) assert.ok(downloads.includes("hugo-coach.bin"));
     // The first visit stores only the core package.
     assert.deepEqual(
       await has([
@@ -290,11 +295,48 @@ for (const engine of [chromium, webkit]) {
     assert.match(await p.innerText(".speech"), /matt/i);
     assert.deepEqual(errors, []);
     console.log(engine.name(), "offline review OK");
-    // npm run test:e2e sets SKIP_OFFLINE_REPAIR because this step often fails
-    // there, probably because the service worker refetches before Playwright
-    // reconnects it. Run node offline.test.mjs alone to include it.
-    if (!process.env.GAME_URL && !process.env.SKIP_OFFLINE_REPAIR) {
-      await p.click("#leave");
+    // A file missing from the core package is reported while offline and
+    // restored with "Erneut laden" once the network is back.
+    await p.click("#leave");
+    await p.evaluate(async () => {
+      const key = (await caches.keys()).find((k) =>
+        k.startsWith("schachburg:"),
+      );
+      await (await caches.open(key)).delete("./hugo-map.ogg");
+    });
+    await p.click("#gear");
+    await p.waitForSelector("#offlineRetry");
+    stopped = false;
+    await ctx.setOffline(false);
+    // Going online starts a check by itself. Playwright may reconnect the
+    // service worker a moment after the page, so that check can still fail;
+    // then the family presses "Erneut laden", here at most a few times.
+    const repair = async () => {
+      for (let attempt = 1; ; attempt++) {
+        await p.waitForFunction(
+          () =>
+            navigator.onLine &&
+            document.querySelector("#offlineState").textContent !==
+              "Offline-Paket wird vorbereitet …",
+        );
+        if ((await p.textContent("#offlineState")) === "Offline bereit")
+          return attempt - 1;
+        assert.ok(attempt <= 5, "Erneut laden did not repair the package");
+        await p.waitForTimeout(250 * attempt);
+        await p.click("#offlineRetry");
+      }
+    };
+    await repair();
+    const repaired = () =>
+      p.evaluate(async () => !!(await caches.match("./hugo-map.ogg")));
+    assert.ok(await repaired());
+    console.log("Repair OK");
+    // Old workers and broken downloads need this test's own server.
+    if (!process.env.GAME_URL) {
+      // With the file still missing on the server, only "Erneut laden"
+      // can repair the package after the download is back.
+      missing = true;
+      await p.click("form button");
       await p.evaluate(async () => {
         const key = (await caches.keys()).find((k) =>
           k.startsWith("schachburg:"),
@@ -303,23 +345,10 @@ for (const engine of [chromium, webkit]) {
       });
       await p.click("#gear");
       await p.waitForSelector("#offlineRetry");
-      stopped = false;
-      await ctx.setOffline(false);
-      const ready = () =>
-        p.waitForFunction(
-          () =>
-            document.querySelector("#offlineState").textContent ===
-            "Offline bereit",
-        );
-      // The emulated network can reach the worker a moment after the page.
-      await ready().catch(async () => {
-        await p.click("#offlineRetry");
-        await ready();
-      });
-      assert.ok(
-        await p.evaluate(async () => !!(await caches.match("./hugo-map.ogg"))),
-      );
-      console.log("Repair OK");
+      missing = false;
+      assert.ok((await repair()) >= 1);
+      assert.ok(await repaired());
+      console.log("Erneut laden OK");
 
       // A worker from before optional packs stored every file. Its update
       // keeps everything offline and reuses the files instead of downloading.

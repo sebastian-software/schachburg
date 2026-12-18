@@ -177,6 +177,10 @@ button:not(:disabled):active {
   box-shadow: 0 0 0 6px #70eeff !important;
   z-index: 5;
 }
+/* The dialog heading takes focus only when the dialog switches pages. */
+#title {
+  outline: none;
+}
 .srOnly {
   position: absolute;
   inset: 0 auto auto 0;

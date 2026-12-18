@@ -64,13 +64,10 @@ async function serve() {
 }
 
 function run(file) {
-  // offline.test.mjs needs its own server to simulate an update, so it runs
-  // without GAME_URL and skips only its unreliable cache repair step.
+  // offline.test.mjs needs its own server to simulate updates and broken
+  // downloads, so it runs without GAME_URL here.
   const env = { ...process.env, GAME_URL: url.href };
-  if (normalize(file) === "offline.test.mjs" && local) {
-    delete env.GAME_URL;
-    env.SKIP_OFFLINE_REPAIR = "1";
-  }
+  if (normalize(file) === "offline.test.mjs" && local) delete env.GAME_URL;
   const child = spawn(process.execPath, [file], { stdio: "inherit", env });
   return new Promise((resolve) => child.on("close", (code) => resolve(code === 0)));
 }
