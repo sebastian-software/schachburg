@@ -18,6 +18,15 @@ for (const mobile of [false, true]) {
       console.log(String(err));
     });
     p.setDefaultTimeout(4500);
+    p.on("console", (m) => { if (m.text().startsWith("DBGM")) console.log(m.text()); });
+    await p.addInitScript(() => {
+      const show = HTMLDialogElement.prototype.showModal;
+      HTMLDialogElement.prototype.showModal = function () {
+        console.log("DBGM showModal " + this.id + " now=" + Date.now() + " last=" + sessionStorage.getItem("schachburg.lastChoice") + " hidden=" + document.hidden + " " + new Error().stack.split("\n").slice(1, 6).join(" | "));
+        return show.call(this);
+      };
+      for (const t of ["focus", "visibilitychange", "pageshow"]) window.addEventListener(t, () => console.log("DBGM event " + t + " hidden=" + document.hidden + " now=" + Date.now()), true);
+    });
     await p.goto(process.env.GAME_URL || "http://127.0.0.1:4173/");
     await p.click("#guest");
     const click = (s) => p.click(s);
