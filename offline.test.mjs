@@ -22,6 +22,7 @@ for (const engine of [chromium, webkit]) {
   let stopped = false,
     upgrade = false,
     corrupt = false,
+    missing = false,
     legacy = "";
   // Worker downloads revalidate and carry "Cache-Control: max-age=0".
   const downloads = [];
@@ -53,7 +54,10 @@ for (const engine of [chromium, webkit]) {
         .end(legacy);
       return;
     }
-    if (!/^(assets\/)?[a-zA-Z0-9._-]+$/.test(file)) {
+    if (
+      !/^(assets\/)?[a-zA-Z0-9._-]+$/.test(file) ||
+      (missing && file === "hugo-map.ogg")
+    ) {
       res.writeHead(404).end();
       return;
     }
@@ -307,24 +311,45 @@ for (const engine of [chromium, webkit]) {
     // Going online starts a check by itself. Playwright may reconnect the
     // service worker a moment after the page, so that check can still fail;
     // then the family presses "Erneut laden", here at most a few times.
-    for (let attempt = 1; ; attempt++) {
-      await p.waitForFunction(
-        () =>
-          navigator.onLine &&
-          document.querySelector("#offlineState").textContent !==
-            "Offline-Paket wird vorbereitet …",
-      );
-      if ((await p.textContent("#offlineState")) === "Offline bereit") break;
-      assert.ok(attempt <= 5, "Erneut laden did not repair the package");
-      await p.waitForTimeout(250 * attempt);
-      await p.click("#offlineRetry");
-    }
-    assert.ok(
-      await p.evaluate(async () => !!(await caches.match("./hugo-map.ogg"))),
-    );
+    const repair = async () => {
+      for (let attempt = 1; ; attempt++) {
+        await p.waitForFunction(
+          () =>
+            navigator.onLine &&
+            document.querySelector("#offlineState").textContent !==
+              "Offline-Paket wird vorbereitet …",
+        );
+        if ((await p.textContent("#offlineState")) === "Offline bereit")
+          return attempt - 1;
+        assert.ok(attempt <= 5, "Erneut laden did not repair the package");
+        await p.waitForTimeout(250 * attempt);
+        await p.click("#offlineRetry");
+      }
+    };
+    await repair();
+    const repaired = () =>
+      p.evaluate(async () => !!(await caches.match("./hugo-map.ogg")));
+    assert.ok(await repaired());
     console.log("Repair OK");
     // Old workers and broken downloads need this test's own server.
     if (!process.env.GAME_URL) {
+      // With the file still missing on the server, only "Erneut laden"
+      // can repair the package after the download is back.
+      missing = true;
+      await p.click("form button");
+      await p.evaluate(async () => {
+        const key = (await caches.keys()).find((k) =>
+          k.startsWith("schachburg:"),
+        );
+        await (await caches.open(key)).delete("./hugo-map.ogg");
+      });
+      await p.click("#gear");
+      await p.waitForSelector("#offlineRetry");
+      missing = false;
+      assert.ok((await repair()) >= 1);
+      assert.ok(await repaired());
+      console.log("Erneut laden OK");
+
       // A worker from before optional packs stored every file. Its update
       // keeps everything offline and reuses the files instead of downloading.
       const paths = Object.keys(
