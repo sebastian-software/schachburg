@@ -63,7 +63,7 @@ Im Kapitel `pin` in [practice.js](../practice.js) steht der weiße Läufer auf F
 
 ## Ein Brettthema ergänzen
 
-Farben stehen als Tokens am Anfang von [style.css](../style.css): gemeinsame Farben wie Sprechblase und Fokusring, dazu die Themenfarben mit den Werten von Honigholz. Ein neues Thema setzt in einem eigenen Block `body[data-theme="…"]` nur seine Tokens für Flächen, Rahmen, Felder, Brettrahmen und Kulisse. Seinen Namen in [backend/model.js](../backend/model.js) und in der Auswahl in [main.js](../main.js) ergänzen. Komponenten lesen ausschließlich Tokens. Eigene Selektoren braucht ein Thema nur für Kulisse und Schmuck, etwa die Linien im Stadion. Handyregeln stehen in [mobile.css](../mobile.css) unter einer gemeinsamen Media Query für Hoch- und Querformat, Stapelebenen als `--z-…` ebenfalls bei den Tokens.
+Farben stehen als Tokens am Anfang von [style.css](../style.css): gemeinsame Farben wie Sprechblase und Fokusring, dazu die Themenfarben mit den Werten von Honigholz. Ein neues Thema setzt in einem eigenen Block `body[data-theme="…"]` nur seine Tokens für Flächen, Rahmen, Felder, Brettrahmen und Kulisse. Seinen Namen in [backend/model.js](../backend/model.js) und in der Auswahl in [main.js](../main.js) ergänzen. Komponenten lesen Themenfarben und gemeinsame Farben nur aus Tokens. Einzelne Zustandsfarben, etwa Hugos Warnblase, stehen direkt in ihrer Regel. Eigene Selektoren braucht ein Thema nur für Kulisse und Schmuck, etwa die Linien im Stadion. Handyregeln stehen in [mobile.css](../mobile.css) unter einer gemeinsamen Media Query für Hoch- und Querformat, Stapelebenen als `--z-…` ebenfalls bei den Tokens.
 
 ## Hugos Ton oder Sprache ändern
 
