@@ -27,7 +27,7 @@ Bestandteile von Drittanbietern behalten ihre eigenen Lizenzen.
 
 ## Drittanbieter
 
-[Stockfish.js v19.0.2](https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.2) ist ein eigenständiges Programm und bleibt unter der [GPLv3](public/Copying.txt). Die App startet es in einem eigenen Web Worker und tauscht mit ihm nur UCI-Textbefehle aus. JS- und WASM-Datei sind unveränderte Release-Artefakte. Das [Quellarchiv](public/stockfish-source.tar.gz) enthält den zugehörigen Quellcode und die Build-Skripte. Für den Lite-Build das [Netz von Chris Bao](public/nn-61e7af4bb97d.nnue) nach src/ im entpackten Archiv kopieren und dort gemäß Upstream-Anleitung im Projektstamm `npm run build-single-lite` ausführen. Die [Lizenzhinweise](public/Licenses.txt) enthalten auch chess.js, Lucide, Fredoka und Nunito.
+[Stockfish.js v19.0.2](https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.2) ist ein eigenständiges Programm und bleibt unter der [GPLv3](public/Copying.txt). Die App startet es in einem eigenen Web Worker und tauscht mit ihm nur UCI-Textbefehle aus. JS- und WASM-Datei sind unveränderte Release-Artefakte. Das [Quellarchiv](public/stockfish-source.tar.gz) enthält den zugehörigen Quellcode und die Build-Skripte. Für den Lite-Build das [Netz von Chris Bao](public/nn-61e7af4bb97d.nnue) nach src/ im entpackten Archiv kopieren und dort gemäß Upstream-Anleitung im Projektstamm `npm run build-single-lite` ausführen. Die [Lizenzhinweise](public/Licenses.txt) enthalten auch chess.js, Lucide, Fredoka, Nunito und die Ladehilfe von Vite.
 
 ## Rechtliches
 
