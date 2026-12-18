@@ -129,6 +129,11 @@ for (const mobile of [false, true]) {
     await click("#gear");
     await click("#designs");
     await shot("teams");
+    // Without a GPU, WebKit renders the moving Glitzerreich sky under the
+    // blurred dialog backdrop at a few frames per second, and single frames
+    // take seconds. Clicks wait for frames, so they ran past the timeout in
+    // CI. Only the persisted look is under test here, so keep it still.
+    await p.emulateMedia({ reducedMotion: "reduce" });
     await click("#aurora");
     await p.reload();
     await p.waitForSelector("#board .magic");
@@ -138,6 +143,7 @@ for (const mobile of [false, true]) {
     await click("#designs");
     assert.match(await p.innerText("#sample"), /Meerjungfrau/);
     await click("#festival");
+    await p.emulateMedia({ reducedMotion: "no-preference" });
     await shot("festival");
     assert.equal(await p.locator("#board .festival.w").count(), 16);
     assert.equal(await p.locator("#board .festival.b").count(), 16);

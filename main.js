@@ -1400,8 +1400,9 @@ function revealTraining() {
 }
 // Swapping the content of an open dialog drops keyboard focus to <body>.
 // Remember the control that led away from each page, so "Zurück" returns there.
+// A freshly opened dialog starts a new trail. The close event cannot reset it:
+// it fires a task later and may arrive after the dialog has been reopened.
 const trail = new Map();
-dialog.addEventListener("close", () => trail.clear());
 function locate(control) {
   if (control.id) return "#" + CSS.escape(control.id);
   const data = control
@@ -1413,7 +1414,8 @@ function modal(title, html, bind) {
   pauseClock();
   const swap = dialog.open,
     from = document.activeElement;
-  if (swap && $("#options").contains(from))
+  if (!swap) trail.clear();
+  else if ($("#options").contains(from))
     trail.set($("#title").textContent, locate(from));
   $("#title").textContent = title;
   $("#options").innerHTML = html;

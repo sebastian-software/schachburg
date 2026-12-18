@@ -19,10 +19,13 @@ for (const engine of [webkit, chromium]) {
       console.log(String(e));
     });
     p.setDefaultTimeout(5000);
+    // The chess clock reads only performance.now. Freeze it, so only step()
+    // moves the clock and a slow runner cannot tick a second away between
+    // two reads.
     await p.addInitScript(() => {
-      const now = performance.now.bind(performance);
+      const start = performance.now();
       window.offset = 0;
-      performance.now = () => now() + window.offset;
+      performance.now = () => start + window.offset;
     });
     await p.goto(process.env.GAME_URL || "http://127.0.0.1:4173/");
     await p.click("#guest");
@@ -47,18 +50,22 @@ for (const engine of [webkit, chromium]) {
     await move("e2", "e4");
     await p.waitForSelector("#clockBlack.running");
     const white = await p.innerText("#clockWhite strong");
-    assert.match(white, /^02:4[78-9]|02:50/);
-    await click("#gear");
+    assert.equal(white, "02:50");
     const black = await p.innerText("#clockBlack strong");
+    assert.equal(black, "03:00");
+    await click("#gear");
+    await p.waitForSelector("#designs");
     await step(60000);
     await click("form button");
     await p.waitForSelector("#clockBlack.running");
     assert.equal(await p.innerText("#clockBlack strong"), black);
     await click("#school");
+    await p.waitForSelector("#leave");
     await step(60000);
     await click("#leave");
     await p.waitForSelector("#clockBlack.running");
     assert.equal(await p.innerText("#clockWhite strong"), white);
+    assert.equal(await p.innerText("#clockBlack strong"), black);
     if (mobile) {
       for (const [width, height] of [
         [320, 568],
@@ -115,10 +122,22 @@ for (const engine of [webkit, chromium]) {
     await click("#new");
     await p.selectOption("#mode", "easy");
     await click("#start");
-    await move("e2", "e4");
-    await p.waitForSelector("#clockBlack.running");
-    await click("#gear");
-    await p.waitForTimeout(1000);
+    // Open the settings in the same task as the move, before the reply timer
+    // (500 ms in respond()) can fire. Timers run in order, so once the 1 s
+    // timer queued after it has fired, the reply is ready and must wait.
+    await click("[data-s=e2]");
+    await p.evaluate(() =>
+      document.addEventListener("click", function open(e) {
+        if (!e.target.closest("[data-s=e4]")) return;
+        document.removeEventListener("click", open);
+        document.querySelector("#gear").click();
+        window.replyDue = new Promise((done) => setTimeout(done, 1000));
+      }),
+    );
+    await click("[data-s=e4]");
+    await p.evaluate(() => window.replyDue);
+    assert.equal(await p.isVisible("#designs"), true);
+    assert.equal(await p.locator("#clockBlack.running").count(), 0);
     assert.equal(await p.locator("#moves span").count(), 1);
     await click("form button");
     await p.waitForSelector("#clockWhite.running");
