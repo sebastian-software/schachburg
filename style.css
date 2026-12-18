@@ -1,9 +1,10 @@
 * {
   box-sizing: border-box;
 }
-/* Design tokens. Components read colours only from here: shared colours
-   first, then the theme colours with the values of Honigholz, the default
-   theme. Each body[data-theme] block below sets its own theme colours. */
+/* Design tokens. Components read shared and theme colours from here;
+   single state colours stay in their rule. Shared colours come first, then
+   the theme colours with the values of Honigholz, the default theme. Each
+   body[data-theme] block below sets its own theme colours. */
 :root {
   color-scheme: dark;
   font:
