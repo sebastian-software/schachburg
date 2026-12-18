@@ -1,3 +1,8 @@
+/* Phone layout. Every phone rule, portrait and landscape, uses one query:
+     @media (max-width: 800px), (max-height: 540px) and (max-width: 1024px)
+   Rules only for larger screens use its complement:
+     @media (min-width: 801px) and (min-height: 541px), (min-width: 1025px)
+   Portrait- or landscape-only phone rules add an orientation. */
 #history,
 .readMore,
 .install {
@@ -107,20 +112,36 @@
     background: linear-gradient(var(--night) calc(var(--top) + 52px), transparent);
     pointer-events: none;
   }
+  #sky {
+    opacity: 0.7;
+  }
+  .moon {
+    display: none;
+  }
   header {
     height: 52px;
     flex: none;
     width: var(--size);
   }
-  #school:after {
-    display: none;
+  h2 {
+    font-size: 1.25rem;
   }
   main {
+    flex-direction: column;
+    align-items: center;
     width: var(--size);
+    margin: 0;
     gap: 8px;
     flex: 1;
     min-height: 0;
     justify-content: flex-start;
+  }
+  .learning main {
+    gap: 4px;
+  }
+  aside {
+    width: var(--size);
+    margin: 0;
   }
   #arena {
     width: var(--board);
@@ -131,6 +152,12 @@
     height: var(--row);
     gap: 5px;
     font-size: 0.86rem;
+  }
+  /* A plate keeps the names readable on busy scenery. */
+  body:is([data-theme="stadium"], [data-theme="jungle"]) .player {
+    background: var(--plate);
+    border-radius: 12px;
+    padding: 0 8px;
   }
   .player .avatar {
     width: 27px;
@@ -193,6 +220,9 @@
     min-height: 0;
     flex: 1 0 auto;
     position: relative;
+  }
+  #training:not([hidden]) + #lesson {
+    margin: 5px 0;
   }
   /* Hugo's picture follows the text box and never makes it taller. */
   #coach #lesson img {
@@ -808,6 +838,11 @@
   #arena .player:has(.bot) { height: 32px; }
   #arena #frame { --rail: clamp(15px, 4.65cqw, 26px); }
   .learning #study:has(.teaching) { padding-block: 5px; gap: 4px; }
+  /* The trees frame a narrow screen. */
+  body[data-theme="jungle"] #grove { width: 145%; left: -24%; }
+}
+@media (max-width: 365px) {
+  .status { max-width: 30%; }
 }
 @media (orientation: landscape) and (max-height: 540px) and (max-width: 1024px) {
   header nav { gap: clamp(4px, 1vw, 8px); }

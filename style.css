@@ -37,7 +37,8 @@
   --rim: #569ad1;
   --bot: #126abb;
   --veil: #031b36bd;
-  /* Theme: board squares, frame and player names on the scenery. */
+  /* Theme: board squares, frame and player names on the scenery
+     (--plate: an optional backdrop behind the names). */
   --light: #ffdfa9;
   --dark: #b97449;
   --frame:
@@ -129,6 +130,7 @@ body[data-theme="stadium"] {
   --player-shadow:
     0 1px 5px #000,
     0 1px 4px #000;
+  --plate: #071d3fbb;
   --scene: linear-gradient(#031326, #00659b 44%, #041a32);
   --hill-filter: none;
   --sky-left: #40efcc99;
@@ -156,6 +158,7 @@ body[data-theme="jungle"] {
   --player-shadow:
     0 2px 3px #002b31,
     0 0 8px #003031;
+  --plate: #052b16bb;
   --scene:
     radial-gradient(ellipse at 86% 37%, #ffda79, transparent 28%),
     linear-gradient(#062c1c, #236034 19%, #a4ca62 40%, #245330 75%);
@@ -186,6 +189,7 @@ body[data-theme="aurora"] {
   --board-ring:
     0 0 0 3px #3c195f,
     0 0 12px #fbdbff;
+  --plate: #271949df;
   --scene:
     radial-gradient(ellipse at 70% 68%, #64dcef, transparent 58%),
     linear-gradient(#241354, #7448af 34%, #ff91c8 68%, #6335a6);
@@ -678,7 +682,8 @@ output {
     overflow-y: auto;
   }
 }
-@media (max-height: 790px) and (min-width: 801px) {
+@media (min-width: 801px) and (min-height: 541px) and (max-height: 790px),
+  (min-width: 1025px) and (max-height: 790px) {
   aside {
     gap: 12px;
     margin: 32px 0;
@@ -696,70 +701,6 @@ output {
     font-size: 0.9rem;
   }
 }
-@media (max-width: 800px) {
-  :root {
-    --size: min(94vw, 560px);
-  }
-  header {
-    height: 66px;
-    width: var(--size);
-  }
-  nav {
-    gap: 6px;
-  }
-  main {
-    flex-direction: column;
-    align-items: center;
-    margin: 0;
-    gap: 16px;
-  }
-  aside {
-    margin: 0;
-    width: var(--size);
-    gap: 14px;
-  }
-  .player {
-    height: 50px;
-    font-size: 1rem;
-    gap: 7px;
-  }
-  .avatar {
-    width: 33px;
-    height: 33px;
-    border-radius: 10px;
-  }
-  .level,
-  .status {
-    font-size: 0.78rem;
-  }
-  .panel {
-    padding: 15px;
-  }
-  h2 {
-    font-size: 1.25rem;
-  }
-  #lesson img {
-    width: 26%;
-    margin-left: 0;
-  }
-  #lesson {
-    margin: 9px 0;
-    gap: 16px;
-  }
-  #log {
-    flex: auto;
-    height: 220px;
-  }
-  #new {
-    order: 1;
-  }
-  #log {
-    order: 2;
-  }
-  .moon {
-    display: none;
-  }
-}
 #board button:has(.piece) {
   touch-action: none;
 }
@@ -772,7 +713,7 @@ output {
 .hill {
   width: 50.1%;
 }
-@media (min-width: 801px) and (max-width: 980px) {
+@media (min-width: 801px) and (max-width: 980px) and (min-height: 541px) {
   :root {
     --size: 51vw;
   }
@@ -781,17 +722,6 @@ output {
   }
   .panel {
     padding: 14px;
-  }
-}
-@media (max-width: 365px) {
-  .player {
-    font-size: 0.87rem;
-  }
-  .level {
-    font-size: 0.72rem;
-  }
-  .status {
-    max-width: 30%;
   }
 }
 
@@ -908,59 +838,6 @@ output {
   background: var(--control);
   box-shadow: none;
   color: white;
-}
-@media (max-width: 800px) {
-  #school {
-    width: 44px;
-    padding: 0;
-  }
-  #school span {
-    display: none;
-  }
-  .learning header {
-    display: none;
-  }
-  .learning main {
-    gap: 4px;
-  }
-  .learning #bottom {
-    font-size: 0.88rem;
-    height: 40px;
-  }
-  #study .panel {
-    gap: 10px;
-    padding: 13px;
-  }
-  .speech p {
-    font-size: 0.94rem;
-    padding: 10px;
-  }
-  .speech img {
-    width: 21%;
-  }
-  .schoolName {
-    font-size: 1.26rem;
-  }
-}
-@media (max-width: 365px) {
-  nav {
-    gap: 3px;
-  }
-  .learning #bottom {
-    font-size: 0.77rem;
-  }
-}
-@media (max-width: 800px) {
-  #school {
-    position: relative;
-  }
-  #school:after {
-    content: "Schule";
-    font-size: 0.64rem;
-    position: absolute;
-    top: 97%;
-    text-shadow: 0 1px 3px #111;
-  }
 }
 #profiles {
   position: relative;
@@ -1283,7 +1160,8 @@ body:has(#coach.risk) .arrows g {
 #options #sample .demo:nth-child(even) {
   background: var(--control);
 }
-@media (min-width: 801px) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 801px) and (min-height: 541px) and (prefers-reduced-motion: no-preference),
+  (min-width: 1025px) and (prefers-reduced-motion: no-preference) {
   body[data-fx="on"] #board .selected .piece {
     animation: hoverPiece 1.7s ease-in-out infinite alternate;
   }
@@ -1291,19 +1169,6 @@ body:has(#coach.risk) .arrows g {
     to {
       translate: 0 -4px;
     }
-  }
-}
-@media (max-width: 800px) {
-  #sky {
-    opacity: 0.7;
-  }
-  body[data-theme="stadium"] .player {
-    background: #071d3fbb;
-    border-radius: 12px;
-    padding: 0 8px;
-  }
-  #decision {
-    scroll-margin-bottom: 16px;
   }
 }
 #training {
@@ -1334,14 +1199,6 @@ body:has(#coach.risk) .arrows g {
 }
 #night > .moon {
   z-index: 1;
-}
-@media (max-width: 800px) {
-  #training {
-    margin-top: 5px;
-  }
-  #training:not([hidden]) + #lesson {
-    margin: 5px 0;
-  }
 }
 .kit.w {
   --stripe: #ed4248;
@@ -1458,17 +1315,6 @@ body[data-pieces="monkeys"] {
       opacity: 0.38;
       transform: translate(14px, -17px);
     }
-  }
-}
-@media (max-width: 800px) {
-  body[data-theme="jungle"] #grove {
-    width: 145%;
-    left: -24%;
-  }
-  body[data-theme="jungle"] .player {
-    background: #052b16bb;
-    border-radius: 12px;
-    padding: 0 8px;
   }
 }
 #tryGesture {
@@ -1866,7 +1712,7 @@ body[data-theme="aurora"] #dreamSky { display:block; position:absolute; inset:0;
     radial-gradient(ellipse 23% 64% at 80% 109%,#afdafa 68%,transparent 70%),
     linear-gradient(transparent 50%,#dbb4fa);
 }
-body[data-theme="aurora"] .player { background:#271949df; padding-inline:8px; border-radius:14px; }
+body[data-theme="aurora"] .player { background:var(--plate); padding-inline:8px; border-radius:14px; }
 @keyframes glint { 0%,100% { opacity:.24;transform:scale(.62) rotate(-18deg) } 48% { opacity:1;transform:scale(1.16) rotate(16deg) } }
 @media (prefers-reduced-motion:no-preference) {
   body[data-fx="on"] #dreamSky svg { animation:glint 3.8s ease-in-out infinite; }
