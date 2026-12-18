@@ -17,6 +17,10 @@
   --text-soft: #bac8e3;
   --gold: #ffce60;
   --mint: #73ecd1;
+  /* Small text on the brighter --action surface, such as the current
+     profile. Both keep 4.5:1 on the --action of every theme. */
+  --text-soft-on-action: #dde6f5;
+  --gold-on-action: #ffe294;
   /* The status bar and the fixed phone toolbar. */
   --night: #071f40;
   /* Hugo's speech bubbles. */
@@ -932,6 +936,12 @@ output {
 #options #avatars [aria-pressed="true"] {
   border: 2px solid var(--gold);
   background: var(--action);
+}
+#options .member[aria-pressed="true"] small {
+  color: var(--text-soft-on-action);
+}
+#options .member[aria-pressed="true"] strong {
+  color: var(--gold-on-action);
 }
 .profileActions {
   display: flex;
