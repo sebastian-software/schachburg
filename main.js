@@ -1021,7 +1021,7 @@ function play(lan) {
       );
     }
     react(dest.querySelector(".piece"), 150);
-    dest.style.zIndex = 3;
+    dest.style.zIndex = "var(--z-raised)";
     dest.querySelector("svg").animate(
       [
         {
@@ -1256,7 +1256,7 @@ window.addEventListener("pointermove", (e) => {
     draw();
   }
   const svg = field(drag.from).querySelector("svg");
-  svg.style.zIndex = 6;
+  svg.style.zIndex = "var(--z-drag)";
   svg.style.transform = "translate(" + x + "px," + y + "px) scale(1.12)";
 });
 window.addEventListener("pointerup", (e) => {

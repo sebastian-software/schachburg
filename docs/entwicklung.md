@@ -61,6 +61,10 @@ Bei jedem Push auf `main` führt die [Pages-Pipeline](../.github/workflows/pages
 
 Im Kapitel `pin` in [practice.js](../practice.js) steht der weiße Läufer auf F1. Die Folge `["f1b5"]` beschreibt seinen Zug. Der Pfeil `b5c6` zeigt anschließend, wen der Läufer angreift. Der zweite Pfeil `c6e8` setzt die Linie bis zum schwarzen König fort. Damit sieht das Kind, warum der Springer auf C6 jetzt nicht wegspringen darf. Die Frage vor dem Zug, die Pfeile nach dem Zug und der Sprechtext erfüllen jeweils eine eigene Aufgabe.
 
+## Ein Brettthema ergänzen
+
+Farben stehen als Tokens am Anfang von [style.css](../style.css): gemeinsame Farben wie Sprechblase und Fokusring, dazu die Themenfarben mit den Werten von Honigholz. Ein neues Thema setzt in einem eigenen Block `body[data-theme="…"]` nur seine Tokens für Flächen, Rahmen, Felder, Brettrahmen und Kulisse. Seinen Namen in [backend/model.js](../backend/model.js) und in der Auswahl in [main.js](../main.js) ergänzen. Komponenten lesen ausschließlich Tokens. Eigene Selektoren braucht ein Thema nur für Kulisse und Schmuck, etwa die Linien im Stadion. Handyregeln stehen in [mobile.css](../mobile.css) unter einer gemeinsamen Media Query für Hoch- und Querformat, Stapelebenen als `--z-…` ebenfalls bei den Tokens.
+
 ## Hugos Ton oder Sprache ändern
 
 | Wo der Satz zu hören ist | Erst hier nachsehen |

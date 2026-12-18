@@ -107,7 +107,7 @@
   /* Match the installed app's status bar. Keep animated light, stars
      and scenery below the whole header, even with zero safe-area inset. */
   #night::after {
-    z-index: 2;
+    z-index: var(--z-scene-fade);
     content: "";
     position: absolute;
     inset: 0 0 auto;
@@ -603,7 +603,7 @@
   header, body.learning #top {
     position: fixed;
     inset: 0 0 auto;
-    z-index: 10;
+    z-index: var(--z-toolbar);
     width: 100%;
     margin: 0;
     height: calc(var(--top) + var(--toolbar));
