@@ -15,7 +15,9 @@ const cloud = (extra) => ({
 });
 
 for (const engine of [webkit, chromium]) {
-  const browser = await engine.launch();
+  const browser = await engine.launch({
+    executablePath: engine === webkit ? process.env.WEBKIT : process.env.CHROME,
+  });
   try {
     const open = async (storage, { skipWelcome = true, routes } = {}) => {
       const context = await browser.newContext({ serviceWorkers: "block" });

@@ -7,6 +7,8 @@ function reset() {
   if (!confirm("Alle Profile, Sterne und Partien auf diesem Gerät werden gelöscht. Eine verbundene Familie bleibt auf dem Server, du musst sie danach aber neu verbinden. Wirklich zurücksetzen?")) return;
   try {
     for (const k of Object.keys(localStorage)) if (k.startsWith("schachburg")) localStorage.removeItem(k);
+    // Also forget the player choice, so the fresh start asks who is playing.
+    for (const k of Object.keys(sessionStorage)) if (k.startsWith("schachburg")) sessionStorage.removeItem(k);
   } catch {}
   location.reload();
 }

@@ -10,7 +10,7 @@
 // Content-Encoding gzip, which breaks the integrity check of the offline package.
 import { createServer } from "node:http";
 import { readFile, readdir, access } from "node:fs/promises";
-import { extname } from "node:path";
+import { extname, normalize } from "node:path";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 
@@ -63,7 +63,7 @@ function run(file) {
   // offline.test.mjs needs its own server to simulate an update, so it runs
   // without GAME_URL and skips only its unreliable cache repair step.
   const env = { ...process.env, GAME_URL: url.href };
-  if (file === "offline.test.mjs" && local) {
+  if (normalize(file) === "offline.test.mjs" && local) {
     delete env.GAME_URL;
     env.SKIP_OFFLINE_REPAIR = "1";
   }

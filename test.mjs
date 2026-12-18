@@ -66,14 +66,12 @@ for (const mobile of [false, true]) {
     await p.waitForSelector("#moves span:nth-child(3)", { state: "attached" });
     await click("#undo");
     await click("#new");
-    await p.click("#guest");
     await p.selectOption("#mode", "sf");
     await p.selectOption("#side", "b");
     await click("#start");
     await p.waitForSelector("#moves span", { state: "attached" });
     assert.match(await p.innerText("#top"), /Stockfish/);
     await click("#new");
-    await p.click("#guest");
     await p.selectOption("#mode", "two");
     await click("#start");
     await move("f2 f3 e7 e5 g2 g4 d8 h4");
