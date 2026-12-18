@@ -162,6 +162,21 @@ for (const engine of [webkit, chromium]) {
     assert.equal(await wins(one), 1);
     assert.match((await stored(one, adaGame)).result, /anderen Fenster/);
     await context.close();
+    // The guest rating lives in the game. A window that loses the claim keeps the winner's rating.
+    context = await seeded({ "schachburg.game.guest": nearMate });
+    one = await page(context);
+    await one.click("#profiles");
+    await one.click(".member:last-child");
+    await one.evaluate(() => {
+      const k = "schachburg.game.guest";
+      localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k)), guestElo: 1009, guestHistory: [[1, 1000, 1009, 600, 1]] }));
+      localStorage.setItem("schachburg.recorded", JSON.stringify(["game-1"]));
+    });
+    await one.click("[data-s=h5]");
+    await one.click("[data-s=f7]");
+    await one.waitForFunction(() => JSON.parse(localStorage.getItem("schachburg.game.guest")).result);
+    assert.equal((await stored(one, "schachburg.game.guest")).guestElo, 1009);
+    await context.close();
 
     // The unrated notice closes when another tab replaces the game, so its choice cannot hit the new one.
     context = await seeded({ [adaGame]: { id: "game-2", moves: [], prefs: { tutor: true, level: "easy", mode: "relaxed", human: "w" } } });

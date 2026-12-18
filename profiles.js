@@ -62,14 +62,16 @@ function cloudGroup(c) {
   // the device lets the server skip a retried change. Otherwise continue as a new device.
   const counted = (n) => Number.isSafeInteger(n) && n > 0;
   const known = Number.isSafeInteger(seq) && seq >= 0;
-  if (validId(device) && (known || events.length) && events.every((e) => counted(e.seq))) {
-    // The server drops a number it has seen. Queued numbers must grow, and the next one follows the last.
-    let last = 0;
-    events = events.map((e) => {
-      last = Math.max(e.seq, last + 1);
-      return last === e.seq ? e : { ...e, seq: last };
-    });
-    seq = Math.max(known ? seq : 0, last);
+  // The server drops a number it has seen. Keep the growing start of the queue as it is, and
+  // number everything from the first damaged event on above every number this device used.
+  let valid = 0,
+    last = 0;
+  while (valid < events.length && counted(events[valid].seq) && events[valid].seq > last)
+    last = events[valid++].seq;
+  if (validId(device) && (known || (valid && valid === events.length))) {
+    let next = Math.max(last, known ? seq : 0);
+    events = events.map((e, i) => (i < valid ? e : { ...e, seq: ++next }));
+    seq = next;
   } else {
     device = uid();
     events = events.map((e, i) => ({ ...e, seq: i + 1 }));

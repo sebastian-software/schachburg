@@ -33,7 +33,7 @@ test("Postgres family isolation, validation, replay, concurrent updates and limi
     isolated: true,
     families: { a: code, b: other },
     origins: [origin],
-    limit: 20,
+    limit: 24,
     query: async (sql, args) => {
       queries++;
       return db.query(sql, args);
@@ -191,6 +191,15 @@ test("Postgres family isolation, validation, replay, concurrent updates and limi
   assert.equal(old.status, 200);
   assert.equal(old.ack, 10);
   assert.equal(old.profiles.find((p: any) => p.id === late).wins, 1);
+  // A malformed change keeps its 422, even for a missing profile.
+  for (const event of [
+    { kind: "result", seq: 11 },
+    { kind: "result", id: ids[0], seq: 11 },
+  ])
+    assert.equal(
+      (await call(token, [event], b, "sync", origin, false)).status,
+      422,
+    );
   // Adding to a full family still answers 422 for them.
   assert.equal(
     (

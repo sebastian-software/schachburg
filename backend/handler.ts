@@ -1,4 +1,4 @@
-import { change, rejection, validId } from "./model.js";
+import { change, fresh, rejection, validId } from "./model.js";
 
 type Query = (sql: string, args: unknown[]) => Promise<{ rows: any[] }>;
 export type Settings = {
@@ -60,6 +60,15 @@ async function read(req: Request) {
 }
 // All operations in a batch commit together. Revision checks guard parallel
 // writers; the per-device counter makes an uncertain HTTP retry idempotent.
+// Whether an event would apply to an existing profile, i.e. is well formed.
+function applies(event: any) {
+  try {
+    change([fresh(event.id, "Spieler", 0)], event);
+    return true;
+  } catch {
+    return false;
+  }
+}
 async function update(
   query: Query,
   family: string,
@@ -106,8 +115,7 @@ async function update(
         // A change for a profile that another device deleted has nothing left
         // to apply to. Older clients would retry it forever, so skip it for them too.
         const orphan =
-          reason === "missing" &&
-          ["edit", "star", "result"].includes(event.kind);
+          reason === "missing" && validId(event.id) && applies(event);
         if (!partial && !orphan) throw new Failure(422);
         rejected.push({ seq: event.seq, reason });
       }

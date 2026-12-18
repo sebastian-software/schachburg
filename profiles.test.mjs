@@ -198,6 +198,14 @@ for (const engine of [webkit, chromium]) {
     assert.deepEqual([queue.events.map((e) => e.seq), queue.seq, queue.device], [[5, 6, 7], 7, id(9)]);
     assert.deepEqual(p.errors, []);
     await p.context().close();
+    // A damaged number later in the queue keeps the device, so a result the server already counted is skipped on retry.
+    p = await open(
+      { [key]: { local: { profiles: [], active: null }, guest, cloud: cloud({ seq: 7, events: [queued, { kind: "star", id: ana.id, lesson: 1, seq: "x" }] }) } },
+      { routes: (r) => { sent = r.request().postDataJSON(); r.fulfill({ json: { profiles: [ana, ben], ack: 8, family: "fam" } }); } },
+    );
+    await p.waitForFunction((k) => JSON.parse(localStorage.getItem(k)).cloud.events.length === 0, key);
+    assert.deepEqual([sent.device, sent.events.map((e) => e.seq)], [id(9), [7, 8]]);
+    await p.context().close();
 
     // Disconnecting asks again when another tab queued changes after the dialog opened.
     p = await open({ [key]: { local: { profiles: [], active: null }, cloud: cloud(), guest } }, { routes: (r) => r.abort() });

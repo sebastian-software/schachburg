@@ -530,6 +530,9 @@ function finish() {
   // Another window showing this game may have counted it already.
   if (!claimResult(gameId)) {
     const stored = localGame(stateKey);
+    // Keep the guest rating that window stored, so the next save does not undo it.
+    if (stored.id === gameId && Number.isInteger(stored.guestElo))
+      guestRating = { elo: stored.guestElo, eloHistory: stored.guestHistory ?? [] };
     result =
       (stored.id === gameId && stored.result) ||
       "Partie beendet · Ergebnis in einem anderen Fenster gespeichert";
