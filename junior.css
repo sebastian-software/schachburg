@@ -17,8 +17,8 @@
 .junior #study .juniorPanel {
   background: linear-gradient(
     145deg,
-    var(--coach, #324884),
-    var(--deep, #142445)
+    var(--coach),
+    var(--deep)
   );
   display: flex;
   flex-direction: column;
@@ -54,8 +54,8 @@
 #repeat span {
   display: block;
   padding: 16px;
-  background: #fff5da;
-  color: #332640;
+  background: var(--bubble);
+  color: var(--bubble-ink);
   border-radius: 17px;
   font-size: 1.06rem;
   line-height: 1.32;
@@ -94,8 +94,8 @@
 #options #adventures button {
   font: 800 1rem Nunito;
   padding: 8px;
-  background: var(--control, #304976);
-  border: 1px solid var(--rim, #697fb1);
+  background: var(--control);
+  border: 1px solid var(--rim);
   box-shadow: 0 3px #0004;
   color: white;
 }
@@ -112,7 +112,7 @@
 }
 #options #adventures button {
   font-size: 1.8rem;
-  background: var(--deep, #152442);
+  background: var(--deep);
 }
 #board .beacon {
   box-shadow: inset 0 0 0 5px #ffc614;
@@ -222,6 +222,7 @@ button .symbol { pointer-events: none; flex: none; vertical-align: middle; }
 #study .juniorPanel button .symbol, #avatars button .symbol, #adventures button .symbol,
 .member .symbol { width: 28px; height: 28px; }
 #looks button .symbol { width: 21px; height: 21px; }
+/* The fallbacks serve browsers whose ::backdrop does not inherit tokens. */
 #welcome::backdrop {
   background: radial-gradient(ellipse at 50% 35%, var(--panel, #284783) 0%, var(--deep, #101c3b) 85%);
 }
@@ -245,7 +246,7 @@ button .symbol { pointer-events: none; flex: none; vertical-align: middle; }
 .playerChoice {
   width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
   text-align: left; gap: 0 14px; padding: 10px 14px;
-  background: var(--control, #304a78); border: 1px solid var(--rim, #5675aa);
+  background: var(--control); border: 1px solid var(--rim);
   border-radius: 17px;
 }
 .playerChoice + .playerChoice { margin-top: 9px; }
@@ -267,12 +268,12 @@ button .symbol { pointer-events: none; flex: none; vertical-align: middle; }
 
 /* Gold follows the action that moves the game forward. */
 #guest {
-  background: var(--control, #263a61);
+  background: var(--control);
 }
 #addPlayer, nav #kids {
   color: white;
   border: 1px solid var(--edge);
-  background: var(--control, #263a61);
+  background: var(--control);
 }
 nav #kids svg, nav #school svg { color: var(--gold); }
 nav #school { color: white; }

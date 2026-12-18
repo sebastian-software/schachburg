@@ -1,31 +1,33 @@
 * {
   box-sizing: border-box;
 }
+/* Design tokens. Components read colours only from here: shared colours
+   first, then the theme colours with the values of Honigholz, the default
+   theme. Each body[data-theme] block below sets its own theme colours. */
 :root {
   color-scheme: dark;
   font:
     700 16px Nunito,
     sans-serif;
-  color: #f5f7ff;
-  background: #071f40;
-  --gold: #ffce60;
+  color: var(--text);
+  background: var(--night);
   --size: min(69vh, 52vw, 690px);
-  --edge: #425983;
-}
-body {
-  margin: 0;
-  min-height: 100svh;
-  padding: 0 0 24px;
-  --light: #ffdfa9;
-  --dark: #b97449;
-  --w1: #fff;
-  --w2: #fff6dd;
-  --w3: #dcbd93;
-  --b1: #516185;
-  --b2: #26314e;
-  --b3: #10162c;
-}
-body[data-theme="wood"] {
+  --text: #f5f7ff;
+  --text-soft: #bac8e3;
+  --gold: #ffce60;
+  --mint: #73ecd1;
+  /* The status bar and the fixed phone toolbar. */
+  --night: #071f40;
+  /* Hugo's speech bubbles. */
+  --bubble: #fff6df;
+  --bubble-ink: #322a39;
+  /* Two tones keep focus visible on light squares and on the dark interface. */
+  --focus: #70eeff;
+  --focus-edge: #0b1f3a;
+  /* A dark chip keeps the coordinates readable on every frame. */
+  --coord: #fff9dc;
+  --coord-chip: #23142cd9;
+  /* Theme: surfaces, controls, borders and dialog veil. */
   --deep: #09294e;
   --panel: #104478;
   --coach: #155e9b;
@@ -35,11 +37,37 @@ body[data-theme="wood"] {
   --rim: #569ad1;
   --bot: #126abb;
   --veil: #031b36bd;
+  /* Theme: board squares, frame and player names on the scenery. */
+  --light: #ffdfa9;
+  --dark: #b97449;
+  --frame:
+    repeating-linear-gradient(3deg, #ffcf760d 0 2px, transparent 3px 7px),
+    linear-gradient(125deg, #d4914b, #91512f 50%, #bd763f);
+  --frame-shadow:
+    inset 0 3px 1px #ffc67b,
+    inset 0 -3px 2px #804224,
+    0 5px #532e26,
+    0 7px 0 2px #281e29,
+    0 16px 38px #09102899;
+  --board-ring: 0 0 0 3px #653820;
+  --player-shadow: 0 2px 6px #101a39;
+  /* Theme: scenery behind the game. */
+  --scene: linear-gradient(#071f40, #104887 40%, #4f9bd7 66%, #a4dfff);
+  --hill-filter: hue-rotate(-12deg) saturate(1.25);
+  --sky-filter: none;
   --sky-left: #31c7ff99;
   --sky-right: #398affcc;
 }
-body[data-theme="wood"] .hill {
-  filter: hue-rotate(-12deg) saturate(1.25);
+body {
+  margin: 0;
+  min-height: 100svh;
+  padding: 0 0 24px;
+  --w1: #fff;
+  --w2: #fff6dd;
+  --w3: #dcbd93;
+  --b1: #516185;
+  --b2: #26314e;
+  --b3: #10162c;
 }
 body[data-theme="lake"] {
   --deep: #102e46;
@@ -53,6 +81,11 @@ body[data-theme="lake"] {
   --veil: #041728b8;
   --light: #cce9f5;
   --dark: #5687af;
+  --scene: linear-gradient(#06233b, #186690 40%, #8fe7eb 68%, #fae0ac);
+  --hill-filter: hue-rotate(-28deg);
+  --sky-filter: hue-rotate(-28deg);
+  --sky-left: #40efcc99;
+  --sky-right: #9175ffcc;
 }
 body[data-theme="moss"] {
   --deep: #233926;
@@ -66,6 +99,99 @@ body[data-theme="moss"] {
   --veil: #10200fb8;
   --light: #f5efc3;
   --dark: #729571;
+  --scene: linear-gradient(#102d29, #41694a 38%, #ffce78 67%, #9fb069);
+  --hill-filter: hue-rotate(-102deg);
+  --sky-filter: hue-rotate(-102deg);
+  --sky-left: #40efcc99;
+  --sky-right: #9175ffcc;
+}
+body[data-theme="stadium"] {
+  --deep: #061f39;
+  --panel: #083955;
+  --coach: #075680;
+  --control: #06416b;
+  --action: #00679a;
+  --edge: #3384aa;
+  --rim: #54b7cf;
+  --bot: #0377ac;
+  --veil: #021429b8;
+  --light: #bde998;
+  --dark: #439568;
+  --frame: linear-gradient(140deg, #87e0f6, #27476b 28%, #193659 63%, #86c7dc);
+  --frame-shadow:
+    inset 0 2px 2px #dbffff,
+    0 5px #0f273c,
+    0 8px #081936,
+    0 2px 34px #5beafa66;
+  --board-ring:
+    0 0 0 3px #f4ffdc,
+    0 0 16px #03f2ff;
+  --player-shadow:
+    0 1px 5px #000,
+    0 1px 4px #000;
+  --scene: linear-gradient(#031326, #00659b 44%, #041a32);
+  --hill-filter: none;
+  --sky-left: #40efcc99;
+  --sky-right: #9175ffcc;
+}
+body[data-theme="jungle"] {
+  --deep: #0e3c24;
+  --panel: #195135;
+  --coach: #276641;
+  --control: #185133;
+  --action: #286841;
+  --edge: #549563;
+  --rim: #73ac76;
+  --bot: #317f46;
+  --veil: #042011b8;
+  --light: #ffe9ad;
+  --dark: #62ac93;
+  --frame: linear-gradient(152deg, #e9af4c, #995622 75%, #c6883a);
+  --frame-shadow:
+    inset 0 3px #ffe292,
+    inset 0 -3px #633021,
+    0 6px #603625,
+    0 8px #2c211d,
+    0 15px 40px #01242180;
+  --player-shadow:
+    0 2px 3px #002b31,
+    0 0 8px #003031;
+  --scene:
+    radial-gradient(ellipse at 86% 37%, #ffda79, transparent 28%),
+    linear-gradient(#062c1c, #236034 19%, #a4ca62 40%, #245330 75%);
+  --hill-filter: none;
+  --sky-filter: hue-rotate(-95deg);
+  --sky-left: #40efcc99;
+  --sky-right: #9175ffcc;
+}
+body[data-theme="aurora"] {
+  --deep: #2c1956;
+  --panel: #442577;
+  --coach: #66378e;
+  --control: #3d226d;
+  --action: #643494;
+  --edge: #ae6cd2;
+  --rim: #d996ed;
+  --bot: #8a3885;
+  --veil: #211039bc;
+  --light: #ffeced;
+  --dark: #a38ad6;
+  --frame: linear-gradient(130deg, #c74499, #7832a2 30%, #4439a0 60%, #157495);
+  --frame-shadow:
+    inset 0 3px 1px #ffd0f6,
+    inset 0 -3px #943fc2,
+    0 5px #42165f,
+    0 7px #281531,
+    0 10px 32px #ff92ea77;
+  --board-ring:
+    0 0 0 3px #3c195f,
+    0 0 12px #fbdbff;
+  --scene:
+    radial-gradient(ellipse at 70% 68%, #64dcef, transparent 58%),
+    linear-gradient(#241354, #7448af 34%, #ff91c8 68%, #6335a6);
+  --hill-filter: none;
+  --sky-left: #40efcc99;
+  --sky-right: #9175ffcc;
 }
 body[data-pieces="berry"] {
   --b1: #ce7399;
@@ -86,7 +212,7 @@ body[data-pieces="gold"] {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(#071f40, #104887 40%, #4f9bd7 66%, #a4dfff);
+  background: var(--scene);
 }
 .hill {
   position: absolute;
@@ -94,6 +220,7 @@ body[data-pieces="gold"] {
   left: 0;
   width: 54%;
   height: 100%;
+  filter: var(--hill-filter);
 }
 .side1 {
   left: auto;
@@ -173,8 +300,8 @@ button:not(:disabled):active {
 /* Two tones keep focus visible on light squares and on the dark interface.
    The ring wins over component shadows such as `box-shadow: none`. */
 :is(button, select, input, textarea, a, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
-  outline: 3px solid #0b1f3a;
-  box-shadow: 0 0 0 6px #70eeff !important;
+  outline: 3px solid var(--focus-edge);
+  box-shadow: 0 0 0 6px var(--focus) !important;
   z-index: 5;
 }
 /* The dialog heading takes focus only when the dialog switches pages. */
@@ -198,7 +325,7 @@ nav button,
 form button,
 .controls button,
 select {
-  background: var(--control, #263a61);
+  background: var(--control);
   border: 1px solid var(--edge);
   border-radius: 13px;
   height: 44px;
@@ -227,7 +354,7 @@ main {
   gap: 10px;
   font-weight: 800;
   font-size: 1.15rem;
-  text-shadow: 0 2px 6px #101a39;
+  text-shadow: var(--player-shadow);
 }
 .avatar {
   background: #5d95d4;
@@ -238,8 +365,8 @@ main {
   justify-content: center;
 }
 .bot {
-  background: var(--bot, #775dbb);
-  border-color: var(--rim, #bca2ff);
+  background: var(--bot);
+  border-color: var(--rim);
 }
 .level,
 .status {
@@ -268,15 +395,8 @@ main {
   --rail: clamp(16px, 5.7cqw, 31px);
   padding: 1.8% 1.8% var(--rail) var(--rail);
   border-radius: 3%;
-  background:
-    repeating-linear-gradient(3deg, #ffcf760d 0 2px, transparent 3px 7px),
-    linear-gradient(125deg, #d4914b, #91512f 50%, #bd763f);
-  box-shadow:
-    inset 0 3px 1px #ffc67b,
-    inset 0 -3px 2px #804224,
-    0 5px #532e26,
-    0 7px 0 2px #281e29,
-    0 16px 38px #09102899;
+  background: var(--frame);
+  box-shadow: var(--frame-shadow);
   margin-bottom: 9px;
 }
 #board {
@@ -286,7 +406,7 @@ main {
   grid-template-rows: repeat(8, 1fr);
   aspect-ratio: 1;
   border-radius: 1%;
-  box-shadow: 0 0 0 3px #653820;
+  box-shadow: var(--board-ring);
   isolation: isolate;
   touch-action: manipulation;
 }
@@ -320,16 +440,15 @@ main {
   width: var(--rail);
   height: 100%;
   padding-right: 2px;
-  color: #fff9dc;
+  color: var(--coord);
   font: 900 clamp(11px, 3.9cqw, 20px)/1 Nunito, sans-serif;
 }
-/* A dark chip keeps the coordinates readable on every frame. */
 #board small::before {
   content: attr(data-c);
   min-width: 1.2em;
   padding: 0.12em 0.2em;
   border-radius: 0.4em;
-  background: #23142cd9;
+  background: var(--coord-chip);
   text-align: center;
 }
 #board .file {
@@ -392,12 +511,8 @@ aside {
 }
 .panel,
 dialog {
-  background: linear-gradient(
-    125deg,
-    var(--panel, #203861),
-    var(--deep, #16284c)
-  );
-  border: 1px solid var(--rim, #506793);
+  background: linear-gradient(125deg, var(--panel), var(--deep));
+  border: 1px solid var(--rim);
   border-radius: 22px;
   padding: 20px;
   box-shadow:
@@ -405,11 +520,7 @@ dialog {
     inset 0 1px #ffffff12;
 }
 #coach {
-  background: linear-gradient(
-    130deg,
-    var(--coach, #324782),
-    var(--panel, #202d5c)
-  );
+  background: linear-gradient(130deg, var(--coach), var(--panel));
 }
 #lesson {
   display: flex;
@@ -428,8 +539,8 @@ p {
 }
 #lesson p {
   position: relative;
-  background: #fff6df;
-  color: #322a39;
+  background: var(--bubble);
+  color: var(--bubble-ink);
   padding: 13px 15px;
   border-radius: 16px;
   font-size: 0.96rem;
@@ -441,14 +552,14 @@ p {
   right: 99%;
   top: 48%;
   border: 8px solid transparent;
-  border-right-color: #fff6df;
+  border-right-color: var(--bubble);
 }
 #hint {
   width: 100%;
   border-radius: 12px;
   height: 43px;
-  background: var(--action, #465fa3);
-  border: 1px solid var(--rim, #718bce);
+  background: var(--action);
+  border: 1px solid var(--rim);
 }
 #hint svg {
   color: var(--gold);
@@ -466,7 +577,7 @@ p {
 #moves div,
 small {
   font-size: 0.85rem;
-  color: #bac8e3;
+  color: var(--text-soft);
 }
 #moves {
   min-height: 0;
@@ -503,7 +614,7 @@ small {
 }
 .controls button {
   flex: 1;
-  background: var(--control, #304872);
+  background: var(--control);
   font-size: 0.94rem;
   padding: 0 6px;
 }
@@ -527,6 +638,7 @@ dialog {
   color: white;
   padding: 25px;
 }
+/* The fallback serves browsers whose ::backdrop does not inherit tokens. */
 dialog::backdrop {
   background: var(--veil, #07112bb0);
   backdrop-filter: blur(4px);
@@ -727,10 +839,10 @@ output {
 }
 #study button,
 #leave {
-  background: var(--action, #324e84);
+  background: var(--action);
   border-radius: 12px;
   padding: 8px 12px;
-  border: 1px solid var(--rim, #536ea0);
+  border: 1px solid var(--rim);
   min-height: 42px;
 }
 #study #clue, #study:not(:has(#clue)) #forward {
@@ -769,10 +881,10 @@ output {
   width: 26%;
 }
 .speech p {
-  background: #fff5da;
+  background: var(--bubble);
   border-radius: 15px;
   padding: 13px;
-  color: #332640;
+  color: var(--bubble-ink);
 }
 .path p {
   color: #d2e0fa;
@@ -793,7 +905,7 @@ output {
   padding: 5px 10px;
 }
 #options #again {
-  background: var(--control, #304872);
+  background: var(--control);
   box-shadow: none;
   color: white;
 }
@@ -886,9 +998,9 @@ output {
 #options .quiet,
 #options #avatars button,
 #options #edit {
-  background: var(--control, #304872);
+  background: var(--control);
   box-shadow: none;
-  border: 1px solid var(--rim, #536ea0);
+  border: 1px solid var(--rim);
   color: white;
   font: 800 1rem Nunito;
   min-height: 44px;
@@ -925,7 +1037,7 @@ output {
 #options .member[aria-pressed="true"],
 #options #avatars [aria-pressed="true"] {
   border: 2px solid var(--gold);
-  background: var(--action, #3a548d);
+  background: var(--action);
 }
 .profileActions {
   display: flex;
@@ -940,9 +1052,9 @@ output {
   font: inherit;
   width: 100%;
   margin-top: 5px;
-  border: 1px solid var(--rim, #637cac);
+  border: 1px solid var(--rim);
   border-radius: 12px;
-  background: var(--deep, #14264b);
+  background: var(--deep);
   padding: 12px;
 }
 #avatars {
@@ -1011,11 +1123,12 @@ output {
   mix-blend-mode: screen;
   opacity: 0.6;
   mask-image: linear-gradient(black 36%, transparent 80%);
+  filter: var(--sky-filter);
 }
 #sky.fallback {
   background:
-    radial-gradient(ellipse at 15% 34%, var(--sky-left, #40efcc99), transparent 30%),
-    radial-gradient(ellipse at 82% 30%, var(--sky-right, #9175ffcc), transparent 36%);
+    radial-gradient(ellipse at 15% 34%, var(--sky-left), transparent 30%),
+    radial-gradient(ellipse at 82% 30%, var(--sky-right), transparent 36%);
 }
 body[data-fx="off"] #sky,
 #stands,
@@ -1023,46 +1136,11 @@ body[data-theme="stadium"] :is(.hill, .moon),
 body[data-theme="stadium"] #night > svg:first-child circle {
   display: none;
 }
-body[data-theme="stadium"] {
-  --deep: #061f39;
-  --panel: #083955;
-  --coach: #075680;
-  --control: #06416b;
-  --action: #00679a;
-  --edge: #3384aa;
-  --rim: #54b7cf;
-  --bot: #0377ac;
-  --veil: #021429b8;
-  --light: #bde998;
-  --dark: #439568;
-}
-body[data-theme="stadium"] #night {
-  background: linear-gradient(#031326, #00659b 44%, #041a32);
-}
 body[data-theme="stadium"] #stands {
   display: block;
 }
 body[data-theme="stadium"] #sky {
   opacity: 0.94;
-}
-body[data-theme="stadium"] #frame {
-  background: linear-gradient(
-    140deg,
-    #87e0f6,
-    #27476b 28%,
-    #193659 63%,
-    #86c7dc
-  );
-  box-shadow:
-    inset 0 2px 2px #dbffff,
-    0 5px #0f273c,
-    0 8px #081936,
-    0 2px 34px #5beafa66;
-}
-body[data-theme="stadium"] #board {
-  box-shadow:
-    0 0 0 3px #f4ffdc,
-    0 0 16px #03f2ff;
 }
 body[data-theme="stadium"] #board:before {
   content: "";
@@ -1086,11 +1164,6 @@ body[data-theme="stadium"] #board button {
     transparent 0 3px,
     #16331208 3px 4px
   );
-}
-body[data-theme="stadium"] .player {
-  text-shadow:
-    0 1px 5px #000,
-    0 1px 4px #000;
 }
 body[data-pieces="team"] {
   --w1: #fff;
@@ -1166,9 +1239,9 @@ body:has(#coach.risk) .arrows g {
 #decision button,
 #options #looks button {
   flex: 1;
-  background: var(--action, #415b98);
+  background: var(--action);
   color: white;
-  border: 1px solid var(--rim, #718bce);
+  border: 1px solid var(--rim);
   min-height: 43px;
   height: auto;
   font: 800 0.95rem Nunito;
@@ -1179,7 +1252,7 @@ body:has(#coach.risk) .arrows g {
 #assist #explore[aria-pressed="true"],
 #decision #confirmMove {
   color: #092947;
-  background: #73ecd1;
+  background: var(--mint);
   border-color: #95ffe5;
 }
 #options #matchDay {
@@ -1197,7 +1270,7 @@ body:has(#coach.risk) .arrows g {
   flex-direction: column;
   align-items: center;
   padding: 5px;
-  background: var(--deep, #152947);
+  background: var(--deep);
   border-radius: 10px;
   font-size: 0.84rem;
 }
@@ -1208,7 +1281,7 @@ body:has(#coach.risk) .arrows g {
 }
 
 #options #sample .demo:nth-child(even) {
-  background: var(--control, #233e62);
+  background: var(--control);
 }
 @media (min-width: 801px) and (prefers-reduced-motion: no-preference) {
   body[data-fx="on"] #board .selected .piece {
@@ -1286,24 +1359,6 @@ body:has(#coach.risk) .arrows g {
   width: 100%;
   height: 100%;
 }
-body[data-theme="jungle"] {
-  --deep: #0e3c24;
-  --panel: #195135;
-  --coach: #276641;
-  --control: #185133;
-  --action: #286841;
-  --edge: #549563;
-  --rim: #73ac76;
-  --bot: #317f46;
-  --veil: #042011b8;
-  --light: #ffe9ad;
-  --dark: #62ac93;
-}
-body[data-theme="jungle"] #night {
-  background:
-    radial-gradient(ellipse at 86% 37%, #ffda79, transparent 28%),
-    linear-gradient(#062c1c, #236034 19%, #a4ca62 40%, #245330 75%);
-}
 body[data-theme="jungle"] #grove {
   display: block;
 }
@@ -1312,18 +1367,8 @@ body[data-theme="jungle"] #night > svg:first-child circle {
   display: none;
 }
 body[data-theme="jungle"] #sky {
-  filter: hue-rotate(-95deg);
   opacity: 0.3;
   mask-image: linear-gradient(black, transparent 45%);
-}
-body[data-theme="jungle"] #frame {
-  background: linear-gradient(152deg, #e9af4c, #995622 75%, #c6883a);
-  box-shadow:
-    inset 0 3px #ffe292,
-    inset 0 -3px #633021,
-    0 6px #603625,
-    0 8px #2c211d,
-    0 15px 40px #01242180;
 }
 /* Anchor each wood joint to the actual edge of its file, including on a flipped board. */
 body[data-theme="jungle"] #board button:not(:nth-of-type(8n)) .file::after {
@@ -1332,11 +1377,6 @@ body[data-theme="jungle"] #board button:not(:nth-of-type(8n)) .file::after {
   inset: 3px -1px 3px auto;
   width: 2px;
   background: linear-gradient(90deg, #40271455 50%, #f4c36888 50%);
-}
-body[data-theme="jungle"] .player {
-  text-shadow:
-    0 2px 3px #002b31,
-    0 0 8px #003031;
 }
 #board .animal {
   width: 93%;
@@ -1454,19 +1494,6 @@ body[data-fx="off"] #tryGesture {
   color: inherit;
 }
 
-
-body[data-theme="moss"] #night {
-  background: linear-gradient(#102d29, #41694a 38%, #ffce78 67%, #9fb069);
-}
-body[data-theme="lake"] #night {
-  background: linear-gradient(#06233b, #186690 40%, #8fe7eb 68%, #fae0ac);
-}
-body[data-theme="moss"] :is(.hill, #sky) {
-  filter: hue-rotate(-102deg);
-}
-body[data-theme="lake"] :is(.hill, #sky) {
-  filter: hue-rotate(-28deg);
-}
 #sample .animal {
   background: radial-gradient(
     circle,
@@ -1589,8 +1616,8 @@ body[data-theme="lake"] :is(.hill, #sky) {
   padding-inline: 0.1em;
 }
 #assist #hint[aria-pressed="true"] {
-  border-color: #73ecd1;
-  box-shadow: inset 0 0 0 1px #73ecd1;
+  border-color: var(--mint);
+  box-shadow: inset 0 0 0 1px var(--mint);
 }
 #board .coachSquare::before {
   content: "";
@@ -1696,7 +1723,7 @@ body[data-theme="lake"] :is(.hill, #sky) {
   min-height: 44px;
   color: white;
   border: 1px solid var(--edge);
-  background: var(--control, #233e62);
+  background: var(--control);
   border-radius: 12px;
 }
 #gameType label:has(:checked) {
@@ -1717,8 +1744,8 @@ body[data-theme="lake"] :is(.hill, #sky) {
   padding: 0 9px;
   color: var(--gold);
   font-size: 0.85rem;
-  background: var(--deep, #16284c);
-  border: 1px solid var(--rim, #506793);
+  background: var(--deep);
+  border: 1px solid var(--rim);
   border-radius: 20px;
   white-space: nowrap;
 }
@@ -1729,7 +1756,7 @@ body[data-theme="lake"] :is(.hill, #sky) {
 .eloPanel {
   padding: 14px;
   border-radius: 16px;
-  background: var(--deep, #10203e);
+  background: var(--deep);
 }
 .eloSummary,
 .eloGames > div {
@@ -1812,11 +1839,6 @@ body[data-theme="lake"] :is(.hill, #sky) {
   font-size: 1.07rem;
   color: #fff;
 }
-body[data-theme="aurora"] {
-  --deep:#2c1956; --panel:#442577; --coach:#66378e; --control:#3d226d;
-  --action:#643494; --edge:#ae6cd2; --rim:#d996ed; --bot:#8a3885;
-  --veil:#211039bc; --light:#ffeced; --dark:#a38ad6;
-}
 body[data-pieces="magic"] {
   --w1:#fff; --w2:#fffaf4; --w3:#ffb6d6;
   --b1:#50549f; --b2:#262059; --b3:#160c3f;
@@ -1825,11 +1847,7 @@ body[data-pieces="magic"] {
 .magic.b { --magic:#4cecf0; --skin:#d29a80; }
 #board .magic { width:95%; height:95%; overflow:visible; }
 #board .magic.b { filter:drop-shadow(0 1px 0 #77fdff) drop-shadow(0 3px 1px #35134c55); }
-body[data-theme="aurora"] #night {
-  background:radial-gradient(ellipse at 70% 68%,#64dcef,transparent 58%),
-    linear-gradient(#241354,#7448af 34%,#ff91c8 68%,#6335a6);
-  overflow:hidden;
-}
+body[data-theme="aurora"] #night { overflow:hidden; }
 #dreamSky,body[data-theme="aurora"] :is(.hill,.moon) { display:none; }
 body[data-theme="aurora"] #dreamSky { display:block; position:absolute; inset:0; }
 #dreamSky svg { position:absolute; filter:drop-shadow(0 0 5px #fff); }
@@ -1848,11 +1866,6 @@ body[data-theme="aurora"] #dreamSky { display:block; position:absolute; inset:0;
     radial-gradient(ellipse 23% 64% at 80% 109%,#afdafa 68%,transparent 70%),
     linear-gradient(transparent 50%,#dbb4fa);
 }
-body[data-theme="aurora"] #frame {
-  background: linear-gradient(130deg,#c74499,#7832a2 30%,#4439a0 60%,#157495);
-  box-shadow:inset 0 3px 1px #ffd0f6,inset 0 -3px #943fc2,0 5px #42165f,0 7px #281531,0 10px 32px #ff92ea77;
-}
-body[data-theme="aurora"] #board { box-shadow:0 0 0 3px #3c195f,0 0 12px #fbdbff; }
 body[data-theme="aurora"] .player { background:#271949df; padding-inline:8px; border-radius:14px; }
 @keyframes glint { 0%,100% { opacity:.24;transform:scale(.62) rotate(-18deg) } 48% { opacity:1;transform:scale(1.16) rotate(16deg) } }
 @media (prefers-reduced-motion:no-preference) {
@@ -1871,7 +1884,7 @@ body[data-theme="aurora"] .player { background:#271949df; padding-inline:8px; bo
 #options .guideList button:has(small) { gap: .45rem; font-size: 1rem; }
 .guideList small { margin-left: auto; font-size: .76rem; }
 .guideList small + b { margin-left: 0; }
-.notation { background: var(--deep,#142345); padding: 10px; border-radius: 10px; }
+.notation { background: var(--deep); padding: 10px; border-radius: 10px; }
 .openingName { grid-column: 1/-1; color: var(--gold); font-size: .9rem; padding: 5px; }
 
 .patternBoard {
@@ -1917,7 +1930,7 @@ body[data-theme="aurora"] .player { background:#271949df; padding-inline:8px; bo
 #options .guideTabs button, #study button:not(.readMore), form button { min-height: 44px; }
 form button { min-width: 44px; }
 #top #why {
-  background: var(--control, #263a61);
+  background: var(--control);
   border: 1px solid var(--edge);
   border-radius: 12px;
   padding-inline: 10px;
@@ -1933,23 +1946,23 @@ form button { min-width: 44px; }
 
 /* Keyboard focus on squares keeps their own state markings. */
 #board button:focus-visible {
-  outline: 3px solid #0b1f3a;
-  box-shadow: 0 0 0 6px #70eeff !important;
+  outline: 3px solid var(--focus-edge);
+  box-shadow: 0 0 0 6px var(--focus) !important;
 }
 #board .last:focus-visible {
-  box-shadow: 0 0 0 6px #70eeff, inset 0 0 0 60px #ffed437a !important;
+  box-shadow: 0 0 0 6px var(--focus), inset 0 0 0 60px #ffed437a !important;
 }
 #board :is(.suggest, .selected):focus-visible {
-  box-shadow: 0 0 0 6px #70eeff, inset 0 0 0 4px #299c81 !important;
+  box-shadow: 0 0 0 6px var(--focus), inset 0 0 0 4px #299c81 !important;
 }
 #board .focusGoal:focus-visible {
-  box-shadow: 0 0 0 6px #70eeff, inset 0 0 0 4px #ffd134, inset 0 0 24px #fff587cc !important;
+  box-shadow: 0 0 0 6px var(--focus), inset 0 0 0 4px #ffd134, inset 0 0 24px #fff587cc !important;
 }
 #board .testing:focus-visible {
-  box-shadow: 0 0 0 6px #70eeff, inset 0 0 0 4px #20fff4, inset 0 0 20px #1ce3e2 !important;
+  box-shadow: 0 0 0 6px var(--focus), inset 0 0 0 4px #20fff4, inset 0 0 20px #1ce3e2 !important;
 }
 #board .patternGoal:focus-visible {
-  box-shadow: 0 0 0 6px #70eeff, inset 0 0 0 3px #167263, inset 0 0 0 5px #8fffea !important;
+  box-shadow: 0 0 0 6px var(--focus), inset 0 0 0 3px #167263, inset 0 0 0 5px #8fffea !important;
 }
 /* High contrast keeps the board's own colors and adds system colors for states. */
 @media (forced-colors: active) {
