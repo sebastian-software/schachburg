@@ -148,6 +148,23 @@ for (const mobile of [false, true]) {
     await click("dialog[open] form button");
     await closed();
     assert.equal(await firefly(), "running");
+    // Like the sky, they rest while nobody touches the device.
+    const still = await browser.newPage({ viewport: p.viewportSize() });
+    await still.clock.install();
+    await still.goto(process.env.GAME_URL || "http://127.0.0.1:4173/");
+    await still.click("#guest");
+    await still.click("#gear");
+    await still.click("#designs");
+    await still.selectOption("#theme", "jungle");
+    await still.click("#doneStyle");
+    const glow = () =>
+      still.evaluate(() => document.querySelector(".firefly").getAnimations()[0]?.playState);
+    assert.equal(await glow(), "running");
+    await still.clock.fastForward(46000);
+    assert.equal(await glow(), "paused");
+    await still.mouse.move(20, 20);
+    assert.equal(await glow(), "running");
+    await still.close();
     await click("#gear");
     await click("#designs");
     await p.selectOption("#theme", "wood");
@@ -156,12 +173,6 @@ for (const mobile of [false, true]) {
     await click("#gear");
     await click("#designs");
     await shot("teams");
-    // Without a GPU, WebKit draws the twinkling Glitzerreich stars under the
-    // blended sky canvas at a few frames per second, even with no dialog
-    // open, and single frames take seconds. Clicks wait for frames, so they
-    // ran past the timeout in CI. Only the persisted look is under test
-    // here, so keep it still.
-    await p.emulateMedia({ reducedMotion: "reduce" });
     await click("#aurora");
     await p.reload();
     await p.waitForSelector("#board .magic");
@@ -171,7 +182,6 @@ for (const mobile of [false, true]) {
     await click("#designs");
     assert.match(await p.innerText("#sample"), /Meerjungfrau/);
     await click("#festival");
-    await p.emulateMedia({ reducedMotion: "no-preference" });
     await shot("festival");
     assert.equal(await p.locator("#board .festival.w").count(), 16);
     assert.equal(await p.locator("#board .festival.b").count(), 16);

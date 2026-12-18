@@ -60,7 +60,7 @@
   /* Theme: scenery behind the game. */
   --scene: linear-gradient(#071f40, #104887 40%, #4f9bd7 66%, #a4dfff);
   --hill-filter: hue-rotate(-12deg) saturate(1.25);
-  --sky-filter: none;
+  --sky-hue: 0deg;
   --sky-left: #31c7ff99;
   --sky-right: #398affcc;
   /* Stacking layers. Dialogs use the browser's top layer instead.
@@ -106,7 +106,7 @@ body[data-theme="lake"] {
   --dark: #5687af;
   --scene: linear-gradient(#06233b, #186690 40%, #8fe7eb 68%, #fae0ac);
   --hill-filter: hue-rotate(-28deg);
-  --sky-filter: hue-rotate(-28deg);
+  --sky-hue: -28deg;
   --sky-left: #40efcc99;
   --sky-right: #9175ffcc;
 }
@@ -124,7 +124,7 @@ body[data-theme="moss"] {
   --dark: #729571;
   --scene: linear-gradient(#102d29, #41694a 38%, #ffce78 67%, #9fb069);
   --hill-filter: hue-rotate(-102deg);
-  --sky-filter: hue-rotate(-102deg);
+  --sky-hue: -102deg;
   --sky-left: #40efcc99;
   --sky-right: #9175ffcc;
 }
@@ -185,7 +185,7 @@ body[data-theme="jungle"] {
     radial-gradient(ellipse at 86% 37%, #ffda79, transparent 28%),
     linear-gradient(#062c1c, #236034 19%, #a4ca62 40%, #245330 75%);
   --hill-filter: none;
-  --sky-filter: hue-rotate(-95deg);
+  --sky-hue: -95deg;
   --sky-left: #40efcc99;
   --sky-right: #9175ffcc;
 }
@@ -682,6 +682,11 @@ body:has(dialog[open]) :not(dialog, dialog *)::before,
 body:has(dialog[open]) :not(dialog, dialog *)::after {
   animation-play-state: paused !important;
 }
+/* They also rest with the sky while nobody touches the device. */
+body[data-rest] :is(#night, #board) *,
+body[data-rest] #board *::before {
+  animation-play-state: paused !important;
+}
 form button {
   float: right;
   width: 34px;
@@ -1025,16 +1030,17 @@ output {
   height: 100%;
   pointer-events: none;
 }
+/* The WebGL shader in effects.js turns its own colors by --sky-hue. */
 #sky {
   mix-blend-mode: screen;
   opacity: 0.6;
   mask-image: linear-gradient(black 36%, transparent 80%);
-  filter: var(--sky-filter);
 }
 #sky.fallback {
   background:
     radial-gradient(ellipse at 15% 34%, var(--sky-left), transparent 30%),
     radial-gradient(ellipse at 82% 30%, var(--sky-right), transparent 36%);
+  filter: hue-rotate(var(--sky-hue));
 }
 body[data-fx="off"] #sky,
 #stands,
@@ -1715,7 +1721,7 @@ body[data-pieces="magic"] {
 body[data-theme="aurora"] #night { overflow:hidden; }
 #dreamSky,body[data-theme="aurora"] :is(.hill,.moon) { display:none; }
 body[data-theme="aurora"] #dreamSky { display:block; position:absolute; inset:0; }
-#dreamSky svg { position:absolute; filter:drop-shadow(0 0 5px #fff); }
+#dreamSky svg { position:absolute; overflow:visible; }
 .prism {
   position:absolute; inset:0;
   background:radial-gradient(ellipse 66% 82% at 51% 99%,
