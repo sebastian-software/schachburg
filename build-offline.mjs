@@ -1,11 +1,16 @@
 import { createHash } from "node:crypto";
-import { readFile, readdir, writeFile } from "node:fs/promises";
+import { copyFile, readFile, readdir, writeFile } from "node:fs/promises";
 import { join, sep } from "node:path";
 
+// Ship Schachburg's own licence texts next to Licenses.txt. The .txt name
+// makes static hosts such as GitHub Pages serve them as readable text.
+for (const name of ["LICENSE-MIT", "LICENSE-APACHE"])
+  await copyFile(name, `dist/${name}.txt`);
 // Download-only files stay in dist for the GPL and licence links, but the app
 // never loads them: the network is embedded in the WASM engine, and every
 // browser with a service worker reads the WOFF2 fonts.
-const skip = /^(stockfish-source\.tar\.gz|Copying\.txt|Licenses\.txt|.+\.nnue|.+\.woff)$/;
+const skip =
+  /^(stockfish-source\.tar\.gz|Copying\.txt|Licenses\.txt|LICENSE-(MIT|APACHE)\.txt|.+\.nnue|.+\.woff)$/;
 // Optional packs are cached on first use or via „Für offline laden“.
 // Everything else forms the core package that a first visit stores.
 const optional = {

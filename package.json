@@ -17,6 +17,7 @@
   "type": "module",
   "name": "schachburg",
   "private": true,
+  "license": "MIT OR Apache-2.0",
   "devDependencies": {
     "axe-core": "^4.14.1",
     "playwright": "^1.66.0",
