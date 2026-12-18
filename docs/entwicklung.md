@@ -65,6 +65,8 @@ Im Kapitel `pin` in [practice.js](../practice.js) steht der weiße Läufer auf F
 
 Farben stehen als Tokens am Anfang von [style.css](../style.css): gemeinsame Farben wie Sprechblase und Fokusring, dazu die Themenfarben mit den Werten von Honigholz. Ein neues Thema setzt in einem eigenen Block `body[data-theme="…"]` nur seine Tokens für Flächen, Rahmen, Felder, Brettrahmen und Kulisse. Seinen Namen in [backend/model.js](../backend/model.js) und in der Auswahl in [main.js](../main.js) ergänzen. Komponenten lesen Themenfarben und gemeinsame Farben nur aus Tokens. Einzelne Zustandsfarben, etwa Hugos Warnblase, stehen direkt in ihrer Regel. Eigene Selektoren braucht ein Thema nur für Kulisse und Schmuck, etwa die Linien im Stadion. Handyregeln stehen in [mobile.css](../mobile.css) unter einer gemeinsamen Media Query für Hoch- und Querformat, Stapelebenen als `--z-…` ebenfalls bei den Tokens.
 
+Kleine Schrift auf der hervorgehobenen Fläche `--action`, etwa im aktuellen Profil, nutzt `--text-soft-on-action` und `--gold-on-action`. Beide halten 4,5:1 auf `--action` in jedem Thema. Ein neues Thema prüft das mit [contrast.test.mjs](../contrast.test.mjs). Animierter Schmuck braucht keine eigene Pause für Dialoge: Solange einer offen ist, hält eine Regel in style.css alle Animationen dahinter an, damit der Browser die Unschärfe nicht in jedem Bild neu berechnet.
+
 ## Hugos Ton oder Sprache ändern
 
 | Wo der Satz zu hören ist | Erst hier nachsehen |
@@ -107,6 +109,7 @@ Die fünf Aufnahmen der eigenen Komposition lassen sich mit Playwright, Chromium
 | Uhr und Ergebnisse | [chess-clock.test.js](../chess-clock.test.js), [clock.test.mjs](../clock.test.mjs), beide Farben und Zeitablauf prüfen |
 | Figuren und Layout | [looks.test.mjs](../looks.test.mjs), [mobile.test.mjs](../mobile.test.mjs), [history.test.mjs](../history.test.mjs) für lange Zuglisten auf Desktopgrößen, hell und dunkel, gedrehtes Brett, kleine Höhe und reduzierte Bewegung prüfen |
 | Grundablauf | [test.mjs](../test.mjs) für Tipp, Brettdrehung, Rücknahme, Besprechung und Schule, [welcome.test.mjs](../welcome.test.mjs) für Spielerauswahl und Profilwechsel, [tabs.test.mjs](../tabs.test.mjs) für zwei Tabs auf demselben Profil |
+| Farben und Kontrast | [contrast.test.mjs](../contrast.test.mjs) prüft mit axe Spielerauswahl und Profildialoge in allen Brettthemen |
 | Profile und Familienabgleich | [profiles.test.mjs](../profiles.test.mjs) mit beschädigten Daten, Startfehler, verschwundenem Profil, Serverfehlern und voller Familie |
 | Musik und Geräusche | [soundtrack.test.mjs](../soundtrack.test.mjs) für Regler, Jubel und Audiositzung, [player.test.mjs](../player.test.mjs) für den Geräteplayer |
 | Lernreise und Schule | [junior.test.mjs](../junior.test.mjs), [openings.test.mjs](../openings.test.mjs), [traps.test.mjs](../traps.test.mjs), [academy.test.mjs](../academy.test.mjs), [analysis.test.js](../analysis.test.js) für Übungsstellungen und das Mattbeispiel |
