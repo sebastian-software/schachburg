@@ -40,7 +40,10 @@ async function serve() {
   });
   const server = createServer(async (req, res) => {
     try {
-      const path = decodeURIComponent(new URL(req.url, url).pathname);
+      // Serve dist under the path of GAME_URL, e.g. /schachburg/ like Pages.
+      const full = decodeURIComponent(new URL(req.url, url).pathname);
+      if (!full.startsWith(url.pathname)) throw Error("outside base");
+      const path = "/" + full.slice(url.pathname.length);
       const file = path.endsWith("/") ? path + "index.html" : path;
       if (file.includes("\\") || file.split("/").includes(".."))
         throw Error("outside dist");
