@@ -146,7 +146,7 @@ for (const engine of [webkit, chromium]) {
     // A result counts once per game, even when a second window reaches the same end.
     const nearMate = { id: "game-1", moves: ["e4", "e5", "Bc4", "Nc6", "Qh5", "Nf6"], prefs: { tutor: true, level: "easy", mode: "relaxed", human: "w" } };
     context = await seeded({ [adaGame]: nearMate });
-    let one = await page(context);
+    let one = await page(context), two;
     const mate = async () => {
       await one.click("[data-s=h5]");
       await one.click("[data-s=f7]");
@@ -161,6 +161,18 @@ for (const engine of [webkit, chromium]) {
     await mate();
     assert.equal(await wins(one), 1);
     assert.match((await stored(one, adaGame)).result, /anderen Fenster/);
+    await context.close();
+    // A game from before ids gets one at once, so a second window shows it with the same id.
+    context = await seeded({ [adaGame]: { moves: ["e4", "e5"], prefs: { tutor: true, level: "easy", mode: "relaxed", human: "w" } } });
+    one = await page(context);
+    const legacy = (await stored(one, adaGame)).id;
+    assert.equal(typeof legacy, "string");
+    assert.deepEqual((await stored(one, adaGame)).moves, ["e4", "e5"]);
+    two = await page(context);
+    await two.click("[data-s=g1]");
+    await two.click("[data-s=f3]");
+    await one.waitForFunction((k) => JSON.parse(localStorage.getItem(k)).moves.length > 2, adaGame);
+    assert.equal((await stored(one, adaGame)).id, legacy);
     await context.close();
     // The guest rating lives in the game. A window that loses the claim keeps the winner's rating.
     context = await seeded({ "schachburg.game.guest": nearMate });
@@ -181,7 +193,7 @@ for (const engine of [webkit, chromium]) {
     // The unrated notice closes when another tab replaces the game, so its choice cannot hit the new one.
     context = await seeded({ [adaGame]: { id: "game-2", moves: [], prefs: { tutor: true, level: "easy", mode: "relaxed", human: "w" } } });
     one = await page(context);
-    let two = await page(context);
+    two = await page(context);
     await one.bringToFront();
     await one.waitForTimeout(300);
     await one.click("#hint");

@@ -204,6 +204,7 @@ for (const engine of [webkit, chromium]) {
       [7, [queued, star], [7, 8]],
       [9, [queued, star, { ...queued, seq: 9 }], [7, 8, 9]],
       [9, [star, queued], [6, 7]],
+      ["x", [queued, star, { ...queued, seq: 9 }], [7, 8, 9]],
     ]) {
       p = await open(
         { [key]: { local: { profiles: [], active: null }, guest, cloud: cloud({ seq, events }) } },

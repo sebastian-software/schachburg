@@ -406,6 +406,8 @@ function restore() {
   const saved = localGame();
   // Two windows showing this game share its id, so only one of them records the result.
   gameId = typeof saved.id === "string" && saved.id ? saved.id : newGameId();
+  // A game from before ids stores its new one right away, so another window showing it takes the same.
+  if (saved.id !== gameId && Object.keys(saved).length) keepGame({ ...saved, id: gameId }, stateKey);
   journey = saved.journey ?? { stars: [], retry: [] };
   const key = (value) => (typeof value === "string" ? value : null);
   recent = Array.isArray(saved.recent)

@@ -62,10 +62,8 @@ function cloudGroup(c) {
   // the device lets the server skip a retried change. Otherwise continue as a new device.
   const counted = (n) => Number.isSafeInteger(n) && n > 0;
   const known = Number.isSafeInteger(seq) && seq >= 0;
-  const damaged = events.some(
-    (e, i) => !counted(e.seq) || (i && e.seq <= events[i - 1].seq),
-  );
-  if (validId(device) && (known || (events.length && !damaged))) {
+  // Without a counter, an intact last number still is the counter.
+  if (validId(device) && (known || counted(events.at(-1)?.seq))) {
     // The server drops a number it has seen, so queued numbers must grow. They were given one
     // after another: a run of damaged ones belongs right below the next growing number, or
     // up to the counter at the end. Only a run without room gets numbers above the counter.
