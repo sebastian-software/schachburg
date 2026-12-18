@@ -672,6 +672,16 @@ dialog::backdrop {
   background: var(--veil, #07112bb0);
   backdrop-filter: blur(4px);
 }
+/* Every frame of an animation behind the backdrop makes the browser blur the
+   page again. Without a GPU that drops tablets to a few frames per second, so
+   the stars, fireflies and glints rest until the dialog closes, like the sky
+   canvas in effects.js. !important beats the animation shorthands, which
+   reset the play state. */
+body:has(dialog[open]) :not(dialog, dialog *),
+body:has(dialog[open]) :not(dialog, dialog *)::before,
+body:has(dialog[open]) :not(dialog, dialog *)::after {
+  animation-play-state: paused !important;
+}
 form button {
   float: right;
   width: 34px;

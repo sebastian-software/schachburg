@@ -126,13 +126,41 @@ for (const mobile of [false, true]) {
     await p.keyboard.press("Escape");
     await p.waitForSelector("dialog:not(#welcome)", { state: "hidden" });
     await shot("castle");
+    // Animations behind an open dialog rest, so the browser need not blur
+    // the page again for every frame, and run again on every way out.
+    const firefly = () =>
+      p.evaluate(() => document.querySelector(".firefly").getAnimations()[0]?.playState);
+    const closed = () => p.waitForSelector("dialog:not(#welcome)", { state: "hidden" });
+    await click("#gear");
+    await click("#designs");
+    await p.selectOption("#theme", "jungle");
+    assert.equal(await firefly(), "paused");
+    await click("#doneStyle");
+    await closed();
+    assert.equal(await firefly(), "running");
+    await click("#gear");
+    await click("#manage");
+    assert.equal(await firefly(), "paused");
+    await p.keyboard.press("Escape");
+    await closed();
+    assert.equal(await firefly(), "running");
+    await click("#gear");
+    await click("dialog[open] form button");
+    await closed();
+    assert.equal(await firefly(), "running");
+    await click("#gear");
+    await click("#designs");
+    await p.selectOption("#theme", "wood");
+    await click("#doneStyle");
+    await closed();
     await click("#gear");
     await click("#designs");
     await shot("teams");
-    // Without a GPU, WebKit renders the moving Glitzerreich sky under the
-    // blurred dialog backdrop at a few frames per second, and single frames
-    // take seconds. Clicks wait for frames, so they ran past the timeout in
-    // CI. Only the persisted look is under test here, so keep it still.
+    // Without a GPU, WebKit draws the twinkling Glitzerreich stars under the
+    // blended sky canvas at a few frames per second, even with no dialog
+    // open, and single frames take seconds. Clicks wait for frames, so they
+    // ran past the timeout in CI. Only the persisted look is under test
+    // here, so keep it still.
     await p.emulateMedia({ reducedMotion: "reduce" });
     await click("#aurora");
     await p.reload();
