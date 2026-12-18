@@ -102,8 +102,14 @@ async function update(
       try {
         change(state.profiles, event);
       } catch (e) {
-        if (!partial) throw new Failure(422);
-        rejected.push({ seq: event.seq, reason: rejection(e) });
+        const reason = rejection(e);
+        // A change for a profile that another device deleted has nothing left
+        // to apply to. Older clients would retry it forever, so skip it for them too.
+        const orphan =
+          reason === "missing" &&
+          ["edit", "star", "result"].includes(event.kind);
+        if (!partial && !orphan) throw new Failure(422);
+        rejected.push({ seq: event.seq, reason });
       }
       ack = event.seq;
     }

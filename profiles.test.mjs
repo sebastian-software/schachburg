@@ -163,6 +163,61 @@ for (const engine of [webkit, chromium]) {
     await p.waitForFunction(() => /Familie ist schon voll/.test(document.querySelector("#notice").textContent));
     assert.deepEqual(p.errors, []);
     await p.context().close();
+
+    // A profile the full family rejected joins twelve local ones and stays after a reload.
+    const twelve = Array.from({ length: 12 }, (_, i) => fresh((i + 32).toString(16).padStart(32, "0"), "Lokal " + i, i));
+    const neu = fresh(id("e"), "Neu", 3);
+    p = await open(
+      { [key]: { local: { profiles: twelve, active: null }, guest,
+        cloud: cloud({ profiles: [...eleven, neu], active: neu.id, seq: 1, events: [{ kind: "add", id: neu.id, profile: neu, seq: 1 }] }) } },
+      { routes: (r) => r.fulfill({ json: { profiles: [...eleven, fresh(id("c"), "Zwölf", 11)], ack: 1, family: "fam", rejected: [{ seq: 1, reason: "full" }] } }) },
+    );
+    const locals = () => p.evaluate((k) => JSON.parse(localStorage.getItem(k)).local.profiles.map((x) => x.name), key);
+    await p.waitForFunction((k) => JSON.parse(localStorage.getItem(k)).local.profiles.length === 13, key);
+    await p.reload();
+    await p.click("#profiles");
+    await p.click(".member");
+    // Choosing a player stores the family again.
+    await p.waitForFunction(([k, first]) => JSON.parse(localStorage.getItem(k)).cloud.active === first, [key, eleven[0].id]);
+    assert.deepEqual(await locals(), [...twelve.map((x) => x.name), "Neu"]);
+    assert.deepEqual(p.errors, []);
+    await p.context().close();
+
+    // Queue repair keeps the numbers growing, so the server does not drop a change as a repeat.
+    p = await open(
+      { [key]: { local: { profiles: [], active: null }, guest, cloud: cloud({ seq: 4, events: [
+        { kind: "star", id: ana.id, lesson: 0, seq: 5 },
+        { kind: "star", id: ana.id, lesson: 1, seq: 5 },
+      ] }) } },
+      { routes: (r) => r.abort() },
+    );
+    await p.waitForFunction(() => document.querySelector("#profiles b").textContent === "Ana");
+    await p.click("#sound");
+    await p.waitForFunction((k) => JSON.parse(localStorage.getItem(k)).cloud.events.length === 3, key);
+    const queue = await p.evaluate((k) => JSON.parse(localStorage.getItem(k)).cloud, key);
+    assert.deepEqual([queue.events.map((e) => e.seq), queue.seq, queue.device], [[5, 6, 7], 7, id(9)]);
+    assert.deepEqual(p.errors, []);
+    await p.context().close();
+
+    // Disconnecting asks again when another tab queued changes after the dialog opened.
+    p = await open({ [key]: { local: { profiles: [], active: null }, cloud: cloud(), guest } }, { routes: (r) => r.abort() });
+    await p.click("#profiles");
+    await p.click("#connection");
+    await p.evaluate(([k, ana]) => {
+      const data = JSON.parse(localStorage.getItem(k));
+      data.cloud.events.push({ kind: "star", id: ana, lesson: 2, seq: ++data.cloud.seq });
+      localStorage.setItem(k, JSON.stringify(data));
+    }, [key, ana.id]);
+    let asked = "";
+    p.once("dialog", (d) => {
+      asked = d.message();
+      d.dismiss();
+    });
+    await p.click("#disconnect");
+    assert.match(asked, /verwerfen/);
+    assert.equal(await p.evaluate((k) => JSON.parse(localStorage.getItem(k)).cloud?.events.length, key), 1);
+    assert.deepEqual(p.errors, []);
+    await p.context().close();
     console.log(engine.name(), "damaged data, startup failure, vanished profile, sync warnings and full family OK");
   } finally {
     await browser.close();

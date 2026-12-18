@@ -49,8 +49,9 @@ function team(g) {
     ...g,
     profiles: (Array.isArray(g.profiles) ? g.profiles : [])
       .map(repair)
-      .filter((p) => p && !ids.has(p.id) && ids.add(p.id))
-      .slice(0, maxProfiles),
+      // No cut at maxProfiles: a profile set aside by the server or still on its
+      // way there may exceed it. Creating more stays blocked until there is room.
+      .filter((p) => p && !ids.has(p.id) && ids.add(p.id)),
     active: validId(g.active) ? g.active : null,
   };
 }
@@ -60,14 +61,19 @@ function cloudGroup(c) {
   // The server counts changes per device. The last queued change carries the counter, and keeping
   // the device lets the server skip a retried change. Otherwise continue as a new device.
   const counted = (n) => Number.isSafeInteger(n) && n > 0;
-  if (!(Number.isSafeInteger(seq) && seq >= 0 && validId(device))) {
-    if (validId(device) && events.length && events.every((e) => counted(e.seq)))
-      seq = events.at(-1).seq;
-    else {
-      device = uid();
-      events = events.map((e, i) => ({ ...e, seq: i + 1 }));
-      seq = events.length;
-    }
+  const known = Number.isSafeInteger(seq) && seq >= 0;
+  if (validId(device) && (known || events.length) && events.every((e) => counted(e.seq))) {
+    // The server drops a number it has seen. Queued numbers must grow, and the next one follows the last.
+    let last = 0;
+    events = events.map((e) => {
+      last = Math.max(e.seq, last + 1);
+      return last === e.seq ? e : { ...e, seq: last };
+    });
+    seq = Math.max(known ? seq : 0, last);
+  } else {
+    device = uid();
+    events = events.map((e, i) => ({ ...e, seq: i + 1 }));
+    seq = events.length;
   }
   return team({ ...c, device, events, seq });
 }
@@ -115,7 +121,23 @@ export const trouble = () =>
     : failed && data.cloud && navigator.onLine !== false
       ? "Abgleich gestört"
       : "";
+// Set once the family record was removed on purpose, e.g. by the reset of the
+// start failure screen in another tab. Writing now would bring the old data back.
+let wiped = false;
+function wipe() {
+  if (wiped) return;
+  wiped = true;
+  clearTimeout(timer);
+  location.reload();
+}
+function removed() {
+  try {
+    if (persisted !== null && localStorage.getItem(key) === null) wipe();
+  } catch {}
+  return wiped;
+}
 function store() {
+  if (removed()) return;
   try {
     const value = JSON.stringify(data);
     localStorage.setItem(key, value);
@@ -143,10 +165,24 @@ function forget(id) {
     localStorage.removeItem("schachburg.game." + id);
   } catch {}
 }
-export function localGame() {
-  return read(gameKey(), {});
+export function localGame(k = gameKey()) {
+  return read(k, {});
+}
+export const newGameId = uid;
+// Two windows showing the same game both see it end. Only the first one counts it.
+const recordedKey = "schachburg.recorded";
+export function claimResult(id) {
+  if (removed()) return false;
+  const ids = read(recordedKey, []);
+  const list = Array.isArray(ids) ? ids : [];
+  if (list.includes(id)) return false;
+  try {
+    localStorage.setItem(recordedKey, JSON.stringify([id, ...list].slice(0, 20)));
+  } catch {}
+  return true;
 }
 export function keepGame(state, k = gameKey()) {
+  if (removed()) return;
   try {
     localStorage.setItem(k, JSON.stringify(state));
   } catch {
@@ -165,6 +201,7 @@ function latest() {
   }
   // A failed write leaves the older value in storage; that is no change from another tab.
   if (stored && stored !== persisted) adopt(stored, true);
+  else removed();
 }
 export function record(event) {
   event.id = event.id ?? current().id;
@@ -397,6 +434,7 @@ const reason = (e) =>
 // Kept outside the family record, so a plain sync does not wake other tabs.
 const syncedKey = "schachburg.synced";
 function noteSync() {
+  if (removed()) return;
   try {
     localStorage.setItem(syncedKey, String(Date.now()));
   } catch {}
@@ -644,9 +682,13 @@ export function profiles({ modal, activate: start, apply, showRating }) {
               );
             };
           $("#disconnect").onclick = () => {
+            // Another tab may have queued changes or replaced the connection since this dialog opened.
+            const same = () => (latest(), data.cloud?.device === g.device);
             if (
-              g.events.length &&
-              !confirm("Nicht übertragene Änderungen wirklich verwerfen?")
+              !same() ||
+              (data.cloud.events.length &&
+                !confirm("Nicht übertragene Änderungen wirklich verwerfen?")) ||
+              !same()
             )
               return;
             clearTimeout(timer);
@@ -757,6 +799,13 @@ export function profiles({ modal, activate: start, apply, showRating }) {
   };
   // Other tabs must not continue writing with a stale sequence or a revoked session.
   window.addEventListener("storage", (event) => {
+    // Local data was reset in another tab. Start over without writing the old state back.
+    if (
+      event.storageArea === localStorage &&
+      (event.key === null || (event.key === key && event.newValue === null)) &&
+      persisted !== null
+    )
+      return wipe();
     if (
       event.key !== key ||
       !event.newValue ||

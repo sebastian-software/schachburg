@@ -82,9 +82,11 @@ import { ambience, resetEffects, sparkle } from "./effects.js";
 import { mission, preview } from "./discover.js";
 
 import {
+  claimResult,
   current,
   gameKey,
   localGame,
+  newGameId,
   keepGame,
   profilePrefs,
   profiles,
@@ -284,7 +286,7 @@ const audio = gameAudio(musicStatus),
   tone = audio.tone;
 const game = new Chess();
 let clock, ticker, deferredReply;
-let stateKey, prefs, training, result, guestRating, recent, reviewed, logged, learned, journey, lastRead;
+let stateKey, gameId, prefs, training, result, guestRating, recent, reviewed, logged, learned, journey, lastRead;
 const matchVoice = matchSpeech(voice);
 const playedComments = new Map();
 function speakComment(kind, final = false) {
@@ -402,6 +404,8 @@ function restore() {
   lastRead = null;
   stateKey = gameKey();
   const saved = localGame();
+  // Two windows showing this game share its id, so only one of them records the result.
+  gameId = typeof saved.id === "string" && saved.id ? saved.id : newGameId();
   journey = saved.journey ?? { stars: [], retry: [] };
   const key = (value) => (typeof value === "string" ? value : null);
   recent = Array.isArray(saved.recent)
@@ -467,6 +471,7 @@ const levelName = () =>
     prefs.level
   ] || strengthLabel(prefs.level);
 const snapshot = () => ({
+  id: gameId,
   clock: clock?.snapshot(),
   journey,
   moves: game.history(),
@@ -522,6 +527,14 @@ function finish() {
     opponent,
     time: Math.floor(Date.now() / 1000),
   };
+  // Another window showing this game may have counted it already.
+  if (!claimResult(gameId)) {
+    const stored = localGame(stateKey);
+    result =
+      (stored.id === gameId && stored.result) ||
+      "Partie beendet · Ergebnis in einem anderen Fenster gespeichert";
+    return;
+  }
   // Another tab may switch players meanwhile: report the rating of the player who played.
   const named = !!current().id;
   let after = before;
@@ -1269,6 +1282,7 @@ function unrate(reason, label, go) {
     quiet = !!localStorage.getItem(quietKey());
   } catch {}
   if (friend() || training || result || quiet) return go();
+  const id = gameId;
   modal(
     "Ohne Elo weiterspielen?",
     "<p>" + reason + " zählt die Partie nicht für deine Elo.</p>" +
@@ -1282,7 +1296,8 @@ function unrate(reason, label, go) {
             localStorage.setItem(quietKey(), "1");
           } catch {}
         dialog.close();
-        if (ok) go();
+        // Another tab may have replaced the game while the notice was open.
+        if (ok && id === gameId) go();
       };
       $("#unrate").onclick = close(true);
       $("#keepRated").onclick = close(false);
@@ -1568,6 +1583,7 @@ function setup() {
       $("#start").onclick = () => {
         clear();
         game.reset();
+        gameId = newGameId();
         training = mode.value === "hunter";
         logged = false;
         reviewed = false;
@@ -1809,8 +1825,8 @@ window.addEventListener("storage", (e) => {
     e.newValue === localStorage.getItem(e.key) &&
     e.newValue !== JSON.stringify(snapshot())
   ) {
-    // A promotion choice belongs to the replaced position.
-    if (dialog.querySelector("[data-m]")) dialog.close();
+    // A promotion choice or an unrated notice belongs to the replaced position.
+    if (dialog.querySelector("[data-m], #unrate")) dialog.close();
     load();
   }
 });
