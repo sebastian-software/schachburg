@@ -328,8 +328,10 @@ https://elevenlabs.io/voices/VatflTWtrbEh3nBzvwpy
 Die Sprachaufnahmen sind synthetisch. Die App enthält kein Sprachmodell.
 
 Die Aufnahmen (hugo-*.ogg, hugo-coach.bin, hugo-school-*.bin) stehen nicht
-unter MIT oder Apache 2.0. Alle Rechte vorbehalten. Sie dürfen als Teil der
-Schachburg genutzt und unverändert mit ihr weitergegeben werden. Zusätzlich
+unter MIT oder Apache 2.0. Alle Rechte vorbehalten. Sie dürfen in der
+Schachburg und in abgewandelten Fassungen davon genutzt und weitergegeben
+werden, solange die Aufnahmen selbst unverändert bleiben und dieser Hinweis
+dabei ist. Zusätzlich
 gelten die Nutzungsbedingungen und die Prohibited Use Policy von ElevenLabs:
 https://elevenlabs.io/terms-of-use-eu
 https://elevenlabs.io/use-policy
