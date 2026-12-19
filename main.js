@@ -871,9 +871,12 @@ function paint() {
       : (game.inCheck() ? "Schach! " : "") + (bot ? "Denkt nach …" : "Am Zug");
     $(id).innerHTML =
       `<span class="avatar ${bot ? "bot" : ""}"><i data-icon="${bot ? "Bot" : "UserRound"}"></i></span>` +
-      `<span class="playerName">${name}</span>` +
-      (bot && +prefs.level ? `<span class="level">${levelName()}</span>` : "") +
-      `<span class="status">${status}</span>`;
+      '<span class="playerName"></span>' +
+      (bot && +prefs.level ? '<span class="level"></span>' : "") +
+      '<span class="status"></span>';
+    $(id).querySelector(".playerName").textContent = name;
+    if (bot && +prefs.level) $(id).querySelector(".level").textContent = levelName();
+    $(id).querySelector(".status").textContent = status;
     if (active && (finished || game.inCheck() || bot)) {
       $(id).querySelector(".status").dataset.short = finished
         ? "Ende" : game.inCheck() ? "Schach!" : "Denkt …";
