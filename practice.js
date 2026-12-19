@@ -223,7 +223,7 @@ export function guide(modal, name, recent, learned, elo, play, chapter, bindStra
         }
         modal(c.title, `<div class="guidePage">${strategy(c)}${c.pattern ? `<h3>Zielbild · ${color(c)}</h3>${diagram(c)}` : c.opening ? `<h3>Deine Seite · ${color(c)}</h3>
             <p class="notation">${c.notation}</p>
-            <small>S = Springer · L = Läufer · x = schlägt · O-O = kurze Rochade</small>
+            <small>S = Springer · L = Läufer · D = Dame · K = König · x = schlägt · + = Schach · O-O = kurze Rochade</small>
             <h3>Worauf du achten kannst</h3>` : "<h3>Am Brett</h3>"}<p>${c.example}</p></div>
           <button id="tryChapter">${c.trap ? (c.failure ? "Abwehren" : "Angreifen") + " mit " + color(c) : "Auf dem Brett ausprobieren"}</button>
           <button class="quiet" id="contents">Zur Kapitelübersicht</button>`, () => {

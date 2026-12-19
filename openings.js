@@ -8,6 +8,10 @@ const openGame = [
 ];
 const dPawn = ["d4", "Dein Bauer kontrolliert E5. Gleichzeitig öffnest du die Diagonale für den Läufer auf C1."];
 const ePawn = ["e4", "Weiß hat E4 gespielt und kontrolliert D5 und F5."];
+const italianStart = [...openGame,
+  ["Nc6", "Der Springer deckt E5. Wohin kann dein Läufer ziehen, um F7 anzupeilen?"],
+  ["Bc4", "Dein Läufer schaut auf F7. Achte jetzt darauf, wo der schwarze Läufer landet.", ["c4f7"]],
+];
 const examples = [
   {
     key: "italian", title: "Italienische Partie", prefix: 5,
@@ -108,6 +112,65 @@ const examples = [
       ["Bf5", "Jetzt kannst du E6 spielen, ohne den Läufer einzusperren. Achte auf einen möglichen Angriff mit G4.", ["e7e6"]],
     ],
   },
+  {
+    key: "evans", title: "Evans-Gambit", prefix: 7,
+    rule: "Du verschenkst einen Bauern und bekommst dafür Zeit. Lock den schwarzen Läufer nach B4. Dann kannst du ihn gleich noch einmal jagen.",
+    example: "Schau am Ende auf deine Bauern auf E4 und D4. Wie oft musste der schwarze Läufer ziehen, während du dir die Mitte geschnappt hast?",
+    ask: "Wir starten wie in der Italienischen Partie. Welcher Bauer darf nach E4?",
+    moves: [...italianStart,
+      ["Bc5", "Der Läufer steht auf C5. Welcher Bauer kann ihn von B4 aus angreifen?"],
+      ["b4", "Das ist das Evans-Gambit! Nimmt der Läufer den Köder?", ["b4c5"]],
+      ["Bxb4", "Er hat angebissen! Jage ihn mit dem C-Bauern weiter."],
+      ["c3", "Dein Bauer greift den Läufer an und deckt schon D4.", ["c3b4","c3d4"]],
+      ["Ba5", "Der Läufer weicht aus. Stell jetzt einen zweiten Bauern neben deinen auf E4."],
+      ["d4", "Da steht dein Bauernpaar! Nach einem Tausch auf D4 kann dein C-Bauer zurückschlagen.", ["e5d4","c3d4"]],
+    ],
+  },
+  {
+    key: "egg", title: "Egg-Gambit · Experiment", prefix: 3,
+    rule: "Was passiert, wenn du schon im zweiten Zug den G-Bauern weit vorschickst? Probier es aus und schau, wer danach die Mitte angreift.",
+    example: "Der Spitzname Egg-Gambit wird für verschiedene Zugfolgen benutzt. Hier testen wir E4 und G4. Vergleiche G4 mit einem Springerzug nach F3. Welcher Zug hilft dir bei der Rochade?",
+    ask: "Schick zuerst den Bauern vor deinem König nach E4.",
+    moves: [openGame[0],
+      ["e5", "Schwarz hält die Mitte. Für unser Experiment zieht jetzt der G-Bauer gleich zwei Felder vor."],
+      ["g4", "Ganz schön mutig! Auf G2 fehlt jetzt ein Bauer, der deinen König nach der kurzen Rochade schützen könnte.", ["g4f5","g4h5"]],
+      ["d5", "Schwarz kontert in der Mitte. Welchen Bauern kann dein Bauer auf E4 schlagen?", ["d5e4"]],
+      ["exd5", "Dein Bauer ist auf D5 gelandet. Wer kann ihn zurückholen?", ["d8d5"]],
+      ["Qxd5", "Die Dame steht mitten auf dem Brett. Welcher Springer kann sie von C3 aus angreifen?"],
+      ["Nc3", "Jetzt spielt dein Springer mit und die Dame muss aufpassen. Dein Bauer auf G4 hat dabei noch gar nicht geholfen.", ["c3d5"]],
+    ],
+  },
+  {
+    key: "jerome", title: "Jerome-Gambit", prefix: 7,
+    rule: "Erst der Läufer, dann der Springer. Für zwei Schachgebote riskierst du gleich zwei Figuren. Zähl am Ende nach, was du zurückbekommst.",
+    example: "Schwarz kann nach dem ersten Schach mit dem König schlagen. Dann darf der König nicht mehr rochieren. Reicht das für dich zum Sieg?",
+    ask: "Wieder geht’s italienisch los. Zieh den Bauern vor deinem König zwei Felder vor.",
+    moves: [...italianStart,
+      ["Bc5", "Diesmal wagen wir das Opfer. Wo kann dein Läufer einen Bauern mit Schach schlagen?"],
+      ["Bxf7+", "Schach! Nur der König bewacht diesen Bauern.", ["f7e8"]],
+      ["Kxf7", "Der König steht auf F7. Welchen Bauern kann dein Springer jetzt mit Schach nehmen?"],
+      ["Nxe5+", "Schon wieder Schach! Aber der schwarze Springer kann deinen Springer schlagen.", ["e5f7","c6e5"]],
+      ["Nxe5", "Nun ist der Weg für deine Dame frei. Gib von H5 aus Schach."],
+      ["Qh5+", "Schau in beide Richtungen. Die Dame greift den König und den Läufer auf C5 an.", ["h5f7","h5c5"]],
+      ["Ng6", "Der Springer blockt das Schach. Was kann deine Dame auf der fünften Reihe einsammeln?"],
+      ["Qxc5", "Du hast den Läufer zurück. Für deinen Springer hast du zwei Bauern bekommen. Schwarz hat noch eine Figur mehr!"],
+    ],
+  },
+  {
+    key: "elephant", title: "Elefantengambit", prefix: 4, black: true,
+    rule: "Du spielst Schwarz. Weiß greift deinen Bauern auf E5 an. Traust du dich, sofort selbst den weißen Bauern auf E4 anzugreifen?",
+    example: "Weiß kann den angebotenen Bauern auf D5 nehmen. Überleg dir vorher, welche Figur du dann schnell ins Spiel bringen kannst.",
+    ask: "Weiß hat E4 gespielt. Stell deinen E-Bauern direkt davor.",
+    moves: [ePawn,
+      ["e5", "Jetzt stehen sich die Bauern gegenüber. Wer greift deinen zuerst an?"],
+      ["Nf3", "Der Springer greift E5 an. Mach einen Gegenangriff mit dem Bauern vor deiner Dame.", ["f3e5"]],
+      ["d5", "Das ist das Elefantengambit. Jetzt wackelt auch der weiße Bauer auf E4.", ["d5e4"]],
+      ["exd5", "Weiß nimmt den Bauern. Bring den Läufer von F8 nach D6, damit er E5 deckt."],
+      ["Bd6", "Der Läufer hält E5. Weiß hat einen Bauern mehr. Jetzt zählt jeder Zug.", ["d6e5"]],
+      ["d4", "Auch der weiße D-Bauer greift E5 an. Wie kann dein Bauer vorlaufen und den Springer jagen?"],
+      ["e4", "Dein Bauer greift den Springer an. Schau auch zum Läufer! Er hat jetzt freie Sicht auf H2.", ["e4f3","d6h2"]],
+    ],
+  },
 ];
 
 // Replay the moves only when a lesson needs its position. Recognising an
@@ -129,13 +192,18 @@ export const openings = examples.map(({ moves, prefix, black, ...chapter }) => {
     signature: moves.slice(0, prefix).map(([san]) => san),
     notation: moves.map(([san], i) =>
       (i % 2 ? "" : (i / 2 + 1) + ". ") +
-      san.replace(/^N/, "S").replace(/^B/, "L")).join(" "),
+      san.replace(/^N/, "S").replace(/^B/, "L").replace(/^Q/, "D")).join(" "),
     notes: steps.map(([, text]) => text),
     arrows: steps.map(([, , arrows]) => arrows ?? []),
   };
 });
 
 export function identifyOpening(history) {
-  return openings.find(({ signature }) =>
-    signature.every((san, i) => history[i] === san));
+  // A gambit can start as an Italian Game. Prefer the most specific match.
+  let match;
+  for (const chapter of openings) {
+    if (chapter.signature.length > (match?.signature.length ?? 0) &&
+        chapter.signature.every((san, i) => history[i] === san)) match = chapter;
+  }
+  return match;
 }

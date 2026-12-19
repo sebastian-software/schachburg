@@ -251,9 +251,9 @@ export function school({
       text =
         label(position.moves({ verbose: true }).find((m) => m.lan === seq[step])) +
         ". " +
-        (item.course != null ? item.notes[step] : step === 2
+        (item.course != null || item.opening ? item.notes[step] : step === 2
           ? "Schau auf " + item.line[2].slice(0, 2) + "."
-          : item.opening || item.pattern ? item.notes[0] : item.hint);
+          : item.pattern ? item.notes[0] : item.hint);
     const lines = show
       ? [seq[step]]
       : step
