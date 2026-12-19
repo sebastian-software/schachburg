@@ -1857,3 +1857,88 @@ body[data-theme="aurora"] .player { background:var(--plate); padding-inline:8px;
     box-shadow: 0 0 0 7px Canvas !important;
   }
 }
+
+/* Keep the start action in reach even with large text or a short viewport. */
+dialog[open]:has(#gameSetup) {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  grid-template-rows: auto minmax(0,1fr);
+  max-height: calc(var(--usable, 100dvh) - 24px);
+  padding: 16px;
+  overflow: hidden;
+  align-items: center;
+}
+dialog:has(#gameSetup) form { grid-area: 1 / 2; }
+dialog:has(#gameSetup) #title { grid-area: 1 / 1; }
+#options:has(#gameSetup) {
+  grid-column: 1/-1;
+  grid-template-rows: minmax(0,1fr) auto;
+  align-self: stretch;
+  min-height: 0;
+  overflow: hidden;
+  gap: 6px;
+  padding: 0;
+  margin-top: 6px;
+}
+#gameSetup {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 5px;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 10px;
+  align-content: start;
+}
+#gameSetup label:has(#mode) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#gameSetup select { min-width: 0; min-height: 44px; border-radius: 12px; }
+#gameSetup #mode { margin: 0; }
+#startGame { display: grid; text-align: center; gap: 6px; padding: 0 5px 6px; }
+#strength .row { justify-content: space-between; gap: 6px; }
+#options #manual {
+  font-size: .94rem;
+  padding: 0 10px;
+  color: var(--gold);
+}
+#presets:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 6px;
+  margin-top: 5px;
+}
+#options [data-strength] {
+  flex-direction: column;
+  gap: 0;
+  font: 600 1rem Fredoka;
+  padding: 9px 0;
+  overflow-wrap: anywhere;
+}
+#options [data-strength] small { font-size: .85rem; margin-top: 2px; }
+#options [data-strength][aria-pressed="true"] {
+  background: var(--mint);
+  color: #102941;
+  border-color: #c9ffec;
+}
+#adjust { padding-top: 5px; }
+#adjust output { font: 600 1.35rem Fredoka; }
+#options #adjust button { width: 48px; font-size: 1.4rem; }
+#adjust input { min-height: 44px; margin: 0; }
+#extras summary { cursor: pointer; min-height: 44px; line-height: 1.35; padding: 11px 0; color: var(--text-soft); }
+#extras[open] summary { color: var(--gold); }
+#speechOptions { margin-top: 10px; }
+#options .learnPath {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  text-align: left;
+  padding: 14px 10px;
+  gap: 10px;
+}
+.learnPath > svg:first-child { width: 30px; height: 30px; color: var(--gold); }
+#quickPractice > svg:first-child { color: var(--mint); }
+.learnPath > svg:last-child { width: 18px; }
+.learnPath strong { font: 600 1.18rem Fredoka; }
+.learnPath small { display: block; margin-top: 4px; font: 700 .94rem/1.35 Nunito; }
+#options #backToLearning { justify-self: start; padding: 0 12px; }

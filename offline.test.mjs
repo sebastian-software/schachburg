@@ -310,6 +310,7 @@ for (const engine of [chromium, webkit]) {
     );
     console.log("Stockfish and Hugo");
     await p.click("#school");
+    await p.click("#quickPractice");
     await p.click("#clue");
     await p.waitForSelector(".arrows");
     await p.click("#leave");

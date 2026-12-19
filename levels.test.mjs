@@ -27,16 +27,24 @@ for (const mobile of [false, true]) {
     await p.goto(process.env.GAME_URL || "http://127.0.0.1:4173/");
     await p.click("#guest");
     await p.click("#new");
-    for (const [mode, label] of [
-      ["relaxed", "≈ 850"],
-      ["equal", "≈ 1000"],
-      ["challenge", "≈ 1150"],
-      ["sf", "≈ 850"],
-    ]) {
-      await p.selectOption("#mode", mode);
-      assert.equal(await p.innerText("#strength output"), label);
-      assert.equal(await p.isVisible("#strength input"), mode === "sf");
+    for (const [preset, elo] of [["relaxed",850], ["equal",1000], ["challenge",1150]]) {
+      const button = p.locator("[data-strength=" + preset + "]");
+      await button.click();
+      assert.equal(await button.getAttribute("aria-pressed"), "true");
+      assert.equal(await button.locator("small").innerText(), elo + " Elo");
+      assert.ok(await p.isHidden("#strength input"));
     }
+    await p.click("#manual");
+    assert.equal(await p.innerText("#strength output"), "≈ 1150 Elo");
+    await p.click("#stronger");
+    await p.click("#stronger");
+    assert.equal(await p.innerText("#strength output"), "≈ 1250 Elo");
+    await p.click("#weaker");
+    assert.equal(await p.inputValue("#ratingRange"), "1200");
+    await p.click("#manual");
+    assert.equal(await p.getAttribute("[data-strength=challenge]", "aria-pressed"), "true");
+    await p.click("#manual");
+    assert.equal(await p.inputValue("#ratingRange"), "1200");
     await p.fill("#strength input", "400");
     await p.selectOption("#side", "b");
     await p.click("#start");
@@ -55,6 +63,7 @@ for (const mobile of [false, true]) {
     });
     await p.reload();
     await p.click("#school");
+    await p.click("#reviewStart");
     await p.click("#personal");
     assert.match(await p.innerText("#suggested"), /König schützen/);
     await p.click("#suggested");
@@ -65,7 +74,7 @@ for (const mobile of [false, true]) {
     await p.click("#start");
     await p.reload();
     await p.click("#school");
-    await p.click("#personal");
+    await p.click("#topicStart");
     assert.match(await p.innerText("#guideWelcome"), /1 von 1/);
     await p.click("#suggested");
     await p.click("[data-s=g2]");
@@ -88,7 +97,7 @@ for (const mobile of [false, true]) {
     await p.click("[data-s=d8]");
     await p.click("[data-s=h4]");
     await p.click("#again");
-    assert.equal(await p.innerText("#strength output"), "≈ 859");
+    assert.equal(await p.innerText("[data-strength=relaxed] small"), "859 Elo");
   } finally {
     await browser.close();
   }

@@ -120,7 +120,7 @@ export function school({
         panel.innerHTML =
           '<section class="panel"><h2>Analyse pausiert</h2><p>Ich konnte Stockfish nicht starten. Deine Partie ist gespeichert.</p>' +
           button("retry", "Erneut versuchen") +
-          button("classes", "Zu den Übungen") +
+          button("classes", "Zu den Zugrätseln") +
           "</section>";
         $("#retry").onclick = loadReview;
         $("#classes").onclick = classes;
@@ -313,7 +313,7 @@ export function school({
           : step ? "Weiter" + icon("ChevronRight") : "Abspielen");
     panel.innerHTML = `
  <section class="panel teaching">
- <div class="row"><h2>${custom ? "Schach-Guide" : practice ? "Übungen" : "Partieanalyse"}</h2>${custom ? "" : practice ? "<strong>★ " + solved.size + " / " + items.length + "</strong>" : '<button id="switch">' + colors[side] + icon("ArrowLeftRight") + "</button>"}</div>
+ <div class="row"><h2>${custom ? "Themen" : practice ? "Zugrätsel" : "Partieanalyse"}</h2>${custom ? "" : practice ? "<strong>★ " + solved.size + " / " + items.length + "</strong>" : '<button id="switch">' + colors[side] + icon("ArrowLeftRight") + "</button>"}</div>
  <select aria-label="${practice ? "Übung" : "Partiezug"}" id="pick">${choices}</select>
  <div class="speech"><img src="./hugo.svg" alt="Hugo"><p></p><button class="readMore" aria-label="Hugos Erklärung öffnen">${icon("ChevronRight")}</button></div>
  <div class="pair">${controls}</div>
@@ -344,9 +344,9 @@ export function school({
  <p>${custom ? item.rule : practice ? "Probier deinen Zug auf dem Brett aus. Findest du ihn selbst, gibt’s einen Stern!" : mode === "actual" ? "So habt ihr gespielt." : mode === "consequence" ? "Schau mal, so könnte dein Gegner antworten." : item.same ? "Wir hatten beide dieselbe Idee!" : item.loss >= 100 ? "◆ Hier hab ich noch eine Idee für dich. Magst du sie ausprobieren?" : "Vergleich mal unsere Pläne. Welcher gefällt dir besser?"}</p>
  <div class="pair">${button("earlier", icon("ChevronLeft") + "Vorherige" + (practice ? "" : "r Zug"), index === 0)}${button("later", (practice ? "Nächste" : "Nächster Zug") + icon("ChevronRight"), index === items.length - 1)}</div>
  </section>
- ${button("personal", custom && final && !assisted && !failure ? icon("Check") + "Zum Guide" : "Schach-Guide")}
- ${item.trap ? button("otherSide", item.failure ? "Angreifen" : "Abwehren") : custom ? button("classes", "Zu den Übungen") : ""}
- ${practice ? (moves.length ? button("review", "Partie besprechen") : "") : button("classes", "Zu den Übungen")}`;
+ ${button("personal", custom && final && !assisted && !failure ? icon("Check") + "Zu den Themen" : "Themen")}
+ ${item.trap ? button("otherSide", item.failure ? "Angreifen" : "Abwehren") : custom ? button("classes", "Zu den Zugrätseln") : ""}
+ ${practice ? (moves.length ? button("review", "Partie besprechen") : "") : button("classes", "Zu den Zugrätseln")}`;
     explainSquares($(".speech p"), feedback + text, !selected && show);
     announce($(".speech p").textContent);
     $("#pick").onchange = (e) => select(+e.target.value);

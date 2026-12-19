@@ -26,6 +26,7 @@ for (const engine of [webkit, chromium]) {
     await p.context().setOffline(true);
     p.setDefaultTimeout(7500);
     await tap("#school");
+    await tap("#quickPractice");
     await p.waitForSelector("#leave");
     assert.ok(await p.evaluate(() => ["#frame","#personal","#why","#leave"].every(s => {
       const r = document.querySelector(s).getBoundingClientRect();

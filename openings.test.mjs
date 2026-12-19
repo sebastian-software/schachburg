@@ -21,7 +21,7 @@ for (const mobile of [true, false]) {
     await page.goto(process.env.GAME_URL || "http://127.0.0.1:4173/");
     await page.click("#guest");
     await click("#school");
-    await click("#personal");
+    await click("#topicStart");
     await click("#patterns");
     await page.screenshot({path: "/tmp/guide-patterns-" + mobile + ".png"});
     await page.locator("[data-chapter]").filter({hasText:"kurze Hörner"}).click();

@@ -60,6 +60,7 @@ for (const engine of [webkit, chromium]) {
     await p.waitForSelector("#clockBlack.running");
     assert.equal(await p.innerText("#clockBlack strong"), black);
     await click("#school");
+    await click("#quickPractice");
     await p.waitForSelector("#leave");
     await step(60000);
     await click("#leave");
@@ -117,6 +118,7 @@ for (const engine of [webkit, chromium]) {
     assert.equal(await p.locator("#reviewGame").count(), 0);
     await click("form button");
     await click("#school");
+    await click("#quickPractice");
     await p.waitForSelector("#pick");
     await click("#leave");
     await click("#new");

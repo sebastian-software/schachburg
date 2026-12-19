@@ -140,7 +140,7 @@ export function strategy(c) {
     <p>${c.rule}</p><p>${explanations[c.key]}</p>`;
 }
 
-export function guide(modal, name, recent, learned, elo, play, chapter, bindStrategy) {
+export function guide(modal, name, recent, learned, elo, play, chapter, bindStrategy, back) {
   const next = recommend(recent, learned, elo);
   const count = recent.filter((key) => key === next.key).length;
   const why = count && prompts[next.key]
@@ -152,7 +152,8 @@ export function guide(modal, name, recent, learned, elo, play, chapter, bindStra
         : "Probier’s doch erst mal selbst. Ich helfe dir, wenn du magst.";
   let course = chapter?.course ?? next.course ?? 0;
   // Open the overview on the section to show, before modal() picks the focus.
-  const list = (id = section(chapter ?? next)) => modal("Hugos Schach-Guide", `
+  const list = (id = section(chapter ?? next)) => modal("Thema auswählen", `
+    ${back ? '<button id="backToLearning" class="quiet">' + icon("ChevronLeft") + 'Lernen</button>' : ""}
     <div class="explanation"><img src="./hugo.svg" alt="Hugo"><p id="guideWelcome"></p></div>
     <button id="suggested">Jetzt üben · ${next.title}</button>
     <div class="guideHead">Nachschlagen <span>${learned.length} / ${chapters.length} gelöst</span></div>
@@ -177,6 +178,7 @@ export function guide(modal, name, recent, learned, elo, play, chapter, bindStra
     <div class="guideList">${chapters.map((c,i) =>
       '<button class="quiet" data-chapter="'+i+'"><span>'+(learned.includes(c.key) ? icon("Check") : c.pattern ? patternIcon(c.key) : c.course != null ? academy.indexOf(c)%10+1 : i+1)+'</span>'+c.title+
       (c.opening || c.pattern || c.trap || c.course != null ? '<small>'+color(c)+'</small>' : '')+'<b>'+icon("ChevronRight")+'</b></button>').join("")}</div>`, () => {
+    if (back) document.querySelector("#backToLearning").onclick = back;
     const tabs = document.querySelectorAll(".guideTabs button");
     const select = document.querySelector("#course");
     select.value = String(course);

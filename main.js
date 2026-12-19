@@ -195,14 +195,14 @@ function bindStrategy(c, auto = prefs.narrate) {
   if (auto && prefs.sound) button.click();
   return stop;
 }
-async function openGuide(chapter) {
+async function openGuide(chapter, back) {
   voice.stop();
   if (!(await withLessons())) return;
   lesson.guide(modal, current().name, recent, learned, baseline(), (i) => {
     dialog.close();
     if (!study) openSchool(false, i);
     else study.chapter(i);
-  }, chapter, bindStrategy);
+  }, chapter, bindStrategy, back);
 }
 async function openSchool(reviewNow = false, chapter) {
   pauseClock();
@@ -257,7 +257,24 @@ async function openSchool(reviewNow = false, chapter) {
   study.start(chapter);
   window.scrollTo(0, 0);
 }
-$("#school").onclick = () => openSchool(!!end());
+function learnMenu() {
+  const review = end() && game.history().length >= 2;
+  const path = (id, symbol, title, about) =>
+    `<button id="${id}" class="quiet learnPath">${icon(symbol)}
+      <span><strong>${title}</strong><small>${about}</small></span>${icon("ChevronRight")}</button>`;
+  modal("Was möchtest du üben?", [
+    path("journeyStart", "Map", "Erste Schritte", "Folge Hugo mit Bild und Ton. Lesen brauchst du dafür nicht."),
+    path("quickPractice", "Star", "Zugrätsel lösen", "Finde den besten Zug und sammle Sterne."),
+    path("topicStart", "Crown", "Thema auswählen", "Übe Eröffnungen, Fallen und Tricks am Brett."),
+    review ? path("reviewStart", "RotateCcw", "Partie besprechen", "Schau dir deine letzten Züge mit Hugo an.") : "",
+  ].join(""), () => {
+    $("#journeyStart").onclick = startJourney;
+    $("#quickPractice").onclick = () => openSchool(false);
+    $("#topicStart").onclick = () => openGuide(undefined, learnMenu);
+    if (review) $("#reviewStart").onclick = () => openSchool(true);
+  });
+}
+$("#school").onclick = learnMenu;
 function musicStatus(state) {
   const button = $("#startMusic");
   if (!button) return;
@@ -366,7 +383,8 @@ function announceAdvice() {
     !game.inCheck(),
   );
 }
-$("#kids").onclick = () => {
+function startJourney() {
+  dialog.close();
   pauseClock();
   clear();
   drag = null;
@@ -393,7 +411,7 @@ $("#kids").onclick = () => {
     },
   });
   study.start();
-};
+}
 const playerRating = () => (current().id ? current() : guestRating);
 const baseline = () => playerRating().elo;
 const showRating = (back) => ratingDialog(modal, playerRating(), back);
@@ -1052,7 +1070,7 @@ function gameOverDialog() {
         ? '<button id="reviewGame" autofocus>Mit Hugo besprechen</button>'
         : "") +
       '<button id="again"' + (review ? "" : " autofocus") + ">Neue Partie</button>" +
-      (friend() ? "" : '<button id="afterGuide" class="quiet">Hugos Schach-Guide</button>'),
+      (friend() ? "" : '<button id="afterGuide" class="quiet">Thema auswählen</button>'),
     () => {
       dialog.setAttribute("aria-describedby", result ? "outcome outcomeElo" : "outcome");
       $("#again").onclick = () => picker.newGame();
@@ -1500,24 +1518,36 @@ function setSpeech(mode) {
   matchVoice.cancel();
 }
 function setup() {
+  const presets = { relaxed: "Leichter", equal: "Wie ich", challenge: "Schwerer" };
+  const computer = Object.hasOwn(presets, prefs.mode) || prefs.mode === "sf";
+  let difficulty = computer ? prefs.mode : "relaxed";
   modal(
     "Neue Partie",
-    select(
+    '<div id="gameSetup">' + select(
       "mode",
       "Gegner",
       {
-        relaxed: "Entspannt · −150",
-        equal: "Auf Augenhöhe · ±0",
-        challenge: "Herausforderung · +150",
-        hunter: "Mattjäger · ohne Elo-Limit",
+        sf: "Computer",
+        two: "Zu zweit am Gerät",
+        hunter: "Mattjäger · ohne Limit",
         easy: "Klassisch · Einsteiger",
         medium: "Klassisch · Fortgeschritten",
-        sf: "Stockfish 19 Lite · selbst einstellen",
-        two: "Zu zweit am Gerät",
       },
-      prefs.mode,
+      computer ? "sf" : prefs.mode,
     ) +
-      `<label id="strength">Stockfish <output></output><input type="range" min="400" max="3190" step="10" value="${+prefs.level || 850}"><small></small></label>` +
+      `<div id="strength">
+        <div class="row"><strong>Spielstärke</strong><button class="quiet" id="manual" aria-controls="adjust">Elo einstellen</button></div>
+        <div id="presets" role="group" aria-label="Stärke im Vergleich zu dir">
+          ${Object.entries(presets).map(([id, name]) =>
+            `<button class="quiet" data-strength="${id}">${name}<small>${nextLevel(id)} Elo</small></button>`).join("")}
+        </div>
+        <div id="adjust" hidden>
+          <div class="row"><button id="weaker" class="quiet" aria-label="50 Elo weniger">−</button>
+            <output for="ratingRange" aria-live="polite"></output>
+            <button id="stronger" class="quiet" aria-label="50 Elo mehr">+</button></div>
+          <input id="ratingRange" aria-label="Elo des Computers" type="range" min="400" max="3190" step="10" value="${+prefs.level || baseline()}">
+        </div>
+      </div>` +
       '<small id="huntInfo" hidden>Stockfish greift deinen König früh an. Wie lange hältst du stand? Training ohne Wertung.</small>' +
       '<div id="opponentOptions">' +
       select("playStyle", "Spielstil", { normal: "Normal", attack: "Angriff", wild: "Wild" }, prefs.playStyle) +
@@ -1537,18 +1567,23 @@ function setup() {
         controls,
         prefs.timeControl ?? "10+0",
       ) +
+      '<details id="extras"><summary>Hugos Stimme und Zuglupe</summary>' +
       '<label id="guided"><input id="guide" type="checkbox" ' +
       (prefs.explore ? "checked" : "") +
       "> Zuglupe an <small>Jeden Zug zuerst ausprobieren und erklären lassen. Ohne Elo.</small></label>" +
-      '<div id="speechOptions"></div>' +
-      '<button id="start">Partie starten</button>' +
+      '<div id="speechOptions"></div></details></div>' +
+      '<div id="startGame">' +
       (game.history().length && !end()
         ? "<small>Damit ersetzt du die laufende Partie.</small>"
-        : ""),
+        : "") + '<button id="start">Partie starten</button></div>',
     () => {
       const mode = $("#mode"),
         range = $("#strength input");
       const modes = new Map();
+      function updateExtras() {
+        $("#extras summary").textContent = !$("#learn").checked ? "Hugos Stimme"
+          : $("#guide").checked ? "Hugos Stimme · Zuglupe an · ohne Elo" : "Hugos Stimme und Zuglupe";
+      }
       $("#gameType").onchange = () => {
         const tutor = $("#learn").checked;
         const old = $("#matchCommentary");
@@ -1557,17 +1592,28 @@ function setup() {
         if (modes.has(tutor)) $("#matchCommentary").value = modes.get(tutor);
         else if (old && ["off", "highlights"].includes(old.value))
           $("#matchCommentary").value = old.value;
-        $("#guided").hidden = !$("#learn").checked;
+        updateExtras();
+        $("#guided").hidden = !tutor;
         $("#timeControl").parentNode.hidden = $("#learn").checked;
       };
+      $("#guide").onchange = updateExtras;
       $("#gameType").onchange();
-      const chosen = () =>
-        nextLevel(mode.value) ??
-        (mode.value === "sf" ? range.value : mode.value);
-      range.oninput = mode.onchange = $("#playStyle").onchange = () => {
+      const chosen = () => mode.value === "sf"
+        ? nextLevel(difficulty) ?? range.value
+        : mode.value;
+      const presetButtons = document.querySelectorAll("[data-strength]");
+      function updateGame() {
         const level = chosen();
-        $("#strength").hidden = !+level;
-        range.hidden = mode.value !== "sf";
+        const manual = difficulty === "sf";
+        $("#strength").hidden = mode.value !== "sf";
+        $("#presets").hidden = manual;
+        $("#adjust").hidden = !manual;
+        $("#manual").textContent = manual ? "Stufen anzeigen" : "Elo einstellen";
+        $("#manual").setAttribute("aria-expanded", String(manual));
+        for (const button of presetButtons)
+          button.setAttribute("aria-pressed", String(button.dataset.strength === difficulty));
+        $("#weaker").disabled = +range.value <= +range.min;
+        $("#stronger").disabled = +range.value >= +range.max;
         $("#opponentOptions").hidden = level === "two";
         $("#playStyle").parentNode.hidden = level === "hunter";
         $("#huntInfo").hidden = level !== "hunter";
@@ -1576,18 +1622,32 @@ function setup() {
         $("#styleInfo").textContent = style === "wild"
           ? "Opfert auch mal eine Figur, um deinen König zu jagen. Traust du dich, sie zu nehmen?"
           : "Sucht Schachgebote und greift deinen König an.";
-        $("#strength output").textContent = strengthLabel(level);
-        $("#strength small").textContent =
-          (range.hidden
-            ? current().id
-              ? "Passt sich deiner Schachburg-Elo an. "
-              : "Lernt aus deinen Gastpartien auf diesem Gerät. "
-            : "") +
-          (level < 1320
-            ? "Geschätzte Trainingsstufe mit extra Fehlern."
-            : "Engine-Richtwert bei 600 ms pro Zug.");
+        $("#strength output").textContent = strengthLabel(range.value) + (+range.value < 1320 ? " Elo" : "");
+      }
+      let lastPreset = difficulty === "sf" ? "equal" : difficulty;
+      let fixedLevel = difficulty === "sf" ? range.value : null;
+      for (const button of presetButtons) button.onclick = () => {
+        difficulty = button.dataset.strength;
+        updateGame();
       };
-      mode.onchange();
+      $("#manual").onclick = () => {
+        if (difficulty === "sf") {
+          fixedLevel = range.value;
+          difficulty = lastPreset;
+        } else {
+          lastPreset = difficulty;
+          range.value = fixedLevel ?? nextLevel(difficulty);
+          difficulty = "sf";
+        }
+        updateGame();
+      };
+      for (const [id, delta] of [["weaker", -50], ["stronger", 50]])
+        $("#" + id).onclick = () => {
+          range.value = +range.value + delta;
+          updateGame();
+        };
+      range.oninput = mode.onchange = $("#playStyle").onchange = updateGame;
+      updateGame();
       $("#start").onclick = () => {
         clear();
         game.reset();
@@ -1596,7 +1656,7 @@ function setup() {
         logged = false;
         reviewed = false;
         result = "";
-        prefs.mode = mode.value;
+        prefs.mode = mode.value === "sf" ? difficulty : mode.value;
         prefs.level = chosen();
         prefs.playStyle = $("#playStyle").value;
         prefs.human = friend()

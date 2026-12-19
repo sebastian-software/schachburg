@@ -16,7 +16,7 @@ for (const engine of [webkit, chromium]) {
     await p.goto(process.env.GAME_URL || "http://127.0.0.1:4173/");
     await tap("#guest");
     await tap("#school");
-    await tap("#personal");
+    await tap("#topicStart");
     await tap("#academy");
     for (const [j, key] of ["boden", "twoWings", "counter", "lucena", "rookOnly"].entries()) {
       const c = academy.find(c => c.key === "academy-" + key);
@@ -45,7 +45,7 @@ for (const engine of [webkit, chromium]) {
     }
     await p.reload();
     await tap("#school");
-    await tap("#personal");
+    await tap("#topicStart");
     assert.ok((await p.innerText(".guideHead")).includes("5 / " + chapters.length + " gelöst"));
     assert.deepEqual(errors, []);
     console.log(engine.name(), "five courses, side, promotion, progress OK");
