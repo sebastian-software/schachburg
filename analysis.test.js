@@ -161,7 +161,8 @@ import { identifyOpening, openings } from "./openings.js";
 test("Eröffnungen erst erkennen, wenn die Zugfolge eindeutig ist", () => {
   for (const chapter of openings) {
     const prefix = chapter.signature;
-    assert.equal(identifyOpening(prefix.slice(0, -1)), undefined);
+    const parent = ["evans", "jerome"].includes(chapter.key) ? "italian" : undefined;
+    assert.equal(identifyOpening(prefix.slice(0, -1))?.key, parent);
     assert.equal(identifyOpening(prefix), chapter);
     const position = new Chess(chapter.fen);
     assert.equal(chapter.line.length % 2, 1);

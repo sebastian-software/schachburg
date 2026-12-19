@@ -1,4 +1,5 @@
 import { chromium, webkit } from "playwright";
+import { chapters } from "./practice.js";
 import assert from "node:assert/strict";
 import { variations } from "./strength.js";
 for (const mobile of [false, true]) {
@@ -70,7 +71,7 @@ for (const mobile of [false, true]) {
     await p.click("[data-s=g2]");
     await p.click("[data-s=g3]");
     await p.click("#personal");
-    assert.match(await p.innerText(".guideHead"), /1 \/ 85/);
+    assert.ok((await p.innerText(".guideHead")).includes("1 / " + chapters.length + " gelöst"));
     await p.click('[data-chapter="8"]');
     await p.click("#tryChapter");
     await p.click("[data-s=e5]");

@@ -1,4 +1,5 @@
 import { chromium, webkit } from "playwright";
+import { chapters } from "./practice.js";
 import assert from "node:assert/strict";
 import { academy } from "./academy.js";
 
@@ -45,7 +46,7 @@ for (const engine of [webkit, chromium]) {
     await p.reload();
     await tap("#school");
     await tap("#personal");
-    assert.match(await p.innerText(".guideHead"), /5 \/ 85/);
+    assert.ok((await p.innerText(".guideHead")).includes("5 / " + chapters.length + " gelöst"));
     assert.deepEqual(errors, []);
     console.log(engine.name(), "five courses, side, promotion, progress OK");
   } finally { await b.close(); }
