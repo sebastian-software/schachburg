@@ -91,7 +91,7 @@ for (const engine of [webkit, chromium]) {
       await p.setViewportSize({ width, height });
       await checkTargets("text" + width);
       const outside = await p.evaluate(() =>
-        [...document.querySelectorAll("header button, #board, #coach, .controls button, #new, .myElo")]
+        [...document.querySelectorAll("header button, #board, #coach, .controls button, #new, #gameStatus")]
           .filter((el) => {
             const r = el.getBoundingClientRect();
             return r.bottom > innerHeight + 1 || r.top < 0 || r.right > innerWidth + 1 || r.left < 0;
@@ -146,8 +146,10 @@ for (const engine of [webkit, chromium]) {
     await tap("#backToLearning");
     assert.ok(await p.isVisible("#journeyStart"));
     await tap("form button");
-    await tap(".level");
-    assert.equal(await p.locator("dialog[open]").count(), 0);
+    await tap("#gameStatus");
+    assert.match(await p.innerText("#evaluation"), /denselben Figuren/);
+    assert.match(await p.innerText(".eloPanel"), /Sieg.*Remis.*Niederlage/s);
+    await tap("form button");
     for (const id of ["new", "designs", "profiles"]) {
       if (id === "designs") await tap("#gear");
       await tap("#" + id);

@@ -40,7 +40,7 @@ export function ratingDialog(modal, player, back) {
     </section>
     <small>Die Schachburg-Elo schätzt deine Spielstärke. Du startest mit 1000 Punkten. Es zählen beendete Partien gegen den Computer ohne Zugtipp, Zuglupe oder Rücknahme.${player.id ? "" : " Als Gast bleibt dein Verlauf auf diesem Gerät."}</small>
     ${history.length ? '<div class="eloGames" aria-label="Gewertete Partien"></div>' : ""}
-    ${back ? '<button class="quiet" id="eloBack">Zurück zu den Profilen</button>' : ""}`,
+    ${back ? '<button class="quiet" id="eloBack">Zurück</button>' : ""}`,
     () => {
       document.querySelector("#eloName").textContent = player.name || "Gast";
       document.querySelector("#eloValue").textContent = player.elo + " Elo";

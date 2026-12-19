@@ -30,11 +30,9 @@ import {
   Lightbulb,
   Swords,
   X,
-  Bot,
   UserRound,
   GraduationCap,
   Search,
-  ChartNoAxesCombined,
 } from "lucide";
 import { Chess } from "chess.js";
 import { chessClock, controls, clockText } from "./chess-clock.js";
@@ -59,11 +57,9 @@ const icons = () =>
       Lightbulb,
       Swords,
       X,
-      Bot,
       UserRound,
       GraduationCap,
       Search,
-      ChartNoAxesCombined,
     },
   });
 document.querySelectorAll("button[data-icon],h2[data-icon]").forEach((el) => {
@@ -97,7 +93,8 @@ import {
 } from "./profiles.js";
 import { target, strengthLabel } from "./strength.js";
 import { ratingDialog } from "./rating.js";
-import { avatars, updateRating } from "./backend/model.js";
+import { evaluatePosition, forecast, standing } from "./standing.js";
+import { updateRating } from "./backend/model.js";
 import { arrows } from "./arrows.js";
 import { names, colors } from "./analysis.js";
 let study, plan, lesson, loadingLessons, lessonTicket = 0, schoolPending = 0;
@@ -525,6 +522,8 @@ function save() {
   keepGame(snapshot(), stateKey);
   rememberPrefs(prefs);
 }
+const opponentRating = () =>
+  ({ easy: 600, medium: 1000 }[prefs.level] || Number(prefs.level));
 function finish() {
   if (friend() || result) return;
   if (!logged) logTopic(gameTopic(history(), prefs.human));
@@ -538,8 +537,7 @@ function finish() {
         ? 0
         : 1
       : 0.5;
-  const opponent =
-    { easy: 600, medium: 1000 }[prefs.level] || Number(prefs.level);
+  const opponent = opponentRating();
   const before = baseline();
   const event = {
     kind: "result",
@@ -837,6 +835,65 @@ function draw() {
   $("#hint").setAttribute("aria-pressed", !!tip);
   $("#hint").lastChild.textContent = tip ? "Tipp ausblenden" : "Tipp zeigen";
 }
+let cancelStanding;
+function paintStanding() {
+  cancelStanding?.();
+  cancelStanding = null;
+  $("#bottom").replaceChildren();
+  $("#top").innerHTML = `<button id="gameStatus" aria-haspopup="dialog">
+    <span id="turn"></span><span id="balance"></span>${icon("ChevronRight")}</button>`;
+  const turn = $("#turn"), balance = $("#balance");
+  const side = game.turn(), shared = friend(), finished = end();
+  const who = shared ? colors[side] : player() ? "Du" : "Computer";
+  turn.dataset.side = side;
+  turn.textContent = finished ? game.isCheckmate() ? "Schachmatt" : "Partie vorbei"
+    : game.inCheck() ? "Schach! " + colors[side] + " zieht" : who + " am Zug";
+  let detail = "";
+  function display(text, explanation) {
+    balance.textContent = text;
+    detail = explanation;
+    if (balance.isConnected && dialog.open && $("#evaluation"))
+      $("#evaluation").textContent = detail;
+  }
+  $("#gameStatus").onclick = () => showStanding(detail);
+  if (finished) {
+    const winner = game.isCheckmate() ? other(side) : clock?.expired ? timeoutWinner() : null;
+    const label = !winner ? "Remis" : shared ? colors[winner] + " gewinnt"
+      : winner === prefs.human ? "Gewonnen" : "Verloren";
+    return display(label, label + ". " + (result || ""));
+  }
+  if (shared) return display("Zu zweit", "Ihr spielt ohne Wertung am selben Gerät.");
+  if (plan) return display("Zuglupe", "Das ist ein Probezug. Deine Elo bleibt gleich.");
+  if (!player()) return display("Denkt nach …", "Nach dem Computerzug wird die Stellung neu bewertet.");
+  if (!game.history().length) return display("Gleichauf", "Beide Seiten beginnen mit denselben Figuren.");
+  if (thinking || study) return display("Spielstand", "Hugo bereitet einen Tipp vor.");
+  display("Prüfe …", "Die Stellung wird geprüft.");
+  cancelStanding = evaluatePosition(game, score => {
+    if (!balance.isConnected || study) return;
+    if (score == null) return display("Spielstand", "Gerade ist keine Bewertung verfügbar.");
+    const status = standing(score, side, prefs.human);
+    display(status.short, status.detail);
+  });
+}
+
+function showStanding(detail) {
+  const rated = !friend() && !training && !end() && !exploring();
+  const elo = baseline();
+  const style = prefs.level === "hunter" ? "" :
+    ({ wild: " · Wild", attack: " · Angriff" }[prefs.playStyle] || "");
+  const who = friend() ? "Zu zweit" : "Du spielst " + colors[prefs.human] + " · Gegner " + levelName() + style;
+  modal("Spielstand", `<div id="positionInfo"><span></span><p id="evaluation"></p></div>
+    ${rated ? `<div class="eloPanel"><strong>Deine Elo · ${elo}</strong>
+      ${forecast(elo, opponentRating()).map((change, i) =>
+        `<div class="row"><span>${["Sieg", "Remis", "Niederlage"][i]}</span><b>${change > 0 ? "+" : ""}${change}</b></div>`).join("")}</div>
+      <small>Erst das Ergebnis zählt für deine Elo. Die Einschätzung am Brett kann sich nach jedem Zug ändern.</small>`
+    : !end() && !friend() ? "<p>Training · Deine Elo bleibt gleich.</p>" : ""}
+    ${friend() ? "" : '<button id="standingHistory" class="quiet">Mein Elo-Verlauf</button>'}`, () => {
+    $("#positionInfo span").textContent = who;
+    $("#evaluation").textContent = detail;
+    if (!friend()) $("#standingHistory").onclick = () => showRating(() => $("#gameStatus").click());
+  });
+}
 function render() {
   save();
   paint();
@@ -856,49 +913,7 @@ function paint() {
   $("#clock").hidden = prefs.tutor;
   syncClock();
   $("#coach").classList.toggle("off", !prefs.tutor);
-  for (const [id, c] of [
-    ["#top", prefs.flip ? "w" : "b"],
-    ["#bottom", prefs.flip ? "b" : "w"],
-  ]) {
-    const bot = !friend() && c !== prefs.human,
-      active = c === game.turn();
-    const name = bot
-      ? (+prefs.level ? "Stockfish" : levelName())
-      : friend() ? colors[c] : "Du";
-    const finished = active && end();
-    const status = !active ? "" : finished
-      ? game.isCheckmate() ? "Schachmatt" : "Partie vorbei"
-      : (game.inCheck() ? "Schach! " : "") + (bot ? "Denkt nach …" : "Am Zug");
-    $(id).innerHTML =
-      `<span class="avatar ${bot ? "bot" : ""}"><i data-icon="${bot ? "Bot" : "UserRound"}"></i></span>` +
-      '<span class="playerName"></span>' +
-      (bot && +prefs.level ? '<span class="level"></span>' : "") +
-      '<span class="status"></span>';
-    $(id).querySelector(".playerName").textContent = name;
-    if (bot && +prefs.level) $(id).querySelector(".level").textContent = levelName();
-    $(id).querySelector(".status").textContent = status;
-    if (active && (finished || game.inCheck() || bot)) {
-      $(id).querySelector(".status").dataset.short = finished
-        ? "Ende" : game.inCheck() ? "Schach!" : "Denkt …";
-    }
-  }
-  if (!friend()) {
-    const row = $(
-      prefs.human === (prefs.flip ? "w" : "b") ? "#top" : "#bottom",
-    );
-    if (current().id) {
-      row.querySelector(".avatar").textContent = avatars[current().avatar];
-      row.querySelector(".playerName").textContent = current().name;
-    }
-    const elo = document.createElement("button");
-    elo.className = "myElo";
-    elo.title = "Deine Schachburg-Elo und dein Verlauf";
-    elo.setAttribute("aria-label", baseline() + " Elo – Verlauf anzeigen");
-    elo.innerHTML = '<i data-icon="ChartNoAxesCombined"></i>';
-    elo.append(baseline() + " Elo");
-    elo.onclick = () => showRating();
-    row.querySelector(".status").before(elo);
-  }
+  paintStanding();
   const list = game.history();
   $("#count").textContent =
     list.length === 1 ? "1 Halbzug" : list.length + " Halbzüge";
@@ -1150,7 +1165,7 @@ function respond() {
     const done = (m) => {
       // A hidden tab waits, so two tabs showing the same game do not both answer.
       // The reply also waits while a player picks or sets up a new game.
-      if ($("#welcome").open || (dialog.open && $("#start")) || (clock && !clock.running) || document.hidden) {
+      if ($("#welcome").open || (dialog.open && ($("#start") || $("#evaluation") || $("#standingHistory"))) || (clock && !clock.running) || document.hidden) {
         deferredReply = () => done(m);
         return;
       }
@@ -1169,6 +1184,8 @@ function respond() {
   }, 500);
 }
 function clear() {
+  cancelStanding?.();
+  cancelStanding = null;
   deferredReply = null;
   voice.stop();
   matchVoice.cancel();
@@ -1373,6 +1390,7 @@ function showHint() {
   lastRead = null;
   thinking = true;
   warning = "";
+  paintStanding();
   draw();
   search(game, null, (lan) => {
     thinking = false;
@@ -1406,6 +1424,7 @@ function showHint() {
         ". " +
         why,
     };
+    paintStanding();
     draw();
     revealTraining();
   });
@@ -1692,7 +1711,7 @@ $("#new").onclick = () => {
 const designs = () =>
   modal(
     "Brett und Figuren",
-    '<div id="looks"><button id="aurora">' + icon("Sparkles") + 'Glitzerreich</button><button id="matchDay">' + icon("Ball") + 'Anpfiff</button><button id="monkeys">' + animal(8) + 'Affenbande</button><button id="friends">' + icon("Castle") + 'Burgfreunde</button><button id="festival">' + icon("Rainbow") + 'Farbenfest</button></div><div id="sample"></div><small id="tryGesture">Tippe eine Figur an, um sie in Bewegung zu sehen.</small>' +
+    '<div id="looks"><button id="aurora">' + icon("Sparkles") + 'Glitzerreich</button><button id="matchDay">' + icon("Ball") + 'Anpfiff</button><button id="monkeys">' + animal(8) + 'Affenbande</button><button id="standard">' + icon("Castle") + 'Standard</button><button id="festival">' + icon("Rainbow") + 'Farbenfest</button></div><div id="sample"></div><small id="tryGesture">Tippe eine Figur an, um sie in Bewegung zu sehen.</small>' +
       select(
         "theme",
         "Brett",
@@ -1712,14 +1731,13 @@ const designs = () =>
         {
           team: "Fußball · Stadionelf",
           monkeys: "Tiere · Affenbande",
-          pals: "Burgfreunde",
           festival: "Farbenfest",
           magic: "Glitzerreich",
-          ink: "Elfenbein und Tinte",
+          ink: "Standard",
           berry: "Schnee und Brombeere",
           gold: "Gold und Ebenholz",
         },
-        prefs.pieces,
+        prefs.pieces === "pals" ? "ink" : prefs.pieces,
       ) +
       '<label><input id="effects" type="checkbox" ' +
       (prefs.effects ? "checked" : "") +
@@ -1752,7 +1770,7 @@ const designs = () =>
       $("#matchDay").onclick = () => preset("stadium", "team");
       $("#monkeys").onclick = () => preset("jungle", "monkeys");
       $("#festival").onclick = () => preset("lake", "festival");
-      $("#friends").onclick = () => preset("moss", "pals");
+      $("#standard").onclick = () => preset("wood", "ink");
       $("#effects").onchange = (e) => {
         prefs.effects = e.target.checked;
         render();
@@ -1897,7 +1915,7 @@ window.addEventListener("storage", (e) => {
     e.newValue !== JSON.stringify(snapshot())
   ) {
     // A promotion choice or an unrated notice belongs to the replaced position.
-    if (dialog.querySelector("[data-m], #unrate")) dialog.close();
+    if (dialog.querySelector("[data-m], #unrate, #evaluation")) dialog.close();
     load();
   }
 });

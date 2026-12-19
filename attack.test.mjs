@@ -40,7 +40,10 @@ for (const mobile of [false, true]) {
     await p.selectOption("#side", "b");
     await p.click("#start");
     await wait(1);
-    assert.match(await p.innerText("#top"), /Mattjäger/);
+    await p.click("#gameStatus");
+    assert.match(await p.innerText("#positionInfo"), /Mattjäger/);
+    assert.equal(await p.locator(".eloPanel").count(), 0);
+    await p.click("form button");
     await move("e7", "e5", 3);
     await move("b8", "c6", 5);
     await move("g7", "g6", 7);

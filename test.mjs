@@ -70,7 +70,9 @@ for (const mobile of [false, true]) {
     await p.selectOption("#side", "b");
     await click("#start");
     await p.waitForSelector("#moves span", { state: "attached" });
-    assert.match(await p.innerText("#top"), /Stockfish/);
+    assert.match(await p.innerText("#turn"), /Du am Zug/);
+    assert.equal(await p.getAttribute("#turn", "data-side"), "b");
+    await p.waitForFunction(() => /Gleichauf|Du führst|Im Rückstand/.test(document.querySelector("#balance").textContent));
     await click("#new");
     await p.selectOption("#mode", "two");
     await click("#start");

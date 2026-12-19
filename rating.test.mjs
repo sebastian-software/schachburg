@@ -20,7 +20,8 @@ for (const engine of [webkit, chromium]) {
     p.on("pageerror", (err) => errors.push(err));
     await p.goto(process.env.GAME_URL || "http://127.0.0.1:4173/");
     await p.click("#guest");
-    await p.click(".myElo");
+    await p.click("#profiles");
+    await p.click("#profileRating");
     assert.match(await p.innerText(".eloPanel"), /1000 Elo.*ersten/s);
     const restore = async (data) => {
       await p.evaluate(
@@ -35,6 +36,16 @@ for (const engine of [webkit, chromium]) {
       moves: ["f3", "e5", "g4"],
       guestElo: 1000,
     };
+    // Black can mate on H4. The evaluation is from the player's side,
+    // even with White at the bottom, and viewing it does not unrate the game.
+    await restore({ ...game, prefs: { ...game.prefs, flip: false } });
+    await p.waitForFunction(() => document.querySelector("#balance")?.textContent === "Du führst",
+      null, { timeout: 20000 });
+    await p.click("#gameStatus");
+    assert.match(await p.innerText("#evaluation"), /Schwarz kann mattsetzen/);
+    assert.deepEqual(await p.locator(".eloPanel .row b").allTextContents(), ["+16", "0", "-16"]);
+    await p.click("form button");
+    assert.equal(await p.evaluate(() => JSON.parse(localStorage["schachburg.game.guest"]).training), false);
     for (const training of [true, false]) {
       await restore({ ...game, training });
       assert.equal(await p.locator("#training").isVisible(), training);
@@ -44,7 +55,8 @@ for (const engine of [webkit, chromium]) {
       await p.click("[data-s=h4]");
       await p.waitForSelector("#again");
       await p.reload();
-      await p.click(".myElo");
+      await p.click("#gameStatus");
+      await p.click("#standingHistory");
       assert.equal(
         await p.innerText("#eloValue"),
         training ? "1000 Elo" : "1016 Elo",

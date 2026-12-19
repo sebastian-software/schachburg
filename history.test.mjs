@@ -47,8 +47,9 @@ for (const engine of [webkit, chromium]) {
       const button = await p.locator("#new").boundingBox();
       console.log(engine.name(), width, height, button.y + button.height);
       assert(button.y + button.height + 4 <= height);
-      const bottom = await p.locator("#bottom").boundingBox();
-      assert(bottom.y + bottom.height <= height);
+      assert.ok(await p.isHidden("#bottom"));
+      const status = await p.locator("#gameStatus").boundingBox();
+      assert(status.y >= 0 && status.y + status.height <= height && status.height >= 44);
       assert(
         await p.evaluate(
           () => document.documentElement.scrollHeight <= innerHeight,
@@ -64,7 +65,7 @@ for (const engine of [webkit, chromium]) {
         assert(menu.x + menu.width < frame.x);
         assert(frame.x + frame.width < button.x);
         assert(
-          top.y + top.height <= menu.y && menu.y + menu.height <= bottom.y,
+          top.y + top.height <= menu.y && menu.y + menu.height <= height,
         );
       }
       if (height > 700) {

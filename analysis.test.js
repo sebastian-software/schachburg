@@ -444,3 +444,14 @@ test("Wild setzt den Läufer mit einem Bauern unter Druck und erkennt die Rückn
     { lan: "b5a4", score: 0 }, { lan: "b5c6", score: 120 },
   ], "wild", () => 0), "b5a4");
 });
+
+import { forecast, standing } from "./standing.js";
+test("Spielstand bleibt aus eigener Sicht und die Vorschau ist keine Buchung", () => {
+  assert.deepEqual(forecast(1000, 850), [9, -7, -23]);
+  assert.deepEqual(forecast(1250, 1250), [16, 0, -16]);
+  assert.equal(standing(-59, "b", "b").short, "Gleichauf");
+  assert.equal(standing(230, "b", "b").short, "Du führst");
+  assert.equal(standing(-230, "w", "b").short, "Du führst");
+  assert.equal(standing(230, "b", "w").short, "Im Rückstand");
+  assert.equal(standing(-9998, "b", "b").detail, "Weiß kann mattsetzen.");
+});
