@@ -47,13 +47,14 @@ export function welcome({ players, current, choose, create, canCreate, pause, re
     const change = document.createElement("button");
     change.id = "switchPlayer";
     change.className = "quiet";
-    change.textContent = "Spieler wechseln";
+    change.textContent = "Wechseln";
+    change.setAttribute("aria-label", "Spieler wechseln");
     change.onclick = () => {
       modal.close();
       show(true);
     };
     row.append(change);
-    document.querySelector("#options").prepend(row);
+    document.querySelector("#gameSetup").prepend(row);
     who();
   }
   // Show the current player in the setup, also after a rename in another tab.

@@ -128,8 +128,24 @@ for (const engine of [webkit, chromium]) {
     await p.evaluate(() => document.documentElement.classList.remove("sim"));
     await p.setViewportSize({ width: 393, height: 659 });
     assert.equal(await p.locator("header h1, button.level").count(), 0);
-    assert.equal(await p.locator("nav button").count(), 5);
+    assert.equal(await p.locator("nav button").count(), 4);
     assert.ok((await p.locator("#board button").first().boundingBox()).width >= 44);
+    await tap("#new");
+    for (const [width, height] of [[320,568],[393,659],[667,320]]) {
+      await p.setViewportSize({width,height});
+      for (const id of ["#manual", "#start"]) {
+        const r = await p.locator(id).boundingBox();
+        if (id === "#start") assert.ok(r.y >= 0 && r.y + r.height <= height);
+        assert.ok(r.height >= 44 && r.width >= 44);
+      }
+    }
+    await p.setViewportSize({width:393, height:659});
+    await tap("form button");
+    await tap("#school");
+    await tap("#topicStart");
+    await tap("#backToLearning");
+    assert.ok(await p.isVisible("#journeyStart"));
+    await tap("form button");
     await tap(".level");
     assert.equal(await p.locator("dialog[open]").count(), 0);
     for (const id of ["new", "designs", "profiles"]) {
@@ -149,6 +165,7 @@ for (const engine of [webkit, chromium]) {
     await check("plan");
     await tap("#retryMove");
     await tap("#school");
+    await tap("#quickPractice");
     await p.waitForSelector("#leave");
     for (const [width, height] of [
       [393, 659],
@@ -177,6 +194,7 @@ for (const engine of [webkit, chromium]) {
     });
     await p.reload();
     await tap("#school");
+    await tap("#reviewStart");
     await p.waitForSelector("#personal");
     for (const [width, height] of [
       [393, 659],

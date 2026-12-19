@@ -110,6 +110,7 @@ for (const mobile of [false, true]) {
     assert.match(await p.innerText("#advice"), /Schachmatt/);
     await p.reload();
     await click("#school");
+    await click("#reviewStart");
     await p.waitForSelector("#pick");
     await click("#classes");
     assert.match(await p.innerText("#study strong"), /1 \/ 5/);

@@ -49,6 +49,7 @@ for (const mobile of [false, true]) {
     assert.match((await saved()).result, /Elo unverändert/);
     await p.click("#again");
     await p.selectOption("#mode", "sf");
+    await p.click("#manual");
     await p.fill("#strength input", "1250");
     await p.selectOption("#playStyle", "wild");
     await p.selectOption("#side", "w");

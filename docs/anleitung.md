@@ -2,13 +2,22 @@
 
 Diese Anleitung beschreibt die Schachburg aus Sicht von Familien: Lernreise, Schachschule, Partien, Profile und Einstellungen. Wie du die App auf dem iPhone installierst, steht auf der [Startseite](../README.md#auf-dem-iphone).
 
+## Lernen
+
+Über den Doktorhut **Lernen** entscheidest du, was du üben willst.
+
+- **Erste Schritte** startet Hugos Lernreise mit Bild und Ton. Dafür brauchst du noch nicht lesen zu können.
+- **Zugrätsel lösen** bringt dich direkt zu fünf kurzen Aufgaben mit Sternen.
+- **Thema auswählen** öffnet die Kapitel zu Grundlagen, Eröffnungen, Taktik und Strategie. Hier findest du auch Hugos Empfehlung.
+- **Partie besprechen** erscheint nach einer beendeten Partie mit mindestens zwei Halbzügen.
+
 ## Hugos Lernreise
 
-Die Karte neben dem Profil startet den Kinderbereich. Eine laufende Partie pausiert währenddessen. Die ersten fünf Übungen beginnen mit dem Antippen einer bedrohten Figur. Danach geht es ums Retten, Decken, sichere Schlagen, Springergabeln und Matt. In den Aufgaben zum Decken und zur Gabel spielt Schwarz eine Antwort und das Kind führt die Idee zu Ende. Die Glühbirne hilft in zwei Schritten. Tippe auf Hugo, um ihn noch einmal zu hören.
+Eine laufende Partie pausiert währenddessen. Die ersten fünf Übungen beginnen mit dem Antippen einer bedrohten Figur. Danach geht es ums Retten, Decken, sichere Schlagen, Springergabeln und Matt. In den Aufgaben zum Decken und zur Gabel spielt Schwarz eine Antwort und das Kind führt die Idee zu Ende. Die Glühbirne hilft in zwei Schritten. Tippe auf Hugo, um ihn noch einmal zu hören.
 
 Über die Karte öffnest du sechs Reihen mit je fünf Aufgaben sowie die Abenteuer „Rette den Gorilla“, „Halte den Schuss“ und „Bananenjagd“. Sterne und Wiederholungen bleiben pro Profil auf dem jeweiligen Gerät gespeichert. Es gibt keine Elo-Wertung. Nach einem Versuch mit Hilfe wird die Aufgabe noch einmal angeboten. Gelöste Stellungen werden bei Wiederholung gespiegelt.
 
-Die Lernreise spricht bei eingeschaltetem Ton. Der Lautsprecher neben den Sternen schaltet die Ansagen um. Unter „Neue Partie“ und im Zahnrad findest du „Hugos Stimme“. Die Aufnahmen für Lernreise und Partien liegen im Offline-Paket, Hugos Stimme in der Schule lädt beim ersten Anhören. Die App spielt möglichst ganze Sätze und kombiniert bei wechselnden Feldern die passenden Aufnahmen. Wenn ein Text fehlt, bleibt er zum Lesen sichtbar. Im Spiel werden keine Texte an einen Sprachdienst gesendet.
+Die Lernreise spricht bei eingeschaltetem Ton. Der Lautsprecher neben den Sternen schaltet die Ansagen um. Öffne unter „Neue Partie“ den Bereich „Hugos Stimme und Zuglupe“. Auch unter dem Zahnrad kannst du die Ansagen einstellen. Die Aufnahmen für Lernreise und Partien liegen im Offline-Paket, Hugos Stimme in der Schule lädt beim ersten Anhören. Die App spielt möglichst ganze Sätze und kombiniert bei wechselnden Feldern die passenden Aufnahmen. Wenn ein Text fehlt, bleibt er zum Lesen sichtbar. Im Spiel werden keine Texte an einen Sprachdienst gesendet.
 
 - **Nur Highlights** kommentiert besondere Ereignisse auf beiden Seiten, etwa Doppelschach, Springergabeln gegen König und Dame, Umwandlungen und Matt. Normale Züge und Denkpausen bleiben still. Diesen Modus gibt es auch mit Schachuhr.
 - **Tipps vorlesen** wartet in der Partie 2,5 Sekunden. Beim schnellen Weiterspielen verfallen überholte Tipps. Das Antippen einer Figur löst keine Ansage aus. Über „Tipp zeigen“ kannst du direkt einen Vorschlag abrufen.
@@ -17,7 +26,7 @@ Die Lernreise spricht bei eingeschaltetem Ton. Der Lautsprecher neben den Sterne
 
 ### Hugo erklärt
 
-In der Schule öffnet „Hugo erklärt“ die Strategie zur aktuellen Übung. Im Schach-Guide steht bei allen 85 Kapiteln „Anhören“. Bei eingeschaltetem Ton kannst du die Erklärung auch bei ausgeschalteten automatischen Ansagen hören. Mit „Tipps vorlesen“ spricht Hugo beim Öffnen einer Kapitelseite von selbst.
+In der Schule öffnet „Hugo erklärt“ die Strategie zur aktuellen Übung. Unter „Thema auswählen“ steht bei allen 89 Kapiteln „Anhören“. Bei eingeschaltetem Ton kannst du die Erklärung auch bei ausgeschalteten automatischen Ansagen hören. Mit „Tipps vorlesen“ spricht Hugo beim Öffnen einer Kapitelseite von selbst.
 
 Die App verwendet Ogg Opus für Hugos Stimme und die Musik im Geräteplayer. Auf dem iPhone ist dafür [Safari ab iOS 18.4](https://webkit.org/blog/16574/webkit-features-in-safari-18-4/) nötig. Die App speichert die Aufnahmen für den Offline-Betrieb, sobald sie einmal gespielt wurden oder unter dem Zahnrad geladen sind. Bei Platzmangel kann der Browser diese Daten wieder entfernen.
 
@@ -87,13 +96,13 @@ Beide Angriffsstile nutzen ein sofortiges Matt. Für die persönliche Wertung ge
 
 Unter **Gegner → Mattjäger** gibt es zusätzlich ein Training ohne Wertung. Stockfish spielt ohne Elo-Limit mit derselben kurzen Bedenkzeit. Eine frühe Mattfalle kann bei guter Verteidigung scheitern.
 
-Die beiden klassischen Übungsgegner sind eigene Heuristiken. Der erste spielt häufig zufällig, der zweite prüft mögliche Antworten auf Materialverlust und Matt. Beide haben keine kalibrierte Elo. Stockfish 19 Lite nutzt WebAssembly in einem einzelnen Worker. Unter „Neue Partie“ stehen drei automatische Stufen zur Wahl. „Entspannt“ liegt 150 Punkte unter dem Profil, „Auf Augenhöhe“ übernimmt dessen Wert, „Herausforderung“ liegt 150 Punkte darüber. Ein neues Profil startet entspannt bei einem Gegner mit etwa 850. Der Wert bleibt bis zum Partieende fest. Für Gäste passt sich die Schwierigkeit anhand eines separaten lokalen Werts an. Auch hier zählen nur Partien ohne Trainingshilfen. Über „Stockfish 19 Lite · selbst einstellen“ lässt sich ein fester Wert von 400 bis 3190 wählen.
+Die beiden klassischen Übungsgegner sind eigene Heuristiken. Der erste spielt häufig zufällig, der zweite prüft mögliche Antworten auf Materialverlust und Matt. Beide haben keine kalibrierte Elo. Stockfish 19 Lite nutzt WebAssembly in einem einzelnen Worker. Unter „Neue Partie“ stehen drei automatische Stufen zur Wahl. „Leichter“ liegt 150 Punkte unter dem Profil, „Wie ich“ übernimmt dessen Wert, „Schwerer“ liegt 150 Punkte darüber. Ein neues Profil startet entspannt bei einem Gegner mit etwa 850. Der Wert bleibt bis zum Partieende fest. Für Gäste passt sich die Schwierigkeit anhand eines separaten lokalen Werts an. Auch hier zählen nur Partien ohne Trainingshilfen. Über „Elo einstellen“ lässt sich ein fester Wert von 400 bis 3190 wählen.
 
 Ab 1320 verwenden die Stufen UCI_LimitStrength und UCI_Elo mit 600 ms pro Zug. Darunter mischt Schachburg dem Vorschlag bei 1320 häufiger schwächere Alternativen aus bis zu 32 Stockfish-Varianten bei. Diese Trainingswerte sind Schätzungen ohne Kalibrierung gegen Shredder. Ein Tipp verwendet eine eigene unbegrenzte Spielstärke mit 350 ms Suchzeit. Die Erklärungen entstehen aus Regeln und Stellung. Die Elo-Zahl ist keine Messung der eigenen Spielstärke. Bei einem Ladefehler übernimmt der klassische Gegner.
 
 ## Hugos Schachschule
 
-Unter **Doktorhut → Schach-Guide** findest du zehn Grundlagen, fünf Merkbilder, zwölf Eröffnungen, sechs Übungen zu Eröffnungsfallen, sechs Kapitel unter **Über 1000 Elo** und 50 Kapitel in der **Meisterakademie**. Alle Kapitel sind frei zugänglich. Oberhalb von 1000 eigener Schachburg-Elo empfiehlt Hugo bevorzugt noch offene Kombinationen und Endspiele. Spiele Weiß, zeige die schwarze Antwort mit „Weiter“ an und finde den zweiten weißen Zug. Nach einer Computerpartie kannst du den Guide auch direkt im Abschlussfenster öffnen. Hugo schlägt anhand der letzten fünf Computerpartien ein Thema vor. „Mit Hugo besprechen“ kann den Vorschlag mit Stockfish verfeinern. Die Empfehlungen sind Übungsideen, keine sicheren Fehlerdiagnosen. Für ein Häkchen alle Züge deiner Seite selbst spielen. Mit „Weiter“ zeigst du die Antwort der Gegenseite.
+Unter **Lernen → Thema auswählen** findest du zehn Grundlagen, fünf Merkbilder, zwölf Eröffnungen, sechs Übungen zu Eröffnungsfallen, sechs Kapitel unter **Über 1000 Elo** und 50 Kapitel in der **Meisterakademie**. Alle Kapitel sind frei zugänglich. Oberhalb von 1000 eigener Schachburg-Elo empfiehlt Hugo bevorzugt noch offene Kombinationen und Endspiele. Spiele Weiß, zeige die schwarze Antwort mit „Weiter“ an und finde den zweiten weißen Zug. Nach einer Computerpartie kannst du die Themen auch direkt im Abschlussfenster öffnen. Hugo schlägt anhand der letzten fünf Computerpartien ein Thema vor. „Mit Hugo besprechen“ kann den Vorschlag mit Stockfish verfeinern. Die Empfehlungen sind Übungsideen, keine sicheren Fehlerdiagnosen. Für ein Häkchen alle Züge deiner Seite selbst spielen. Mit „Weiter“ zeigst du die Antwort der Gegenseite.
 
 In der **Meisterakademie** wählst du einen von fünf Bereichen mit je zehn Aufgaben. Die Elo-Angaben für Taktik, Strategie, Königsangriff, Endspiele und Meisterpläne sind grobe Orientierungshilfen. Ab 1500 Schachburg-Elo oder nach den sechs fortgeschrittenen Kapiteln öffnet Hugo bevorzugt die Akademie. In der Vorschau siehst du die Ausgangsstellung aus deiner Perspektive. Spiele die Züge deiner Farbe selbst und tippe dazwischen auf „Weiter“. Jede Variante zeigt einen konkreten Plan mit Beispielantworten. Andere Züge können ebenfalls gut sein. Die Erklärungen und Pfeile sind offline verfügbar.
 
@@ -105,9 +114,9 @@ In der **Meisterakademie** wählst du einen von fünf Bereichen mit je zehn Aufg
 
 Pro Profil bleiben dafür nur Themenkürzel und gelöste Kapitel auf diesem Gerät. Die aktuelle Partie bleibt bis zur nächsten Partie lokal verfügbar. Der Guide braucht keine Serververbindung.
 
-Über den Doktorhut öffnest du fünf Übungen. Du kannst direkt auf dem Brett ziehen oder die Lösung schrittweise ansehen. Nach der Antwort des Gegners kannst du auch den nächsten eigenen Zug ausprobieren. Sterne für selbst gespielte erste Züge werden im jeweiligen Profil gespeichert. Eine laufende Partie pausiert während der Übungen.
+Unter **Lernen → Zugrätsel lösen** öffnest du fünf Übungen. Du kannst direkt auf dem Brett ziehen oder die Lösung schrittweise ansehen. Nach der Antwort des Gegners kannst du auch den nächsten eigenen Zug ausprobieren. Sterne für selbst gespielte erste Züge werden im jeweiligen Profil gespeichert. Eine laufende Partie pausiert während der Übungen.
 
-Nach Matt oder Remis öffnet „Mit Hugo besprechen“ die Analyse. Solange die Partie noch nicht ersetzt wurde, öffnet der Doktorhut die Analyse auch nach einem Neuladen. Über den Farbschalter kannst du die andere Seite untersuchen. Im Auswahlmenü sind mit ◆ Züge markiert, bei denen die kurze Suche eine Verschlechterung von mindestens 100 Centipawns oder einen entsprechenden Wechsel der Mattbewertung sieht.
+Nach Matt oder Remis öffnet „Mit Hugo besprechen“ die Analyse. Solange die Partie noch nicht ersetzt wurde, öffnet **Lernen → Partie besprechen** die Analyse auch nach einem Neuladen. Über den Farbschalter kannst du die andere Seite untersuchen. Im Auswahlmenü sind mit ◆ Züge markiert, bei denen die kurze Suche eine Verschlechterung von mindestens 100 Centipawns oder einen entsprechenden Wechsel der Mattbewertung sieht.
 
 - „Partie“ zeigt die tatsächlich gespielten Züge.
 - „Antwort“ zeigt nach dem gespielten Zug eine mögliche Fortsetzung von Stockfish.

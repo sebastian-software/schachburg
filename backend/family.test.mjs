@@ -82,6 +82,7 @@ try {
   await a.click("#designs");
   await a.click("#aurora");
   await a.click("#school");
+  await a.click("#quickPractice");
   await a.click("[data-s=e2]");
   await a.click("[data-s=e4]");
   await a.click("#leave");

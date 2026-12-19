@@ -68,7 +68,8 @@ for (const engine of [webkit, chromium]) {
     assert.ok(await p.evaluate(() => window.lastAudio.paused));
     await click("form button");
 
-    await click("#kids");
+    await click("#school");
+    await click("#journeyStart");
     await p.waitForFunction(
       () =>
         window.lastAudio.currentSrc.includes("hugo-spot.") &&
@@ -154,7 +155,8 @@ for (const engine of [webkit, chromium]) {
     await click("#leave");
     assert.equal(await p.locator("#board .piece").count(), 32);
     await p.reload();
-    await click("#kids");
+    await click("#school");
+    await click("#journeyStart");
     assert.match(await p.innerText(".earned"), /4 \/ 30/);
     await click("#speak");
     assert.equal(await p.getAttribute("#speak", "aria-pressed"), "false");

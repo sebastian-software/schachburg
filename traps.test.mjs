@@ -33,6 +33,7 @@ for (const engine of [webkit, chromium]) {
     await p.addStyleTag({content:":root.sim {--top:59px;--bottom:34px}"});
     await p.evaluate(() => document.documentElement.classList.add("sim"));
     await tap("#school");
+    await tap("#quickPractice");
     await p.waitForSelector("#leave");
     await p.evaluate(() => document.fonts.ready);
     await shot("school");
@@ -87,7 +88,8 @@ for (const engine of [webkit, chromium]) {
     await tap("dialog form button");
     await tap("#leave");
     assert.equal(await p.locator("#moves span").count(),0);
-    await tap("#kids");
+    await tap("#school");
+    await tap("#journeyStart");
     await p.waitForSelector(".juniorPanel");
     await header();
     await tap("#leave");
