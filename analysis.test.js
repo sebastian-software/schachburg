@@ -412,3 +412,46 @@ test("Stockfish läuft in einem Worker weiter und erholt sich nach Fehlern", asy
   assert.equal(moves.at(-1), null);
   delete globalThis.Worker;
 });
+
+test("Angriff und Wild nutzen Figurengewinne auch jenseits der Elo-Bremse", () => {
+  for (const [line, quiet, take] of [
+    ["e4 e5 Nf3 Nc6 Bc4 Nd4 Nxd4", "d7d5", "e5d4"],
+    ["e4 e5 Nf3 Qh4", "f3e5", "f3h4"],
+    ["e4 e5 Qh5 Nc6 Qxe5+", "d8e7", "c6e5"],
+  ]) {
+    const game = new Chess();
+    for (const san of line.split(" ")) game.move(san);
+    for (const style of ["attack", "wild"]) {
+      const pool = [{ lan: quiet, score: -457 }, { lan: take, score: -109 }];
+      assert.equal(attackMove(game, quiet, pool, style), take);
+      assert.equal(attackMove(game, quiet, pool.slice(1), style), take);
+      pool[1].score = -9998;
+      assert.equal(attackMove(game, quiet, pool, style), quiet);
+    }
+    assert.equal(game.history().join(" "), line);
+  }
+});
+
+test("Wild setzt den Läufer mit einem Bauern unter Druck und erkennt die Rücknahme", () => {
+  const game = new Chess();
+  for (const san of "e4 e5 Nf3 Nc6 Bc4 Bc5".split(" ")) game.move(san);
+  const pool = [{ lan: "e1g1", score: 40 }, { lan: "d2d4", score: -20 }];
+  assert.equal(attackMove(game, "e1g1", pool, "wild", () => 0.5), "d2d4");
+  assert.equal(attackMove(game, "e1g1", pool, "attack"), "e1g1");
+  const trade = new Chess();
+  for (const san of "e4 e5 Nf3 Nc6 Bb5 a6".split(" ")) trade.move(san);
+  assert.equal(attackMove(trade, "b5a4", [
+    { lan: "b5a4", score: 0 }, { lan: "b5c6", score: 120 },
+  ], "wild", () => 0), "b5a4");
+});
+
+import { forecast, standing } from "./standing.js";
+test("Spielstand bleibt aus eigener Sicht und die Vorschau ist keine Buchung", () => {
+  assert.deepEqual(forecast(1000, 850), [9, -7, -23]);
+  assert.deepEqual(forecast(1250, 1250), [16, 0, -16]);
+  assert.equal(standing(-59, "b", "b").short, "Gleichauf");
+  assert.equal(standing(230, "b", "b").short, "Du führst");
+  assert.equal(standing(-230, "w", "b").short, "Du führst");
+  assert.equal(standing(230, "b", "w").short, "Im Rückstand");
+  assert.equal(standing(-9998, "b", "b").detail, "Weiß kann mattsetzen.");
+});

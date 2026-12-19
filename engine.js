@@ -1,4 +1,4 @@
-import { attackMove, forcingMove, initiative, pressure } from "./attack.js";
+import { attackMove, forcingMove, initiative, pressure, value } from "./attack.js";
 import { variations, soften } from "./strength.js";
 import { Chess } from "chess.js";
 
@@ -162,7 +162,7 @@ export function search(game, level, done, style = "normal") {
     "go movetime " + (level ? 600 : 350),
   ]);
 }
-export const value = { p: 1, b: 3, n: 3, r: 5, q: 9, k: 0 };
+export { value };
 export function classic(game, level, style = "normal") {
   const aggressive = style !== "normal";
   if (aggressive) {

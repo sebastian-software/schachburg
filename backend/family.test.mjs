@@ -119,9 +119,10 @@ try {
   await close(a);
   await sync(a);
   await sync(b);
-  assert.match(await b.innerText("#bottom"), /1016/);
+  await b.click("#gameStatus");
+  assert.match(await b.innerText(".eloPanel"), /1016/);
   assert.equal(await b.locator("#moves span").count(), 0);
-  await b.click(".myElo");
+  await b.click("#standingHistory");
   assert.equal(await b.innerText("#eloValue"), "1016 Elo");
   assert.equal(await b.locator(".eloGames > div").count(), 1);
   assert.match(await b.innerText(".eloGames"), /Sieg.*Gegner 1000.*\+16/s);

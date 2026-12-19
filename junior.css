@@ -276,14 +276,6 @@ nav #school { color: white; }
 #leave {
   min-height: 44px;
 }
-.myElo {
-  position: relative;
-}
-.myElo::after {
-  content: "";
-  position: absolute;
-  inset: min(0px, (100% - 44px) / 2) 0;
-}
 #options .whoPlays {
   display: flex;
   align-items: center;

@@ -54,7 +54,9 @@ for (const mobile of [false, true]) {
     infos.forEach((i) => v.add(i));
     console.log(mobile, infos.at(-1), v.moves().length);
     assert.ok(v.moves().length >= 10);
-    assert.match(await p.innerText("#top"), /400/);
+    await p.click("#gameStatus");
+    assert.match(await p.innerText("#positionInfo"), /400/);
+    await p.click("form button");
     await p.evaluate(() => {
       localStorage["schachburg.game.guest"] = JSON.stringify({
         prefs: { level: "850", mode: "relaxed", human: "w", flip: false },

@@ -1,3 +1,4 @@
+import { finishes, staunton } from "./staunton.js";
 import { magicPiece } from "./aurora.js";
 import { festival } from "./festival.js";
 import { animal } from "./jungle.js";
@@ -22,33 +23,11 @@ export function piece({ type: t, color: c }, set) {
   if (set === "festival") return festival(t, c);
   if (set === "monkeys") return animal(t, c);
   if (set === "team") return stadiumPiece(t, c);
-  const face =
-    set === "pals"
-      ? `<g transform="translate(${t === "n" ? 40 : 50} ${{ p: 47, r: 50, b: 39, k: 46, q: 52, n: 32 }[t]}) scale(${t === "n" ? 0.62 : t === "q" ? 0.75 : 1})" stroke="none">
- <ellipse cx="-8" rx="6" ry="8" fill="#fff"/><ellipse cx="8" rx="6" ry="8" fill="#fff"/>
- <path fill="#142042" d="M-12 0a4 5 0 1 0 8 0a4 5 0 1 0-8 0 M4 0a4 5 0 1 0 8 0a4 5 0 1 0-8 0"/>
- <circle cx="-9" cy="-2" r="1.8" fill="white"/><circle cx="7" cy="-2" r="1.8" fill="white"/>
- <path fill="none" stroke="${c === "w" ? "#402630" : "#fff"}" stroke-width="2.5" d="M-4 9Q0 14 4 9"/>
- <path stroke="#ef7c91" stroke-width="3.7" d="M-14 7h3m22 0h3"/></g>`
-      : "";
-
-  if (set === "pals" && t === "p") {
-    const cap = c === "w" ? "#ff9742" : "#a489ff";
-    return `<svg class="piece ${c} squire" viewBox="0 0 100 100" aria-hidden="true">
-      <g fill="url(#${c})" stroke="var(--line)" stroke-width="4" stroke-linejoin="round">
-        <path d="M25 86Q23 70 40 62H60Q77 70 75 86Z"/>
-        <g class="figureTop">
-          <rect x="27" y="31" width="46" height="34" rx="16"/>${face}
-          <path fill="${cap}" d="M24 36Q20 21 41 21H61Q78 21 76 36Z"/>
-          <rect x="18" y="33" width="64" height="8" rx="4"/>
-          <path stroke="#fff5c3" d="M32 28H46"/>
-        </g>
-        <rect x="19" y="80" width="62" height="12" rx="6"/>
-      </g></svg>`;
-  }
+  // "pals" is retained for existing local and synced profiles.
+  if (set === "ink" || set === "pals") return staunton(t, c);
   return `<svg class="piece ${c}" viewBox="0 0 100 100" aria-hidden="true"><g fill="url(#${c})" stroke="var(--line)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
 <g class="${t === "n" ? "horse" : "figureTop"}"><path d="${shapes[t]}"/>${t === "q" ? '<circle cx="13" cy="24" r="6"/><circle cx="87" cy="24" r="6"/><circle cx="50" cy="14" r="6"/>' : ""}
-<path fill="none" stroke="var(--detail)" d="${set === "pals" && t === "n" ? "M51 23Q68 30 69 60" : details[t]}"/>${face}</g>
+<path fill="none" stroke="var(--detail)" d="${details[t]}"/></g>
 <path d="M24 72H76Q79 72 79 78L85 85Q88 92 81 92H19Q12 92 15 85L21 78Q21 72 24 72Z"/>
 <path stroke="var(--detail)" stroke-width="3" d="M23 80H77"/></g></svg>`;
 }
@@ -63,7 +42,7 @@ export function landscape() {
           `<linearGradient id="${c}" x2=".32" y2="1"><stop stop-color="var(--${c}1)"/><stop offset=".6" stop-color="var(--${c}2)"/><stop offset="1" stop-color="var(--${c}3)"/></linearGradient>`,
       )
       .join("") +
-    "</defs>";
+    finishes + "</defs>";
   for (let i = 0; i < 220; i++)
     html += `<circle cx="${rand() * 100}%" cy="${rand() * 70}%" r="${rand() * 1.5}" fill="white" opacity="${rand()}"/>`;
   html += '</svg><div class="moon"></div>';

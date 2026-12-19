@@ -58,7 +58,7 @@ Alle drei Extras sind zunächst aus. Die Auswahl bleibt pro Profil in diesem Bro
 
 Tippe in der Vorschau auf eine Figur, um ihre Geste anzusehen. Die Tiere und die Stadionelf reagieren beim Auswählen und Ziehen. In Ruhe bewegt sich gelegentlich eine einzelne Figur.
 
-„Anpfiff“ kombiniert das Flutlichtstadion mit der Stadionelf. Die Bauern sind Bälle, die Türme Tore und die Springer Pferde. Der Fußballschuh läuft diagonal wie ein Läufer. Die Dame ist der Pokal, der König der Torwarthandschuh mit Kapitänsbinde. Die Palette zeigt alle sechs Figuren mit ihren Schachnamen. „Burgfreunde“ kombiniert das Moosbrett mit Figuren mit Gesichtern. Brett und Figuren lassen sich auch einzeln zusammenstellen.
+„Anpfiff“ kombiniert das Flutlichtstadion mit der Stadionelf. Die Bauern sind Bälle, die Türme Tore und die Springer Pferde. Der Fußballschuh läuft diagonal wie ein Läufer. Die Dame ist der Pokal, der König der Torwarthandschuh mit Kapitänsbinde. Die Palette zeigt alle sechs Figuren mit ihren Schachnamen. „Standard“ kombiniert Honigholz mit klassischen Schachfiguren in Buchsbaum- und Ebenholzoptik. Bisherige Burgfreunde-Profile behalten ihr Brett und bekommen die neuen Figuren. Brett und Figuren lassen sich auch einzeln zusammenstellen.
 
 Die Zuglupe bei Hugo oder unter „Neue Partie“ ist ein freiwilliges Training. Tippe auf eine Figur und ein Ziel. Hugo zeigt die mögliche Stellung, erklärt Angriffe und warnt vor unmittelbarem Matt. Mit „Ändern“ kannst du neu überlegen. Erst „Zug spielen“ führt den Zug aus. Hugo prüft kurze taktische Folgen und kann längere Kombinationen übersehen. Ab der ersten Vorschau bleibt die Partie auch nach Abschalten der Lupe ungewertet.
 
@@ -72,7 +72,11 @@ Oben über den Avatar ein Profil mit Spitznamen und Tierbild anlegen. Jedes Prof
 
 Die Schachburg überträgt Änderungen gebündelt und prüft den Stand beim Start, nach längerer Abwesenheit und bei erneuter Internetverbindung. Unter „Jetzt abgleichen“ kannst du den Stand sofort aktualisieren. Laufende Partien bleiben lokal. Nach dem Trennen stehen die ursprünglichen lokalen Profile wieder zur Verfügung.
 
-Über die Elo am eigenen Spieler oder **Profile → Meine Elo ansehen** öffnest du die Kurve der letzten 50 gewerteten Partien. Jeder Punkt steht für eine Wertung. Unter der Kurve stehen die neuesten Ergebnisse zuerst, mit Datum, Gegnerstärke und Änderung. Der Verlauf beginnt beim bisherigen Wert. Als Gast bleibt er im jeweiligen Browser. Bei verbundenen Familienprofilen wird er zusammen mit dem Profil abgeglichen.
+Am Brett siehst du, wer zieht. Der Punkt zeigt die Farbe. Wenn du gegen den Computer am Zug bist, schätzt eine kurze Stockfish-Suche ein, wer besser steht. Auch bei gedrehtem Brett gilt deine Perspektive. „Gleichauf“ bedeutet weniger als 0,6 Bauerneinheiten Unterschied. Das ist eine Momentaufnahme. Eine einzige Antwort kann die Lage ändern.
+
+Tippe auf die Anzeige, um den **Spielstand** zu öffnen. Vor dem Ende einer gewerteten Partie siehst du, wie viele Elo-Punkte dir ein Sieg, ein Remis oder eine Niederlage bringen oder kosten würden. Gegen schwächere Gegner kann auch ein Remis Punkte kosten. Der Blick auf den Spielstand ändert die Wertung nicht.
+
+Über **Spielstand → Mein Elo-Verlauf** oder **Profile → Meine Elo ansehen** öffnest du die Kurve der letzten 50 gewerteten Partien. Jeder Punkt steht für eine Wertung. Unter der Kurve stehen die neuesten Ergebnisse zuerst, mit Datum, Gegnerstärke und Änderung. Der Verlauf beginnt beim bisherigen Wert. Als Gast bleibt er im jeweiligen Browser. Bei verbundenen Familienprofilen wird er zusammen mit dem Profil abgeglichen.
 
 Die persönliche Elo startet bei 1000 und verwendet einen K-Faktor von 32. Für die klassischen Gegner nehmen wir 600 und 1000 als interne Vergleichswerte an, für Stockfish den gewählten Richtwert. Ein Sieg gegen einen gleich starken Gegner bringt 16 Punkte. Die Zahl ist eine Trainingsschätzung für Schachburg. Spiele zu zweit und Partien mit angefordertem Zugtipp, Zuglupe, Rücknahme oder Engine-Ausfall bleiben ungewertet. Allgemeine Hinweise von Hugo sind erlaubt. Nach einem gewerteten Ergebnis ist die Rücknahme gesperrt.
 
@@ -90,9 +94,9 @@ Unter **Neue Partie → Spielstil** lässt sich unabhängig von der Stufe wähle
 
 - **Normal** wählt die Züge ohne besondere Vorliebe für den Angriff.
 - **Angriff** bevorzugt bei ähnlich guten Zügen Schachgebote, Schlagzüge und Druck auf die Felder um den König.
-- **Wild** spielt auch Gambits und riskiert Material für den Angriff. Nach 1. e4 e5 2. Sf3 kann Schwarz etwa 2. … f5 oder 2. … d5 spielen. Wer die Drohung abwehrt, kann selbst in Vorteil kommen.
+- **Wild** jagt auch wertvollere Figuren, spielt Gambits und riskiert Material für den Angriff. Nach 1. e4 e5 2. Sf3 kann Schwarz etwa 2. … f5 oder 2. … d5 spielen. Wer die Drohung abwehrt, kann selbst in Vorteil kommen.
 
-Beide Angriffsstile nutzen ein sofortiges Matt. Für die persönliche Wertung gelten die üblichen Regeln. Die eingestellte Elo ist ein Richtwert, die Spielstile sind nicht separat kalibriert.
+Beide Angriffsstile nutzen ein sofortiges Matt. Bei der Auswahl der Computerzüge dürfen sie einen klaren Figurengewinn auch dann mitnehmen, wenn die gewählte Spielstärke den Zug sonst aussortiert hätte. Für die persönliche Wertung gelten die üblichen Regeln. Die eingestellte Elo ist ein Richtwert, die Spielstile sind nicht separat kalibriert.
 
 Unter **Gegner → Mattjäger** gibt es zusätzlich ein Training ohne Wertung. Stockfish spielt ohne Elo-Limit mit derselben kurzen Bedenkzeit. Eine frühe Mattfalle kann bei guter Verteidigung scheitern.
 

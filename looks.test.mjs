@@ -195,9 +195,14 @@ for (const mobile of [false, true]) {
     await click("#gear");
     await click("#designs");
     assert.equal(await p.inputValue("#pieces"), "festival");
-    await click("#friends");
-    assert.equal(await p.locator("#board .squire").count(), 16);
-    await shot("friends");
+    await click("#standard");
+    assert.equal(await p.locator("#board .staunton").count(), 32);
+    const radii = await p.locator("#board > button").evaluateAll(squares =>
+      [0, 7, 56, 63].map((n, i) => getComputedStyle(squares[n])[
+        ["borderTopLeftRadius", "borderTopRightRadius", "borderBottomLeftRadius", "borderBottomRightRadius"][i]
+      ]));
+    assert.deepEqual(radii, ["8%", "8%", "8%", "8%"]);
+    await shot("standard");
     if (mobile) {
       await p.addStyleTag({ content: ":root.sim {--top:59px;--bottom:34px}" });
       await p.evaluate(() => document.documentElement.classList.add("sim"));
@@ -362,12 +367,12 @@ for (const mobile of [false, true]) {
     await p.emulateMedia({ reducedMotion: "no-preference" });
     await click("#gear");
     await click("#designs");
-    await click("#friends");
+    await click("#standard");
     await click("#new");
     await click("#start");
     await click("#explore");
     assert.equal(await p.locator(".focusGoal").count(), 4);
-    await shot("pals");
+    await shot("standard-guide");
     await move("f2 f3");
     assert.equal(await p.locator("#moves span").count(), 0);
     await click("#retryMove");

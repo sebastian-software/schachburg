@@ -1,5 +1,7 @@
 import { Chess } from "chess.js";
 
+export const value = { p: 1, b: 3, n: 3, r: 5, q: 9, k: 0 };
+
 // Exact lines only. As soon as the other player deviates the engine takes over.
 const hunt = new Map([
   ["", ["e2e4"]],
@@ -57,16 +59,46 @@ export function pressure(board, side) {
   return total;
 }
 
+// A knight for a rook still wins material. Check every legal reply, including
+// a capture elsewhere or a promotion, before calling something a free piece.
+function gainAfterReply(board, move) {
+  const taken = value[move.captured] ?? 0;
+  if (taken < 3) return 0;
+  const replies = board.moves({ verbose: true });
+  if (!replies.length) return 0;
+  let cost = 0;
+  for (const reply of replies) {
+    if (reply.san.endsWith("#")) return 0;
+    cost = Math.max(cost, (value[reply.captured] ?? 0) +
+      (reply.promotion ? value[reply.promotion] - 1 : 0));
+  }
+  return Math.max(0, taken - cost);
+}
+
+// Look for a move that makes the opponent save a piece. A fork counts
+// both targets. A defended queen is still a good target for a knight.
+function threats(board, move) {
+  const piece = value[move.promotion ?? move.piece];
+  let bonus = 0;
+  for (const target of board.board().flat()) {
+    if (!target || target.color === move.color || value[target.type] < 3) continue;
+    if (piece >= value[target.type] && board.isAttacked(target.square, target.color)) continue;
+    if (board.attackers(target.square, move.color).includes(move.to))
+      bonus += 12 + value[target.type] * 4;
+  }
+  return bonus;
+}
+
 export function initiative(board, move, before, style, random = Math.random) {
   const gain = pressure(board, move.color) - before;
   const check = move.san.includes("+");
   const bonus = 20 * gain + (check ? 34 : 0) +
-    (move.captured ? 23 : 0) + (move.promotion ? 15 : 0);
-  if (style !== "wild") return bonus;
-  // A piece offered with check or mounting pressure makes a bolder line.
-  // Vary the appetite for risk so the same position can play out differently.
+    (move.captured ? 15 + 8 * value[move.captured] : 0) + (move.promotion ? 15 : 0);
+  if (style === "hunter") return bonus;
+  const chase = threats(board, move);
+  if (style !== "wild") return bonus + chase;
   const offer = (check || gain > 0) && board.isAttacked(move.to, board.turn());
-  return (bonus * 2 + (offer ? 135 : 0)) * (0.7 + random() * 0.8);
+  return (bonus * 2 + chase * 3 + (offer ? 135 : 0)) * (0.7 + random() * 0.8);
 }
 
 export function attackMove(game, native, moves, style, random = Math.random) {
@@ -76,25 +108,34 @@ export function attackMove(game, native, moves, style, random = Math.random) {
   // for a flashy check, or accelerate a forced loss.
   if (Math.abs(best.score) > 9000) return best.lan;
   const hunter = style === "hunter";
-  const baseline = hunter ? best : moves.find(m => m.lan === native);
-  if (!baseline) return native;
+  const baseline = hunter ? best : moves.find(m => m.lan === native) ?? best;
   if (baseline.score < -9000) return best.lan;
   const risk = style === "wild" ? 320 : hunter ? 35 : 85;
   const board = new Chess(game.fen());
   const before = pressure(board, board.turn());
   let pick = baseline.lan, high = -Infinity;
+  let prize, prizeScore = -Infinity;
   for (const { lan, score } of moves) {
-    // At a training level keep the handicap. Vary how much evaluation the
-    // opponent can give up for initiative independently of the Elo setting.
-    if (score < -9000 || score < baseline.score - risk ||
-        (!hunter && score > baseline.score + 75)) continue;
+    if (score < -9000 || score < baseline.score - risk) continue;
     const move = board.move(lan);
-    const rank = score + initiative(board, move, before, style, random);
-    board.undo();
-    if (rank > high) {
-      high = rank;
-      pick = lan;
+    // Inspect obvious wins BEFORE applying the training handicap. Stockfish
+    // can still veto bait that loses the game a few moves down the line.
+    if (!hunter && score >= best.score - (style === "wild" ? 160 : 75)) {
+      const net = gainAfterReply(board, move);
+      const reward = score + net * 50;
+      if (net >= 2 && reward > prizeScore) {
+        prize = lan;
+        prizeScore = reward;
+      }
     }
+    if (hunter || score <= baseline.score + 75) {
+      const rank = score + initiative(board, move, before, style, random);
+      if (rank > high) {
+        high = rank;
+        pick = lan;
+      }
+    }
+    board.undo();
   }
-  return pick;
+  return prize ?? pick;
 }
