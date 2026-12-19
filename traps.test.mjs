@@ -1,4 +1,5 @@
 import { chromium, webkit } from "playwright";
+import { chapters } from "./practice.js";
 import assert from "node:assert/strict";
 import { traps } from "./traps.js";
 
@@ -82,7 +83,7 @@ for (const engine of [webkit, chromium]) {
       assert.ok(await p.isVisible("#personal svg"));
       await tap("#personal");
     }
-    assert.match(await p.innerText(".guideHead"),/6 \/ 85/);
+    assert.ok((await p.innerText(".guideHead")).includes("6 / " + chapters.length + " gelöst"));
     await tap("dialog form button");
     await tap("#leave");
     assert.equal(await p.locator("#moves span").count(),0);
