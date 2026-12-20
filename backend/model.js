@@ -16,6 +16,7 @@ export const avatars = [
 export const defaults = {
   effects: true,
   explore: false,
+  goalElo: 0,
   theme: "wood",
   pieces: "ink",
   sound: true,
@@ -45,6 +46,7 @@ const fields = {
   avatar: (n) => integer(n, 63),
   effects: flag,
   explore: flag,
+  goalElo: n => n === 0 || (integer(n, 2400) && n >= 800 && n % 50 === 0),
   theme: word,
   pieces: word,
   sound: flag,

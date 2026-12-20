@@ -508,6 +508,7 @@ export function profiles({ modal, activate: start, apply, showRating }) {
               item.losses +
               (item.losses === 1 ? " Niederlage" : " Niederlagen")
             : "Nur auf diesem Gerät";
+          if (item.goalElo) btn.querySelector("small").append(" · Ziel " + item.goalElo);
           const score = btn.querySelector("strong");
           score.innerHTML = icon("Star");
           if (item.id) score.prepend(item.elo + " Elo · ");
@@ -536,12 +537,19 @@ export function profiles({ modal, activate: start, apply, showRating }) {
     modal(
       p ? "Profil bearbeiten" : "Neues Profil",
       `<label>Spitzname<input id="nickname" maxlength="20" autocomplete="off" placeholder="z. B. Fuchs" aria-describedby="notice"></label>
+ <label>Ziel-Elo<select id="goalElo" aria-describedby="goalHelp"></select></label>
+ <small id="goalHelp">Mit Hugo kannst du auf dein Ziel hin trainieren. Je höher es ist, desto kleinere Fehler zeigt er dir.</small>
  <div id="avatars">${avatars.map((a, i) => '<button data-avatar="' + i + '" aria-label="' + animalName(i) + '">' + animal(i) + "</button>").join("")}</div>
  ${!p && !current().id ? '<label><input id="guestProgress" type="checkbox"> Sterne und Einstellungen vom Gast übernehmen</label>' : ""}
  <small id="notice" role="alert">${data.cloud ? "Alle verbundenen Geräte sehen dieses Profil." : "Dieses Profil bleibt auf diesem Gerät."}</small><button id="saveProfile">Speichern</button>${p ? '<button class="quiet" id="removeProfile">Profil löschen</button>' : ""}<button class="quiet" id="cancelEdit">Zurück</button>`,
       () => {
         const nickname = $("#nickname");
         nickname.value = p?.name || "";
+        const goal = $("#goalElo");
+        goal.add(new Option("Kein Ziel", "0"));
+        for (let elo = 800; elo <= 2400; elo += 50)
+          goal.add(new Option(elo + " Elo", String(elo)));
+        goal.value = String(p?.goalElo || 0);
         nickname.oninput = () => nickname.removeAttribute("aria-invalid");
         const fail = (text) => {
           $("#notice").textContent = text;
@@ -582,7 +590,7 @@ export function profiles({ modal, activate: start, apply, showRating }) {
           const profile = p || fresh(uid(), name, avatar);
           try {
             if (p) {
-              for (const [key, value] of Object.entries({ name, avatar }))
+              for (const [key, value] of Object.entries({ name, avatar, goalElo: +goal.value }))
                 if (value !== p[key] && !record({ kind: "edit", key, value, id: p.id }))
                   throw Error("Profil fehlt");
             } else {
@@ -590,6 +598,7 @@ export function profiles({ modal, activate: start, apply, showRating }) {
                 Object.assign(profile, profilePrefs(), {
                   stars: [...data.guest.stars],
                 });
+              profile.goalElo = +goal.value;
               // Without a result another tab replaced the family meanwhile.
               if (!record({ kind: "add", id: profile.id, profile }))
                 throw Error("Familie geändert");

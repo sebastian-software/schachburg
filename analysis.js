@@ -86,7 +86,7 @@ export const lessons = [
 
 // Score each position from the side to move. Keep the actual game history
 // so Stockfish can recognize repetitions in the suggested continuation.
-export function analyse(moves, progress, complete, fail) {
+export function analyse(moves, progress, complete, fail, { start = 0, count = moves.length, live = false } = {}) {
   let latest;
   const results = [];
   const s = session({
@@ -109,16 +109,16 @@ export function analyse(moves, progress, complete, fail) {
     cancel: fail,
   });
   function next() {
-    const i = results.length;
-    if (i === moves.length) {
+    const i = start + results.length;
+    if (results.length === count) {
       s.close();
       complete(results);
       return;
     }
-    progress(i, moves.length);
+    progress(results.length, count);
     latest = null;
     s.search([
-      ...(i
+      ...(results.length
         ? []
         : [
             "ucinewgame",
@@ -130,7 +130,7 @@ export function analyse(moves, progress, complete, fail) {
           .slice(0, i)
           .map((m) => m.lan)
           .join(" "),
-      "go depth 12 movetime 145",
+      live ? "go depth 15 movetime 240" : "go depth 12 movetime 145",
     ]);
   }
   next();

@@ -78,6 +78,10 @@ try {
   await connect(a);
   assert.doesNotMatch(await a.innerText("#family"), /Lokal/);
   await create(a, "Fuchs");
+  await a.click("#profiles");
+  await a.click("#edit");
+  await a.selectOption("#goalElo", "1700");
+  await a.click("#saveProfile");
   await a.click("#gear");
   await a.click("#designs");
   await a.click("#aurora");
@@ -89,6 +93,7 @@ try {
   await sync(a);
   await connect(b);
   assert.match(await b.innerText("#family"), /Fuchs.*Elo · +1/s);
+  assert.match(await b.innerText("#family"), /Ziel 1700/);
   assert.equal(await b.getAttribute("body", "data-theme"), "aurora");
   assert.equal(await b.getAttribute("body", "data-pieces"), "magic");
   await create(b, "Tiger");

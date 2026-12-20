@@ -88,6 +88,17 @@ Die Schachuhr startet mit der Partie. Bei „3+2“ hat jede Seite drei Minuten 
 
 Wie du die Schachburg von einem Mac aus im eigenen WLAN bereitstellst, steht unter [Im lokalen Netz spielen](entwicklung.md#im-lokalen-netz-spielen).
 
+## Zieltraining mit Hugo
+
+1. Öffne dein Profil und tippe auf **Bearbeiten**. Wähle eine **Ziel-Elo**, zum Beispiel 1700, und speichere.
+2. Starte eine Computerpartie **Mit Hugo**. Lass das Häkchen bei **Zieltraining** gesetzt. Die Stärke des Gegners wählst du unabhängig vom Ziel.
+3. Spiel wie gewohnt. Wenn die gelbe Lampe aufleuchtet, hält Hugo deinen Zug an. Schau auf den roten Pfeil und überlege, wie dein Gegner antworten könnte.
+4. **Neu überlegen** gibt dir einen zweiten Versuch. **Besser?** zeigt Hugos Idee in der Stellung vor deinem Zug. Über **Dein Zug** kommst du zurück. **Trotzdem** spielt deinen ursprünglichen Zug.
+
+Stockfish vergleicht auf deinem Gerät die Stellung vor und nach deinem Zug. Ein höheres Ziel macht Hugo empfindlicher für kleine Nachteile. So eine kurze Analyse kann etwas übersehen. Sie kann auch nicht sagen, was ein Mensch mit 1700 Elo gespielt hätte.
+
+Im Zieltraining bleibt deine Elo gleich. Für eine normale Partie nimm beim Start das Häkchen heraus. Dein Ziel bleibt im Profil. Mit **Kein Ziel** entfernst du es für künftige Partien. Mit Schachuhr oder zu zweit bleibt das Training aus.
+
 ## Spielstärke
 
 Unter **Neue Partie → Spielstil** lässt sich unabhängig von der Stufe wählen, wie viel der Computer riskiert.
