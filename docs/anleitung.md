@@ -82,7 +82,7 @@ Die persönliche Elo startet bei 1000 und verwendet einen K-Faktor von 32. Für 
 
 ## Lokal spielen
 
-Ohne Familienserver bleiben alle Daten im jeweiligen Browser. Für zwei Spieler am selben Brett unter „Neue Partie“ den Modus „Zu zweit am Gerät“ wählen. Zum Ziehen Start und Ziel antippen oder die Figur ziehen. Unter „Neue Partie“ wählst du „Mit Hugo“ oder „Schachuhr“. Die akustischen Zugkommentare lassen sich in beiden Modi einschalten.
+Ohne Familienserver bleiben alle Daten im jeweiligen Browser. Für zwei Spieler am selben Brett unter „Neue Partie“ den Modus „Zu zweit am Gerät“ wählen. Das aktive Profil spielt Weiß. Für Schwarz könnt ihr ein anderes Familienprofil oder „Gast“ wählen. Beide Elo-Werte bleiben unverändert. „Wir sitzen uns gegenüber“ dreht die oberen Figuren um. Sitzt ihr nebeneinander, nehmt das Häkchen beim Start oder später in den Einstellungen heraus. Zum Ziehen Start und Ziel antippen oder die Figur ziehen. Unter „Neue Partie“ wählst du „Mit Hugo“ oder „Schachuhr“. Die akustischen Zugkommentare lassen sich in beiden Modi einschalten.
 
 Die Schachuhr startet mit der Partie. Bei „3+2“ hat jede Seite drei Minuten und erhält nach jedem eigenen Zug zwei Sekunden dazu. Die Uhr pausiert in Dialogen, beim Lernen und im Hintergrund. Nach dem Öffnen läuft die gespeicherte Bedenkzeit weiter. Die aktive Seite ist grün markiert, ab zehn Sekunden wechselt die Anzeige auf Rot. Wer die Zeit überschreitet, verliert. Hat die andere Seite nur den König, endet die Partie remis.
 

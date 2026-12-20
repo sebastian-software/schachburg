@@ -457,6 +457,7 @@ function restore() {
     cheers: false,
     human: "w",
     flip: false,
+    tabletop: true,
     ...saved.prefs,
     ...profilePrefs(),
   };
@@ -513,6 +514,8 @@ const snapshot = () => ({
     playStyle: prefs.playStyle,
     human: prefs.human,
     flip: prefs.flip,
+    partnerId: prefs.partnerId,
+    tabletop: prefs.tabletop,
   },
   training,
   result,
@@ -744,6 +747,16 @@ function labelMarks() {
     for (const square of board.querySelectorAll("." + mark))
       square.setAttribute("aria-label", square.getAttribute("aria-label") + ", " + text);
 }
+// Keep the outer SVG in screen coordinates for dragging and move animations.
+function facePlayer(svg, color) {
+  if (study || !friend() || !prefs.tabletop || color !== (prefs.flip ? "w" : "b"))
+    return;
+  const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  group.setAttribute("transform", "rotate(180 50 50)");
+  group.append(...svg.childNodes);
+  svg.append(group);
+}
+
 function draw() {
   const game = view();
   const last = game.history({ verbose: true }).at(-1),
@@ -806,6 +819,7 @@ function draw() {
           s[0].toUpperCase() +
           '"></small>') +
       (p ? piece(p, study?.pieces ?? prefs.pieces) : "");
+    if (p) facePlayer(square.lastElementChild, p.color);
   });
   if (selected)
     react(board.querySelector('[data-s="' + selected + '"] .piece'));
@@ -835,6 +849,12 @@ function draw() {
   $("#hint").setAttribute("aria-pressed", !!tip);
   $("#hint").lastChild.textContent = tip ? "Tipp ausblenden" : "Tipp zeigen";
 }
+function partners() {
+  return family.players().filter(p => p.id && p.id !== current().id);
+}
+function sharedName(side) {
+  return side === "w" ? current().name : partners().find(p => p.id === prefs.partnerId)?.name;
+}
 let cancelStanding;
 function paintStanding() {
   cancelStanding?.();
@@ -844,10 +864,11 @@ function paintStanding() {
     <span id="turn"></span><span id="balance"></span>${icon("ChevronRight")}</button>`;
   const turn = $("#turn"), balance = $("#balance");
   const side = game.turn(), shared = friend(), finished = end();
-  const who = shared ? colors[side] : player() ? "Du" : "Computer";
+  const name = shared && sharedName(side);
+  const who = shared ? name || colors[side] : player() ? "Du" : "Computer";
   turn.dataset.side = side;
   turn.textContent = finished ? game.isCheckmate() ? "Schachmatt" : "Partie vorbei"
-    : game.inCheck() ? "Schach! " + colors[side] + " zieht" : who + " am Zug";
+    : game.inCheck() ? "Schach! " + (name || colors[side]) + " zieht" : who + " am Zug";
   let detail = "";
   function display(text, explanation) {
     balance.textContent = text;
@@ -858,11 +879,11 @@ function paintStanding() {
   $("#gameStatus").onclick = () => showStanding(detail);
   if (finished) {
     const winner = game.isCheckmate() ? other(side) : clock?.expired ? timeoutWinner() : null;
-    const label = !winner ? "Remis" : shared ? colors[winner] + " gewinnt"
+    const label = !winner ? "Remis" : shared ? (sharedName(winner) || colors[winner]) + " gewinnt"
       : winner === prefs.human ? "Gewonnen" : "Verloren";
     return display(label, label + ". " + (result || ""));
   }
-  if (shared) return display("Zu zweit", "Ihr spielt ohne Wertung am selben Gerät.");
+  if (shared) return display(name ? colors[side] : "Zu zweit", "Ihr spielt ohne Wertung am selben Gerät.");
   if (plan) return display("Zuglupe", "Das ist ein Probezug. Deine Elo bleibt gleich.");
   if (!player()) return display("Denkt nach …", "Nach dem Computerzug wird die Stellung neu bewertet.");
   if (!game.history().length) return display("Gleichauf", "Beide Seiten beginnen mit denselben Figuren.");
@@ -881,7 +902,7 @@ function showStanding(detail) {
   const elo = baseline();
   const style = prefs.level === "hunter" ? "" :
     ({ wild: " · Wild", attack: " · Angriff" }[prefs.playStyle] || "");
-  const who = friend() ? "Zu zweit" : "Du spielst " + colors[prefs.human] + " · Gegner " + levelName() + style;
+  const who = friend() ? `Weiß · ${sharedName("w") || "Gast"} / Schwarz · ${sharedName("b") || "Gast"}` : "Du spielst " + colors[prefs.human] + " · Gegner " + levelName() + style;
   modal("Spielstand", `<div id="positionInfo"><span></span><p id="evaluation"></p></div>
     ${rated ? `<div class="eloPanel"><strong>Deine Elo · ${elo}</strong>
       ${forecast(elo, opponentRating()).map((change, i) =>
@@ -1024,10 +1045,9 @@ function play(lan) {
       const lost = m.isEnPassant() ? field(m.to[0] + m.from[1]) : dest;
       const ghost = document.createElement("div");
       ghost.className = "captured";
-      ghost.innerHTML = piece(
-        { color: other(m.color), type: m.captured },
-        prefs.pieces,
-      );
+      const captured = { color: other(m.color), type: m.captured };
+      ghost.innerHTML = piece(captured, prefs.pieces);
+      facePlayer(ghost.firstElementChild, captured.color);
       lost.append(ghost);
       ghost.animate(
         [
@@ -1268,6 +1288,10 @@ function guardPieces(container) {
     container.addEventListener(event, (e) => e.preventDefault());
 }
 guardPieces(board);
+// Prevent Safari rubber-banding even when no drag starts. Dialogs still scroll.
+$("#frame").addEventListener("touchmove", e => {
+  if (e.cancelable) e.preventDefault();
+}, { passive: false });
 let drag;
 board.onpointerdown = (e) => {
   const from = e.target.closest("[data-s]")?.dataset.s;
@@ -1539,6 +1563,17 @@ function setSpeech(mode) {
   lastRead = null;
   matchVoice.cancel();
 }
+function pairChoices(selected) {
+  const select = $("#partner");
+  if (!select) return;
+  const list = partners();
+  select.replaceChildren(new Option("Gast", ""), ...list.map(p => new Option(p.name, p.id)));
+  select.value = list.some(p => p.id === selected) ? selected : "";
+  $("#addPartnerHint").hidden = list.length > 0;
+}
+function tabletopChoice() {
+  return `<label class="tabletopChoice"><input type="checkbox" id="tabletop" ${prefs.tabletop ? "checked" : ""}> Wir sitzen uns gegenüber</label>`;
+}
 function setup() {
   const presets = { relaxed: "Leichter", equal: "Wie ich", challenge: "Schwerer" };
   const computer = Object.hasOwn(presets, prefs.mode) || prefs.mode === "sf";
@@ -1571,6 +1606,12 @@ function setup() {
         </div>
       </div>` +
       '<small id="huntInfo" hidden>Stockfish greift deinen König früh an. Wie lange hältst du stand? Training ohne Wertung.</small>' +
+      `<div id="pairOptions" hidden>
+        <label>Schwarz<select id="partner"></select></label>
+        <small id="addPartnerHint">Weitere Profile kannst du unter Einstellungen → Familienprofile anlegen.</small>
+        ${tabletopChoice()}
+        <small>Das dreht die oberen Figuren um. Eure Elo bleibt gleich.</small>
+      </div>` +
       '<div id="opponentOptions">' +
       select("playStyle", "Spielstil", { normal: "Normal", attack: "Angriff", wild: "Wild" }, prefs.playStyle) +
       select(
@@ -1601,6 +1642,7 @@ function setup() {
     () => {
       const mode = $("#mode"),
         range = $("#strength input");
+      pairChoices(prefs.partnerId);
       const modes = new Map();
       function updateExtras() {
         $("#extras summary").textContent = !$("#learn").checked ? "Hugos Stimme"
@@ -1636,6 +1678,7 @@ function setup() {
           button.setAttribute("aria-pressed", String(button.dataset.strength === difficulty));
         $("#weaker").disabled = +range.value <= +range.min;
         $("#stronger").disabled = +range.value >= +range.max;
+        $("#pairOptions").hidden = level !== "two";
         $("#opponentOptions").hidden = level === "two";
         $("#playStyle").parentNode.hidden = level === "hunter";
         $("#huntInfo").hidden = level !== "hunter";
@@ -1688,6 +1731,10 @@ function setup() {
               ? "w"
               : "b"
             : $("#side").value;
+        if (friend()) {
+          prefs.partnerId = $("#partner").value || null;
+          prefs.tabletop = $("#tabletop").checked;
+        }
         prefs.flip = prefs.human === "b";
         prefs.tutor = $("#learn").checked;
         prefs.timeControl = $("#timeControl").value;
@@ -1790,6 +1837,7 @@ $("#gear").onclick = () =>
     `<div class="settingsLinks">
        <button class="quiet" id="designs">${icon("Palette")}Brett und Figuren${icon("ChevronRight")}</button>
        <button class="quiet" id="flip">${icon("RefreshCw")}Brett drehen</button>
+       ${friend() ? tabletopChoice() : ""}
        <button class="quiet" id="manage">${icon("UserRound")}Familienprofile${icon("ChevronRight")}</button>
      </div>` +
       `<section class="mixer">
@@ -1813,6 +1861,10 @@ $("#gear").onclick = () =>
     () => {
       bindOffline();
       $("#designs").onclick = designs;
+      if (friend()) $("#tabletop").onchange = e => {
+        prefs.tabletop = e.target.checked;
+        render();
+      };
       $("#flip").onclick = () => {
         prefs.flip = !prefs.flip;
         dialog.close();
@@ -1886,10 +1938,12 @@ const family = profiles({
   showRating,
   activate() {
     picker?.refresh();
+    pairChoices($("#partner")?.value);
     load();
   },
   apply() {
     picker?.refresh();
+    pairChoices($("#partner")?.value);
     Object.assign(prefs, profilePrefs(), { tutor: !clock });
     if (!exploring()) plan = null;
     if (!study && !drag) paint();

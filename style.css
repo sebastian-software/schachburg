@@ -395,7 +395,6 @@ main {
   border-radius: 1%;
   box-shadow: var(--board-ring);
   isolation: isolate;
-  touch-action: manipulation;
 }
 /* Safari can target the square, its coordinate label or the inline SVG. */
 :is(#board, #sample),
@@ -707,7 +706,9 @@ output {
     font-size: 0.9rem;
   }
 }
-#board button:has(.piece) {
+/* A swipe can start on the rim, an empty square or a blocked piece. */
+#frame, #board, #board button {
+  overscroll-behavior: none;
   touch-action: none;
 }
 #board button > * {
@@ -1739,6 +1740,10 @@ body[data-theme="aurora"] .player { background:var(--plate); padding-inline:8px;
   padding-inline: 10px;
 }
 
+#pairOptions:not([hidden]) { display: grid; gap: 8px; }
+#pairOptions select { width: 100%; min-width: 0; }
+#gameStatus, #positionInfo { overflow-wrap: anywhere; }
+#options .tabletopChoice { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 #opponentOptions:not([hidden]) {
   display: flex;
   gap: 10px;
