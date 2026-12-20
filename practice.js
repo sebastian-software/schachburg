@@ -140,10 +140,10 @@ export function strategy(c) {
     <p>${c.rule}</p><p>${explanations[c.key]}</p>`;
 }
 
-export function guide(modal, name, recent, learned, elo, play, chapter, bindStrategy, back) {
-  const next = recommend(recent, learned, elo);
+export function guide(modal, name, recent, learned, elo, play, chapter, bindStrategy, back, suggestion) {
+  const next = chapters.find(c => c.key === suggestion?.key) ?? recommend(recent, learned, elo);
   const count = recent.filter((key) => key === next.key).length;
-  const why = count && prompts[next.key]
+  const why = suggestion ? suggestion.why + " " + (prompts[next.key] || next.rule) : count && prompts[next.key]
     ? "Das Thema passt zu " + count + " von " + recent.length + " deiner letzten Computerpartien. " + prompts[next.key]
     : learned.length === chapters.length
       ? "Wow, du hast alle Kapitel geschafft! Welchen Trick möchtest du noch mal ausprobieren?"
@@ -188,7 +188,7 @@ export function guide(modal, name, recent, learned, elo, play, chapter, bindStra
       document.querySelector("#courseChoice").hidden = !master;
       tabs.forEach(b => b.setAttribute("aria-pressed", b.id === id));
       document.querySelector("#openingIntro").hidden = id !== "openings";
-      const tip = master ? courses[course][2] : id === "traps"
+      const tip = master && suggestion && course === next.course ? why : master ? courses[course][2] : id === "traps"
         ? "Wehr die Falle erst mal ab. Dann tausch die Seiten. Findest du jetzt selbst das Matt?"
         : id === "openings"
         ? "Probiere Italienisch, Spanisch und Schottisch. Was ändert sich beim dritten weißen Zug?"
@@ -196,7 +196,7 @@ export function guide(modal, name, recent, learned, elo, play, chapter, bindStra
           ? "Fang mit den kurzen Hörnern an. Schau vor jedem Zug, ob dein Gegner etwas droht."
           : why;
       document.querySelector("#guideWelcome").textContent = (name ? "Hallo " + name + "! " : "Hallo! ") + tip;
-      document.querySelector("#suggested").hidden = master || id === "openings" || id === "patterns" || id === "traps";
+      document.querySelector("#suggested").hidden = (master && !(suggestion && course === next.course)) || id === "openings" || id === "patterns" || id === "traps";
       document.querySelectorAll("[data-chapter]").forEach(b => {
         const item = chapters[Number(b.dataset.chapter)];
         b.hidden = section(item) !== id || (master && item.course !== course);

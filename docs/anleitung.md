@@ -9,8 +9,30 @@ Diese Anleitung beschreibt die Schachburg aus Sicht von Familien: Lernreise, Sch
 - **Erste Schritte** startet Hugos Lernreise mit Bild und Ton. Dafür brauchst du noch nicht lesen zu können.
 - **Zugrätsel lösen** bringt dich direkt zu fünf kurzen Aufgaben mit Sternen.
 - **Mattaufgaben** gibt dir eine zufällige Stellung mit Weiß oder Schwarz. Wähle Matt in 1, 2 oder 3 eigenen Zügen.
+- **Stellungstraining** startet mitten in einer Partie. Wähle dein Ziel und versuche es mit Weiß oder Schwarz.
 - **Thema auswählen** öffnet die Kapitel zu Grundlagen, Eröffnungen, Taktik und Strategie. Hier findest du auch Hugos Empfehlung.
 - **Partie besprechen** erscheint nach einer beendeten Partie mit mindestens zwei Halbzügen.
+
+## Hugos persönliche Kurstipps
+
+Wenn bei **Lernen** ein grüner Punkt erscheint, hat Hugo einen Kurstipp für dich. Tippe auf die Empfehlung, um direkt am Brett zu üben. Du kannst auch erst zu Ende spielen. Die Empfehlung steht dann noch einmal im Ergebnisfenster.
+
+Hugo achtet schon beim Spielen gegen den Computer auf fünf Dinge. Hast du ein Matt in einem Zug übersehen oder zugelassen? Wurde eine Figur geschlagen, ohne dass du direkt zurückschlagen konntest? Sind deine Springer und Läufer nach sechs Zügen noch nicht ins Spiel gekommen? Konnte der Gegner einen Bauern zur Dame machen?
+
+Erst wenn sich ein Thema in mindestens zwei Partien wiederholt, schlägt Hugo einen Kurs vor. Das ist eine Idee zum Üben. Ein Figurenopfer kann zum Beispiel Absicht sein. Schaffst du die empfohlene Aufgabe ohne Hilfe, beginnt die Zählung für dieses Thema von vorn.
+
+Für die Tipps merkt sich die App pro Profil auf diesem Gerät die Themen aus bis zu sieben vorherigen Computerpartien und die Zugnummer der ersten Beobachtung pro Thema im aktuellen Spiel. Jede Partie zählt pro Thema einmal. Rückgängig gemachte Züge zählen nicht. Dafür wird kein zusätzliches Partienarchiv angelegt und nichts an den Familienserver geschickt.
+
+## Stellungstraining
+
+Unter **Lernen → Stellungstraining** gibt es 18 Ausgangsstellungen, jeweils mit beiden Farben. Die eigene Seite ist immer unten.
+
+- **Material gewinnen** fordert dich auf, in höchstens zwei eigenen Zügen sicher einen Turm oder die Dame zu gewinnen. Kann dein Gegner die schlagende Figur sofort zurückschlagen, versuch es noch einmal.
+- **Matt verhindern** gelingt mit jedem Zug, der ein sofortiges Matt abwehrt. Wenn es schiefgeht, siehst du die Antwort auf dem Brett.
+- **Remis retten** übt Patt, Stellungswiederholung und den Abtausch bis zum Unentschieden. Auch ein Sieg zählt.
+- **Vorteil verwerten** spielst du gegen Stockfish bis zum Ende. Achte beim Umwandeln auf Patt!
+
+**Hinweis** gibt dir eine Idee. **Zug zeigen** zeichnet einen Pfeil. Mit **Zurück** kannst du deinen letzten Versuch ändern. **Neue Aufgabe** wechselt die Stellung. Die laufende Partie und ihre Uhr pausieren während des Trainings. Deine Elo bleibt gleich. Die Aufgaben funktionieren offline.
 
 ## Mattaufgaben
 

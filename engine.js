@@ -124,7 +124,7 @@ export function stop() {
   current?.close();
   current = null;
 }
-export function search(game, level, done, style = "normal") {
+export function search(game, level, done, style = "normal", initialFen) {
   stop();
   const hunter = level === "hunter";
   if (hunter) style = "hunter";
@@ -158,7 +158,8 @@ export function search(game, level, done, style = "normal") {
     ...(limit ? ["setoption name UCI_Elo value " + Math.max(1320, level)] : []),
     "setoption name MultiPV value " +
       (pool ? (weak || style === "wild" ? 32 : hunter ? 5 : 12) : 1),
-    "position startpos moves " + moves.join(" "),
+    initialFen ? "position fen " + initialFen + (moves.length ? " moves " + moves.join(" ") : "")
+      : "position startpos moves " + moves.join(" "),
     "go movetime " + (level ? 600 : 350),
   ]);
 }

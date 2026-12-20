@@ -1903,3 +1903,27 @@ dialog:has(#gameSetup) #title { grid-area: 1 / 1; }
 }
 @keyframes goalLight { 50% { opacity: .4; } }
 #decision button[hidden], #assist button[hidden] { display: none; }
+
+#school.recommended { position: relative; }
+#school.recommended::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 0 2px var(--deep);
+}
+#options #practiceTip { border-color: var(--mint); }
+#practiceTip > svg:first-child { color: var(--mint); }
+#options:has(.learnPath) { gap: 9px; }
+#options .learnPath { padding-block: 10px; }
+@media (max-width: 800px), (max-height: 740px) {
+  #options:has(.learnPath) { gap: 7px; }
+  #options .learnPath { padding: 7px 9px; gap: 7px; }
+  .learnPath > svg:first-child { width: 23px; height: 23px; }
+  .learnPath strong { font-size: 1.05rem; }
+  .learnPath small { font-size: .86rem; margin-top: 2px; }
+}

@@ -140,3 +140,29 @@ test("Mattaufgaben lassen sich gegen jede Verteidigung in der angegebenen Zugzah
     for (const task of set) assert.equal(verifyMate(new Chess(task.fen), task, n), n, task.fen);
   }
 });
+
+import { modes, scenarios, prize } from "./scenarios.js";
+test("Stellungstraining mit beiden Farben und legalen Lösungen", () => {
+  for (const kind of Object.keys(modes))
+    for (const side of ["w","b"])
+      assert.ok(scenarios.filter(s => s.kind === kind && new Chess(s.fen).turn() === side).length >= 4);
+  for (const s of scenarios) {
+    const game = new Chess(s.fen);
+    const opponent = game.turn() === "w" ? "b" : "w";
+    assert.ok(!game.isGameOver());
+    assert.ok(!game.isAttacked(game.findPiece({color:opponent,type:"k"})[0], game.turn()));
+    if (s.kind === "survive") {
+      const threat = new Chess(s.fen.replace(" " + game.turn() + " ", " " + opponent + " "));
+      assert.ok(threat.moves().some(san => san.endsWith("#")));
+    }
+    for (const lan of s.line) game.move(lan);
+    if (s.kind === "survive") assert.ok(!game.moves().some(san => san.endsWith("#")));
+    if (s.kind === "material") {
+      assert.ok(!game.isGameOver());
+      for (const reply of game.moves({verbose:true}))
+        assert.ok(new Chess(reply.after).moves({verbose:true}).some(prize));
+    }
+    if (s.kind === "draw") assert.ok(game.isDraw());
+    if (s.kind === "win") assert.ok(!game.isDraw());
+  }
+});

@@ -490,3 +490,30 @@ test("Zieltraining zeigt Mattgefahr und eine Abwehr, ohne den Zug zu übernehmen
   game.undo();
   assert.equal(compareGoal(1700, game.move("Qh4#"), reply), undefined);
 });
+
+import { readPractice, observeMove, practiceTip } from "./game-topics.js";
+test("Hugo zählt ein Thema nur einmal je Computerpartie", () => {
+  const record = readPractice({games:[["unknown", "defend", "defend"], null], now: {bad:-1}});
+  assert.equal(practiceTip(record), undefined);
+  const g = new Chess();
+  for (const move of ["f3","e5","g4","Qh4#"]) observeMove(record,g,g.move(move),"w");
+  assert.deepEqual(record.now, {defend:3});
+  assert.equal(practiceTip(record).key,"defend");
+  assert.match(practiceTip(record).why,/In 2/);
+  assert.equal(readPractice({games:Array(10).fill(["mate"])}).games.length,7);
+});
+test("Hugo erkennt übersehenes Matt, freie Figuren, Entwicklung und Umwandlung", () => {
+  for (const [fen, side, moves, key] of [
+    [undefined, "b", ["f3","e5","g4","Nc6"], "mate"],
+    ["r6k/8/8/B7/8/8/5PP1/6K1 w - - 0 1","w",["g3","Rxa5"],"protect"],
+    [undefined, "w", ["a3","e5","a4","d5","h3","Nc6","h4","Nf6","g3","Bd6","g4"],"center"],
+    ["8/8/8/8/8/4k3/p7/7K b - - 0 1","w",["a1=Q+"],"academy-blockade"],
+  ]) {
+    const record = readPractice({games:[[key]]});
+    const board = new Chess(fen);
+    for (const move of moves) observeMove(record,board,board.move(move),side);
+    const tip = practiceTip(record);
+    assert.equal(tip?.key,key);
+    assert.equal(chapters.find(c=>c.key===key).title,tip.title);
+  }
+});
