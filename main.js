@@ -106,9 +106,10 @@ function lessons() {
     import("./practice.js"),
     import("./explanations.js"),
     import("./school.js"),
+    import("./mates.js"),
   ]).then(
-    ([practice, { explanations }, { school }]) => {
-      lesson = { ...practice, explanations, school };
+    ([practice, { explanations }, { school }, { matePractice }]) => {
+      lesson = { ...practice, explanations, school, matePractice };
       checkTopics();
       return lesson;
     },
@@ -204,7 +205,7 @@ async function openGuide(chapter, back) {
     else study.chapter(i);
   }, chapter, bindStrategy, back);
 }
-async function openSchool(reviewNow = false, chapter) {
+async function openSchool(reviewNow = false, chapter, mates = false) {
   pauseClock();
   // syncClock() keeps the clock paused while the school loads.
   schoolPending++;
@@ -214,7 +215,8 @@ async function openSchool(reviewNow = false, chapter) {
   dialog.close();
   clear();
   drag = null;
-  study = school({
+  const createStudy = mates ? lesson.matePractice : school;
+  study = createStudy({
     stars: current().stars,
     personal: chapters,
     openGuide,
@@ -265,11 +267,13 @@ function learnMenu() {
   modal("Was möchtest du üben?", [
     path("journeyStart", "Map", "Erste Schritte", "Folge Hugo mit Bild und Ton. Lesen brauchst du dafür nicht."),
     path("quickPractice", "Star", "Zugrätsel lösen", "Finde den besten Zug und sammle Sterne."),
+    path("mateStart", "Zap", "Mattaufgaben", "Zufällige Stellungen. Schaffst du das Matt in 1, 2 oder 3 Zügen?"),
     path("topicStart", "Crown", "Thema auswählen", "Übe Eröffnungen, Fallen und Tricks am Brett."),
     review ? path("reviewStart", "RotateCcw", "Partie besprechen", "Schau dir deine letzten Züge mit Hugo an.") : "",
   ].join(""), () => {
     $("#journeyStart").onclick = startJourney;
     $("#quickPractice").onclick = () => openSchool(false);
+    $("#mateStart").onclick = () => openSchool(false, undefined, true);
     $("#topicStart").onclick = () => openGuide(undefined, learnMenu);
     if (review) $("#reviewStart").onclick = () => openSchool(true);
   });
