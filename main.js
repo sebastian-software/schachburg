@@ -748,11 +748,13 @@ function labelMarks() {
       square.setAttribute("aria-label", square.getAttribute("aria-label") + ", " + text);
 }
 // Keep the outer SVG in screen coordinates for dragging and move animations.
-function boardPiece(p) {
-  const svg = piece(p, study?.pieces ?? prefs.pieces);
-  if (study || !friend() || !prefs.tabletop || p.color !== (prefs.flip ? "w" : "b"))
-    return svg;
-  return svg.replace(">", '><g transform="rotate(180 50 50)">').replace("</svg>", "</g></svg>");
+function facePlayer(svg, color) {
+  if (study || !friend() || !prefs.tabletop || color !== (prefs.flip ? "w" : "b"))
+    return;
+  const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  group.setAttribute("transform", "rotate(180 50 50)");
+  group.append(...svg.childNodes);
+  svg.append(group);
 }
 
 function draw() {
@@ -816,7 +818,8 @@ function draw() {
         : '<small aria-hidden="true" class="file" data-c="' +
           s[0].toUpperCase() +
           '"></small>') +
-      (p ? boardPiece(p) : "");
+      (p ? piece(p, study?.pieces ?? prefs.pieces) : "");
+    if (p) facePlayer(square.lastElementChild, p.color);
   });
   if (selected)
     react(board.querySelector('[data-s="' + selected + '"] .piece'));
@@ -1042,7 +1045,9 @@ function play(lan) {
       const lost = m.isEnPassant() ? field(m.to[0] + m.from[1]) : dest;
       const ghost = document.createElement("div");
       ghost.className = "captured";
-      ghost.innerHTML = boardPiece({ color: other(m.color), type: m.captured });
+      const captured = { color: other(m.color), type: m.captured };
+      ghost.innerHTML = piece(captured, prefs.pieces);
+      facePlayer(ghost.firstElementChild, captured.color);
       lost.append(ghost);
       ghost.animate(
         [
