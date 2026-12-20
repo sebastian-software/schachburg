@@ -1,3 +1,4 @@
+import { checkGoal } from "./goal.js";
 import { booted } from "./failsafe.js";
 import { welcome } from "./welcome.js";
 import { animal, icon } from "./symbols.js";
@@ -144,9 +145,11 @@ async function withLessons() {
     covered().every((value, i) => value === screen[i])
   );
 }
-const exploring = () => prefs.explore && prefs.tutor;
+const goalTraining = () => prefs.tutor && !friend() && prefs.matchGoal;
+const exploring = () => !goalTraining() && prefs.explore && prefs.tutor;
+const shownPlan = () => plan?.showBetter ? plan.alternative : plan;
 
-const view = () => study?.board || plan?.board || game;
+const view = () => study?.board || shownPlan()?.board || game;
 function logTopic(key) {
   recent = [key, ...recent].slice(0, 5);
   logged = true;
@@ -356,6 +359,7 @@ function announceAdvice() {
   if (!prefs.narrate || selected || (!game.history().length && !plan) || end())
     return;
   // Tactical explanations remain available on demand, even during blitz.
+  if (plan?.cancel) return;
   if (plan) {
     matchVoice.suggest(
       text,
@@ -467,7 +471,7 @@ function restore() {
   } catch {
     game.reset();
   }
-  training = !!saved.training || prefs.level === "hunter";
+  training = !!saved.training || !!prefs.matchGoal || prefs.level === "hunter";
   result = saved.result || "";
   // The chosen mode of a game stays local when another device syncs its preferences.
   prefs.tutor = saved.prefs?.tutor ?? prefs.tutor;
@@ -516,6 +520,7 @@ const snapshot = () => ({
     flip: prefs.flip,
     partnerId: prefs.partnerId,
     tabletop: prefs.tabletop,
+    matchGoal: prefs.matchGoal,
   },
   training,
   result,
@@ -613,7 +618,7 @@ function end() {
   return comments[outcome()]?.[0];
 }
 function coach(task) {
-  if (plan) return plan.text;
+  if (plan) return shownPlan().text;
   if (end()) return end();
   if (warning) return warning;
   if (thinking) return "Moment, ich schau mal …";
@@ -830,17 +835,26 @@ function draw() {
     return;
   }
   $("#explore").setAttribute("aria-pressed", exploring());
+  $("#explore").hidden = !!goalTraining();
   $("#decision").hidden = !plan;
+  $("#compareMove").hidden = !plan?.alternative;
+  $("#compareMove").textContent = plan?.showBetter ? "Dein Zug" : "Besser?";
+  $("#confirmMove").hidden = !!(plan?.cancel || plan?.showBetter);
+  $("#confirmMove").textContent = plan?.goal ? "Trotzdem" : "Zug spielen";
+  $("#retryMove").textContent = plan?.cancel ? "Abbrechen" : plan?.goal ? "Neu überlegen" : "Ändern";
   $("#assist").hidden = !!plan;
-  $("#coach").classList.toggle("risk", !!plan?.danger);
-  if (plan) arrows(plan.arrows, prefs.flip);
+  $("#coach").classList.toggle("risk", !!shownPlan()?.danger);
+  $("#coach").classList.toggle("goal", !!goalTraining());
+  if (plan) arrows(shownPlan().arrows, prefs.flip);
   else if (tip && (!selected || selected === tip.from))
     arrows([tip.from + tip.to], prefs.flip);
   explainSquares($("#advice"), coach(task), prefs.tutor && !selected && !plan);
   labelMarks();
   announceAdvice();
   $("#training").hidden = !!end() || !(exploring() || (training && !friend()));
-  $("#training").textContent = plan
+  $("#training").textContent = goalTraining()
+    ? "Ziel " + prefs.matchGoal + (plan?.showBetter ? " · Hugos Idee" : plan?.danger ? " · Schau noch mal!" : " · ohne Elo")
+    : plan
     ? "Vorschau · Noch nicht gezogen"
     : exploring()
       ? "Zuglupe · Üben ohne Elo"
@@ -884,6 +898,8 @@ function paintStanding() {
     return display(label, label + ". " + (result || ""));
   }
   if (shared) return display(name ? colors[side] : "Zu zweit", "Ihr spielt ohne Wertung am selben Gerät.");
+  if (plan?.goal) return display(plan.cancel ? "Prüfe …" : plan.showBetter ? "Hugos Idee" : "Probezug",
+    "Hugo vergleicht deinen Zug mit einer Alternative. Je höher das Ziel, desto genauer schaut er hin. Das ist keine Elo-Messung.");
   if (plan) return display("Zuglupe", "Das ist ein Probezug. Deine Elo bleibt gleich.");
   if (!player()) return display("Denkt nach …", "Nach dem Computerzug wird die Stellung neu bewertet.");
   if (!game.history().length) return display("Gleichauf", "Beide Seiten beginnen mit denselben Figuren.");
@@ -1030,6 +1046,7 @@ function play(lan) {
   const dest = field(m.to),
     src = field(m.from);
   if (
+    !(goalTraining() && m.color === prefs.human) &&
     prefs.effects &&
     !matchMedia("(prefers-reduced-motion: reduce)").matches
   ) {
@@ -1210,6 +1227,7 @@ function clear() {
   voice.stop();
   matchVoice.cancel();
   lastRead = null;
+  plan?.cancel?.();
   plan = null;
   resetEffects();
   stop();
@@ -1220,7 +1238,24 @@ function clear() {
 }
 function submit(lan) {
   if (study) study.choose(lan);
-  else if (exploring()) {
+  else if (goalTraining()) {
+    selected = tip = null;
+    cancelStanding?.();
+    plan = checkGoal(game, lan, prefs.matchGoal, (pending, feedback) => {
+      if (plan !== pending) return;
+      if (feedback === undefined) {
+        plan = null;
+        play(lan);
+        return;
+      }
+      delete plan.cancel;
+      if (feedback) Object.assign(plan, feedback);
+      else plan.text = "Hugo konnte den Zug gerade nicht prüfen. Möchtest du ihn trotzdem spielen?";
+      render();
+      if (feedback) tone(true);
+    });
+    render();
+  } else if (exploring()) {
     training = true;
     save();
     plan = preview(game, lan);
@@ -1234,12 +1269,18 @@ $("#explore").onclick = () => {
   if (player() && !end()) clear();
   render();
 };
+$("#compareMove").onclick = () => {
+  if (!plan?.alternative) return;
+  plan.showBetter = !plan.showBetter;
+  render();
+};
 $("#retryMove").onclick = () => {
+  plan?.cancel?.();
   plan = null;
   render();
 };
 $("#confirmMove").onclick = () => {
-  if (!plan) return;
+  if (!plan || plan.cancel || plan.showBetter) return;
   const lan = plan.lan;
   plan = null;
   play(lan);
@@ -1624,6 +1665,10 @@ function setup() {
         <label><input type="radio" name="type" id="learn" ${prefs.tutor ? "checked" : ""}> Mit Hugo</label>
         <label><input type="radio" name="type" id="timed" ${!prefs.tutor ? "checked" : ""}> Schachuhr</label>
       </div>` +
+      `<div id="goalOptions" hidden>
+        <label><input id="goalTraining" type="checkbox" checked> Zieltraining · ${prefs.goalElo} Elo</label>
+        <small>Hugo stoppt bei Fehlern und zeigt dir eine Alternative. Ohne Elo-Wertung.</small>
+      </div>` +
       select(
         "timeControl",
         "Bedenkzeit pro Seite",
@@ -1645,7 +1690,11 @@ function setup() {
       pairChoices(prefs.partnerId);
       const modes = new Map();
       function updateExtras() {
-        $("#extras summary").textContent = !$("#learn").checked ? "Hugos Stimme"
+        const available = !!current().id && !!prefs.goalElo && mode.value !== "two" && $("#learn").checked;
+        $("#goalOptions").hidden = !available;
+        const goal = available && $("#goalTraining").checked;
+        $("#guided").hidden = !$("#learn").checked || goal;
+        $("#extras summary").textContent = goal || !$("#learn").checked ? "Hugos Stimme"
           : $("#guide").checked ? "Hugos Stimme · Zuglupe an · ohne Elo" : "Hugos Stimme und Zuglupe";
       }
       $("#gameType").onchange = () => {
@@ -1657,16 +1706,16 @@ function setup() {
         else if (old && ["off", "highlights"].includes(old.value))
           $("#matchCommentary").value = old.value;
         updateExtras();
-        $("#guided").hidden = !tutor;
         $("#timeControl").parentNode.hidden = $("#learn").checked;
       };
-      $("#guide").onchange = updateExtras;
+      $("#goalTraining").onchange = $("#guide").onchange = updateExtras;
       $("#gameType").onchange();
       const chosen = () => mode.value === "sf"
         ? nextLevel(difficulty) ?? range.value
         : mode.value;
       const presetButtons = document.querySelectorAll("[data-strength]");
       function updateGame() {
+        updateExtras();
         const level = chosen();
         const manual = difficulty === "sf";
         $("#strength").hidden = mode.value !== "sf";
@@ -1737,6 +1786,8 @@ function setup() {
         }
         prefs.flip = prefs.human === "b";
         prefs.tutor = $("#learn").checked;
+        prefs.matchGoal = !$("#goalOptions").hidden && $("#goalTraining").checked ? prefs.goalElo : 0;
+        if (prefs.matchGoal) training = true;
         prefs.timeControl = $("#timeControl").value;
         setSpeech($("#matchCommentary").value);
         matchVoice.reset();
@@ -1945,7 +1996,7 @@ const family = profiles({
     picker?.refresh();
     pairChoices($("#partner")?.value);
     Object.assign(prefs, profilePrefs(), { tutor: !clock });
-    if (!exploring()) plan = null;
+    if (!exploring() && !plan?.goal) plan = null;
     if (!study && !drag) paint();
   },
 });

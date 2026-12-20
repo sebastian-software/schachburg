@@ -33,7 +33,7 @@ test("Hugo erkennt das Matt und zeigt den rettenden Bauernzug", () => {
 });
 
 import { mission, preview } from "./discover.js";
-import { validProfile, fresh, change } from "./backend/model.js";
+import { validProfile, fresh, change, normalize } from "./backend/model.js";
 test("Zuglupe erklärt die Eröffnung und verändert die Partie nicht", () => {
   const g = new Chess();
   assert.deepEqual(mission(g).squares.sort(), ["d4", "d5", "e4", "e5"]);
@@ -454,4 +454,39 @@ test("Spielstand bleibt aus eigener Sicht und die Vorschau ist keine Buchung", (
   assert.equal(standing(-230, "w", "b").short, "Du führst");
   assert.equal(standing(230, "b", "w").short, "Im Rückstand");
   assert.equal(standing(-9998, "b", "b").detail, "Weiß kann mattsetzen.");
+});
+
+import { compareGoal, worthReviewing } from "./goal.js";
+
+test("Ziel-Elo ändert die Empfindlichkeit, nicht die Spielstärke", () => {
+  const profile = fresh("1".repeat(32), "Mia", 1);
+  assert.equal(normalize({...profile, goalElo: undefined}).goalElo, 0);
+  change([profile], { kind: "edit", id: profile.id, key: "goalElo", value: 1700 });
+  assert.equal(profile.goalElo, 1700);
+  assert.equal(profile.elo, 1000);
+  assert.ok(!validProfile({...profile, goalElo: 2550}));
+  assert.equal(worthReviewing(1300, 50, -50), false);
+  assert.equal(worthReviewing(1700, 50, -50), true);
+  assert.equal(worthReviewing(1700, 900, 800), false);
+  assert.equal(worthReviewing(1700, -30, 50), false);
+});
+
+test("Zieltraining zeigt Mattgefahr und eine Abwehr, ohne den Zug zu übernehmen", () => {
+  const game = new Chess();
+  for (const lan of ["f3", "e5"]) game.move(lan);
+  const fen = game.fen();
+  const move = game.move("g4");
+  const best = {line:["g2g3"], score:-50};
+  const reply = {line:["d8h4"], score:99999};
+  const report = compareGoal(1700, move, best, reply);
+  assert.match(report.text, /Matt.*h4/);
+  assert.deepEqual(report.arrows, ["d8h4"]);
+  assert.deepEqual(report.alternative.arrows, ["g2g3"]);
+  assert.equal(report.alternative.board.fen(), fen);
+  assert.equal(compareGoal(1700, move, {line:[move.lan], score:0}, reply), undefined);
+  const miss = compareGoal(1700, game.move("Nc6"), reply, {line:["e2e4"],score:-850});
+  assert.match(miss.text, /sofort matt/);
+  assert.match(miss.alternative.text, /Schachmatt/);
+  game.undo();
+  assert.equal(compareGoal(1700, game.move("Qh4#"), reply), undefined);
 });
