@@ -31,3 +31,56 @@ export function reviewTopic(items) {
   }
   return "tactics";
 }
+
+// A small, device-local window. Each game counts at most once per skill.
+// Only the current game's observations need move numbers (for undo).
+const skills = {
+  defend: ["König schützen", "konnte dein Gegner sofort mattsetzen"],
+  mate: ["Matt auf der Grundreihe", "hattest du ein Matt in einem Zug, das du nicht gespielt hast"],
+  protect: ["Figuren sichern", "wurde eine Figur geschlagen, ohne dass du direkt zurückschlagen konntest"],
+  center: ["Die Mitte erobern", "blieben deine Springer und Läufer in den ersten sechs Zügen zu Hause"],
+  "academy-blockade": ["Einen Freibauern blockieren", "wurde ein gegnerischer Bauer zur Dame"],
+};
+const knownSkill = key => typeof key === "string" && Object.hasOwn(skills, key);
+export function readPractice(saved) {
+  const games = Array.isArray(saved?.games) ? saved.games.slice(0, 7) : [];
+  const now = saved?.now || {};
+  return {
+    games: games.map(row => Array.isArray(row) ? [...new Set(row.filter(knownSkill))] : []),
+    now: Object.fromEntries(Object.entries(now).filter(([key, ply]) =>
+      knownSkill(key) && Number.isSafeInteger(ply) && ply > 0)),
+  };
+}
+
+export function observeMove(record, game, move, human) {
+  const ply = game.history().length;
+  const note = key => { record.now[key] ??= ply; };
+  if (move.color === human) {
+    if (!move.san.endsWith("#") && !record.now.mate &&
+        new Chess(move.before).moves().some(san => san.endsWith("#"))) note("mate");
+    if (!game.isGameOver() && !record.now.defend &&
+        game.moves().some(san => san.endsWith("#"))) note("defend");
+    if (ply === (human === "w" ? 11 : 12) &&
+        !game.history({verbose:true}).some(m => m.color === human && ["b","n"].includes(m.piece)))
+      note("center");
+  } else {
+    if (move.promotion === "q") note("academy-blockade");
+    if (move.san.endsWith("#")) note("defend");
+    if (move.captured && move.captured !== "p" && !move.san.endsWith("#")) {
+      const previous = game.history({verbose:true}).at(-2);
+      if (!previous?.captured && !game.moves({verbose:true}).some(r =>
+        (r.captured && r.to === move.to) || r.san.endsWith("#"))) note("protect");
+    }
+  }
+}
+
+export function practiceTip(record) {
+  const games = [Object.keys(record.now), ...record.games];
+  const counts = new Map();
+  for (const row of games)
+    for (const key of row) counts.set(key, (counts.get(key) || 0) + 1);
+  const [key, count] = [...counts].sort((a,b) => b[1] - a[1])[0] || [];
+  if (!(count >= 2)) return;
+  const [title, reason] = skills[key];
+  return {key, title, why: "In " + count + " deiner letzten Computerpartien " + reason + "."};
+}

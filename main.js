@@ -16,7 +16,7 @@ import { narrator } from "./narrator.js";
 import { bindOffline } from "./offline.js";
 import { gameAudio } from "./soundtrack.js";
 import { identifyOpening } from "./openings.js";
-import { gameTopic, reviewTopic } from "./game-topics.js";
+import { gameTopic, reviewTopic, readPractice, observeMove, practiceTip } from "./game-topics.js";
 import "@fontsource/fredoka/latin-600.css";
 import "@fontsource/nunito/latin-700.css";
 import "@fontsource/nunito/latin-800.css";
@@ -107,9 +107,10 @@ function lessons() {
     import("./explanations.js"),
     import("./school.js"),
     import("./mates.js"),
+    import("./position-training.js"),
   ]).then(
-    ([practice, { explanations }, { school }, { matePractice }]) => {
-      lesson = { ...practice, explanations, school, matePractice };
+    ([practice, { explanations }, { school }, { matePractice }, { positionTraining }]) => {
+      lesson = { ...practice, explanations, school, matePractice, positionTraining };
       checkTopics();
       return lesson;
     },
@@ -203,9 +204,9 @@ async function openGuide(chapter, back) {
     dialog.close();
     if (!study) openSchool(false, i);
     else study.chapter(i);
-  }, chapter, bindStrategy, back);
+  }, chapter, bindStrategy, back, practiceTip(practiceRecord));
 }
-async function openSchool(reviewNow = false, chapter, mates = false) {
+async function openSchool(reviewNow = false, chapter, mode = "school") {
   pauseClock();
   // syncClock() keeps the clock paused while the school loads.
   schoolPending++;
@@ -215,7 +216,7 @@ async function openSchool(reviewNow = false, chapter, mates = false) {
   dialog.close();
   clear();
   drag = null;
-  const createStudy = mates ? lesson.matePractice : school;
+  const createStudy = mode === "positions" ? lesson.positionTraining : mode === "mates" ? lesson.matePractice : school;
   study = createStudy({
     stars: current().stars,
     personal: chapters,
@@ -225,10 +226,10 @@ async function openSchool(reviewNow = false, chapter, mates = false) {
         () => bindStrategy(c, true));
     },
     mastered(key) {
-      if (!learned.includes(key)) {
-        learned.push(key);
-        save();
-      }
+      if (!learned.includes(key)) learned.push(key);
+      delete practiceRecord.now[key];
+      practiceRecord.games = practiceRecord.games.map(row => row.filter(k => k !== key));
+      save();
     },
     remember(items) {
       if (!friend() && !reviewed) {
@@ -259,21 +260,31 @@ async function openSchool(reviewNow = false, chapter, mates = false) {
   study.start(chapter);
   window.scrollTo(0, 0);
 }
+async function practiceCourse(key) {
+  if (!await withLessons()) return;
+  const index = lesson.chapters.findIndex(c => c.key === key);
+  if (index >= 0) openSchool(false, index);
+}
 function learnMenu() {
+  const suggestion = practiceTip(practiceRecord);
   const review = end() && game.history().length >= 2;
   const path = (id, symbol, title, about) =>
     `<button id="${id}" class="quiet learnPath">${icon(symbol)}
       <span><strong>${title}</strong><small>${about}</small></span>${icon("ChevronRight")}</button>`;
   modal("Was möchtest du üben?", [
-    path("journeyStart", "Map", "Erste Schritte", "Folge Hugo mit Bild und Ton. Lesen brauchst du dafür nicht."),
-    path("quickPractice", "Star", "Zugrätsel lösen", "Finde den besten Zug und sammle Sterne."),
-    path("mateStart", "Zap", "Mattaufgaben", "Zufällige Stellungen. Schaffst du das Matt in 1, 2 oder 3 Zügen?"),
-    path("topicStart", "Crown", "Thema auswählen", "Übe Eröffnungen, Fallen und Tricks am Brett."),
-    review ? path("reviewStart", "RotateCcw", "Partie besprechen", "Schau dir deine letzten Züge mit Hugo an.") : "",
+    suggestion ? path("practiceTip", "Lightbulb", "Hugos Tipp · " + suggestion.title, suggestion.why) : "",
+    path("journeyStart", "Map", "Erste Schritte", "Mit Bildern und Ton lernen"),
+    path("quickPractice", "Star", "Zugrätsel lösen", "Sterne für gute Züge sammeln"),
+    path("mateStart", "Zap", "Mattaufgaben", "Matt in 1, 2 oder 3 Zügen"),
+    path("scenarioStart", "Shield", "Stellungstraining", "Angreifen, verteidigen, Remis retten"),
+    path("topicStart", "Crown", "Thema auswählen", "Eröffnungen, Fallen und Strategien"),
+    review ? path("reviewStart", "RotateCcw", "Partie besprechen", "Mit Hugo die Partie durchgehen") : "",
   ].join(""), () => {
+    if (suggestion) $("#practiceTip").onclick = () => practiceCourse(suggestion.key);
     $("#journeyStart").onclick = startJourney;
     $("#quickPractice").onclick = () => openSchool(false);
-    $("#mateStart").onclick = () => openSchool(false, undefined, true);
+    $("#mateStart").onclick = () => openSchool(false, undefined, "mates");
+    $("#scenarioStart").onclick = () => openSchool(false, undefined, "positions");
     $("#topicStart").onclick = () => openGuide(undefined, learnMenu);
     if (review) $("#reviewStart").onclick = () => openSchool(true);
   });
@@ -307,6 +318,7 @@ const audio = gameAudio(musicStatus),
   tone = audio.tone;
 const game = new Chess();
 let clock, ticker, deferredReply;
+let practiceRecord;
 let stateKey, gameId, prefs, training, result, guestRating, recent, reviewed, logged, learned, journey, lastRead;
 const matchVoice = matchSpeech(voice);
 const playedComments = new Map();
@@ -431,6 +443,7 @@ function restore() {
   gameId = typeof saved.id === "string" && saved.id ? saved.id : newGameId();
   // A game from before ids stores its new one right away, so another window showing it takes the same.
   if (saved.id !== gameId && Object.keys(saved).length) keepGame({ ...saved, id: gameId }, stateKey);
+  practiceRecord = readPractice(saved.practiceRecord);
   journey = saved.journey ?? { stars: [], retry: [] };
   const key = (value) => (typeof value === "string" ? value : null);
   recent = Array.isArray(saved.recent)
@@ -498,6 +511,7 @@ const levelName = () =>
   ] || strengthLabel(prefs.level);
 const snapshot = () => ({
   id: gameId,
+  practiceRecord,
   clock: clock?.snapshot(),
   journey,
   moves: game.history(),
@@ -593,6 +607,9 @@ function finish() {
   if (next) result += " · Nächster Gegner " + strengthLabel(next);
 }
 function badge() {
+  const recommended = !!practiceTip(practiceRecord);
+  $("#school").classList.toggle("recommended", recommended);
+  $("#school").setAttribute("aria-label", recommended ? "Lernen · Hugo hat einen Kurstipp" : "Lernen");
   const p = current();
   $("#profiles span").innerHTML = p.id ? animal(p.avatar) : icon("UserRound");
   $("#profiles b").textContent = p.name || "Profile";
@@ -1029,6 +1046,7 @@ function spoken(m) {
 function play(lan) {
   if (clock && !clock.press(game.turn())) return flagFall();
   const m = game.move(lan);
+  if (!friend()) observeMove(practiceRecord, game, m, prefs.human);
   if (prefs.sound && prefs.commentate) {
     const kind =
       prefs.tutor && prefs.narrate
@@ -1118,6 +1136,7 @@ function play(lan) {
   else respond();
 }
 function gameOverDialog() {
+  const suggestion = !friend() && practiceTip(practiceRecord);
   const review = game.history().length >= 2;
   modal(
     "Partie beendet",
@@ -1129,10 +1148,12 @@ function gameOverDialog() {
         ? '<button id="reviewGame" autofocus>Mit Hugo besprechen</button>'
         : "") +
       '<button id="again"' + (review ? "" : " autofocus") + ">Neue Partie</button>" +
+      (suggestion ? '<button id="afterPractice" class="quiet">Hugos Tipp · ' + suggestion.title + '</button>' : "") +
       (friend() ? "" : '<button id="afterGuide" class="quiet">Thema auswählen</button>'),
     () => {
       dialog.setAttribute("aria-describedby", result ? "outcome outcomeElo" : "outcome");
       $("#again").onclick = () => picker.newGame();
+      if (suggestion) $("#afterPractice").onclick = () => practiceCourse(suggestion.key);
       if ($("#afterGuide")) $("#afterGuide").onclick = () => openGuide();
       if ($("#reviewGame")) $("#reviewGame").onclick = () => openSchool(true);
     },
@@ -1433,6 +1454,8 @@ function takeBack() {
     game.undo();
     clock?.undo();
   }
+  for (const [key, ply] of Object.entries(practiceRecord.now))
+    if (ply > game.history().length) delete practiceRecord.now[key];
   render();
   revealTraining();
 }
@@ -1768,6 +1791,10 @@ function setup() {
       updateGame();
       $("#start").onclick = () => {
         clear();
+        if (!friend() && game.history().length > (prefs.human === "b" ? 1 : 0)) {
+          practiceRecord.games = [Object.keys(practiceRecord.now), ...practiceRecord.games].slice(0, 7);
+        }
+        practiceRecord.now = {};
         game.reset();
         gameId = newGameId();
         training = mode.value === "hunter";
