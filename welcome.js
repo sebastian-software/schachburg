@@ -55,6 +55,7 @@ export function welcome({ players, current, choose, create, canCreate, pause, re
     };
     row.append(change);
     document.querySelector("#gameSetup").prepend(row);
+    modal.querySelector("#mode").addEventListener("change", who);
     who();
   }
   // Show the current player in the setup, also after a rename in another tab.
@@ -63,7 +64,8 @@ export function welcome({ players, current, choose, create, canCreate, pause, re
     if (!row) return;
     const p = current();
     row.querySelector("span").innerHTML = p.id ? animal(p.avatar) : icon("UserRound");
-    row.querySelector("b").textContent = p.name || "Gast";
+    const white = modal.querySelector("#mode").value === "two";
+    row.querySelector("b").textContent = (white ? "Weiß · " : "") + (p.name || "Gast");
   }
   function show(start) {
     starting = start;
