@@ -90,3 +90,53 @@ test("Zu jedem Sprechtext gehört ein Offline-Clip", () => {
   for (const key of Object.keys(texts))
     assert.ok(readFileSync("public/hugo-" + key + ".ogg").includes("OpusHead"), key);
 });
+
+import mateTasks from "./mates.json" with { type: "json" };
+
+// Independently replay the stored tree through the public chess.js API.
+// Attackers choose the shortest win and defenders the longest resistance.
+function verifyMate(game, node, left) {
+  const moves = game.moves({ verbose: true });
+  assert.deepEqual([...Object.keys(node.good), ...Object.keys(node.bad)].sort(),
+    moves.map(m => m.lan).sort(), game.fen());
+  let shortest = Infinity;
+  for (const move of moves) {
+    const replies = node.good[move.lan];
+    if (!replies) {
+      assert.ok(!move.san.endsWith("#"));
+      const after = new Chess(move.after);
+      const escape = node.bad[move.lan];
+      if (escape) after.move(escape);
+      else assert.ok(after.isStalemate());
+      continue;
+    }
+    assert.ok(left > 0);
+    game.move(move.lan);
+    if (game.isCheckmate()) {
+      assert.deepEqual(replies, {});
+      shortest = 1;
+    } else {
+      assert.ok(!game.isGameOver());
+      assert.deepEqual(Object.keys(replies).sort(), game.moves({verbose:true}).map(r => r.lan).sort());
+      let longest = 0;
+      for (const [lan, next] of Object.entries(replies)) {
+        game.move(lan);
+        assert.ok(!game.isGameOver());
+        longest = Math.max(longest, verifyMate(game, next, left - 1));
+        game.undo();
+      }
+      shortest = Math.min(shortest, 1 + longest);
+    }
+    game.undo();
+  }
+  assert.ok(shortest <= left);
+  return shortest;
+}
+test("Mattaufgaben lassen sich gegen jede Verteidigung in der angegebenen Zugzahl lösen", () => {
+  assert.equal(new Set(mateTasks.map(t => t.fen.split(" ")[0])).size, mateTasks.length);
+  for (const n of [1,2,3]) {
+    const set = mateTasks.filter(task => task.n === n);
+    for (const color of ["w","b"]) assert.ok(set.some(t => new Chess(t.fen).turn() === color));
+    for (const task of set) assert.equal(verifyMate(new Chess(task.fen), task, n), n, task.fen);
+  }
+});

@@ -8,8 +8,20 @@ Diese Anleitung beschreibt die Schachburg aus Sicht von Familien: Lernreise, Sch
 
 - **Erste Schritte** startet Hugos Lernreise mit Bild und Ton. Dafür brauchst du noch nicht lesen zu können.
 - **Zugrätsel lösen** bringt dich direkt zu fünf kurzen Aufgaben mit Sternen.
+- **Mattaufgaben** gibt dir eine zufällige Stellung mit Weiß oder Schwarz. Wähle Matt in 1, 2 oder 3 eigenen Zügen.
 - **Thema auswählen** öffnet die Kapitel zu Grundlagen, Eröffnungen, Taktik und Strategie. Hier findest du auch Hugos Empfehlung.
 - **Partie besprechen** erscheint nach einer beendeten Partie mit mindestens zwei Halbzügen.
+
+## Mattaufgaben
+
+Bei **Matt in 3** ziehst du bis zu dreimal, dazwischen wehrt sich der Gegner zweimal. Überlege vor dem ersten Zug, wohin der König fliehen kann und welche Figuren das Schach abwehren könnten. Auch ein stiller Zug ohne Schach kann die Lösung sein.
+
+- **Hinweis** markiert die Figur. **Zug zeigen** verrät das Zielfeld.
+- Gelingt dem Gegner die Abwehr, kannst du mit **Zug ändern** direkt vor deinem letzten Versuch weitermachen. **Von vorne** setzt die ganze Aufgabe zurück.
+- **Neue Aufgabe** mischt pro Stufe 24 geprüfte Stellungen durch. Jede kommt einmal dran, bevor sich die Auswahl in dieser Sitzung wiederholt.
+- **Zur Partie** bringt dich zurück ins Spiel. Deine Elo bleibt gleich.
+
+Alle Aufgaben und Antworten sind offline verfügbar. Die Stellungen stammen aus simulierten Partien. Der Generator in `generate-mates.mjs` prüft alle legalen Antworten und speichert auch alternative Lösungen. Bei gleich guten Verteidigungen wählt der Gegner zufällig.
 
 ## Hugos Lernreise
 
