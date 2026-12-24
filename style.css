@@ -559,48 +559,55 @@ p {
 #coach.off > :not(#clock, #training) {
   display: none;
 }
-#log {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: 166px;
-}
-#count,
-#moves div,
 small {
   font-size: 0.85rem;
   color: var(--text-soft);
 }
-#moves {
+dialog:has(#moves:not([hidden])) #options { display: none; }
+.historyList {
+  grid-column: 1/-1;
   min-height: 0;
+  clear: both;
+  padding-top: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.historyList:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.openingName:empty, #moveScroll:has(#notation div) .moveHead { display: none; }
+#moveScroll {
+  min-height: 0;
+  line-height: 1.5rem;
+  max-height: min(52dvh, 480px);
+  max-height: round(down, min(52dvh, 480px), 1.5rem + 16px);
   overscroll-behavior: contain;
-  flex: 1;
-  height: 0;
-  overflow: auto;
+  overflow-y: auto;
+  border-radius: 12px;
+  background: #0002;
+}
+.moveHead, #notation {
   display: grid;
   grid-template-columns: 1fr 2fr 2fr;
-  align-content: start;
-  margin: 14px 0;
-  border-block: 1px solid #ffffff20;
+  text-align: center;
 }
-#moves div {
-  grid-column: 1/-1;
-  margin: auto;
-  font-size: 1rem;
+.moveHead {
+  position: sticky;
+  top: 0;
+  background: var(--action);
 }
-#moves:has(div) {
-  align-content: center;
+.moveHead b, #notation > * { padding: 8px 2px; }
+#notation b { color: var(--text-soft); }
+#notation > :is(:nth-child(6n+4),:nth-child(6n+5),:nth-child(6n+6)) {
+  background: #ffffff0a;
 }
-#moves span,
-#moves b {
-  padding: 6px;
-}
-#moves b {
-  color: #abbada;
-}
-#moves span:last-child {
+#notation span:last-child {
   color: var(--gold);
+  font-weight: 900;
+  box-shadow: inset 0 -2px var(--gold);
 }
+#notation div { grid-column: 1/-1; padding: 20px; }
 .controls {
   gap: 10px;
 }
@@ -675,7 +682,11 @@ a,
 output {
   color: var(--gold);
 }
-/* Bound the sidebar independently of the number of moves in the grid. */
+@media (min-width: 801px) and (min-height: 541px), (min-width: 1025px) {
+  aside:not(#study) { justify-content: center; }
+  .controls button { min-width: 0; gap: 6px; min-height: 44px; }
+}
+
 @media (min-width: 801px) and (min-height: 701px) {
   body:not(.learning) {
     padding-bottom: 0;
@@ -1690,7 +1701,7 @@ body[data-theme="aurora"] .player { background:var(--plate); padding-inline:8px;
 .guideList small { margin-left: auto; font-size: .76rem; }
 .guideList small + b { margin-left: 0; }
 .notation { background: var(--deep); padding: 10px; border-radius: 10px; }
-.openingName { grid-column: 1/-1; color: var(--gold); font-size: .9rem; padding: 5px; }
+.openingName { color: var(--gold); font-size: .96rem; }
 
 .patternBoard {
   display: grid;

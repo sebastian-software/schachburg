@@ -70,7 +70,7 @@ Beim ersten Start speichert die App rund 4,5 MB auf dem Gerät. Danach funktioni
 
 Unter dem Zahnrad stehen die laufende Version (auf GitHub Pages die kurze Commit-ID) und „Auf Updates prüfen“. Die App prüft beim erneuten Start, bei wiederhergestellter Verbindung und beim Zurückkehren in die App nach mindestens 15 Minuten seit der letzten Prüfung. Ein goldener Punkt am Zahnrad meldet ein vollständig geladenes Update. „Jetzt aktualisieren“ lädt dieses Fenster mit der neuen Version neu. Die lokal gespeicherte Partie bleibt erhalten. Ohne Antippen wechselt die App nach dem Schließen aller alten Fenster zur neuen Version.
 
-Auf dem Telefon öffnet die Schriftrolle den Zugverlauf. Tippe auf Hugos Sprechblase, um seinen ganzen Hinweis und in der Schachschule auch die Erklärung der Variante zu lesen.
+Über **Zugverlauf** am Computer oder die Schriftrolle auf dem Handy siehst du die Züge beider Seiten und den Namen der erkannten Eröffnung. Der letzte Zug ist hervorgehoben. Solange der Verlauf offen ist, pausiert die Schachuhr. Tippe auf Hugos Sprechblase, um seinen ganzen Hinweis und in der Schachschule auch die Erklärung der Variante zu lesen.
 
 ## Musik und Geräusche
 

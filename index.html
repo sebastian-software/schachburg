@@ -128,23 +128,14 @@
             ><button id="confirmMove">Zug spielen</button>
           </div>
         </section>
-        <section class="panel" id="log">
-          <div class="row">
-            <h2 data-icon="ScrollText">Zugverlauf</h2>
-            <span id="count"></span>
-          </div>
-          <div id="moves"></div>
-          <div class="controls">
-            <button
-              id="history"
-              title="Zugverlauf" aria-label="Zugverlauf"
-              data-icon="ScrollText"
-            ></button>
-            <button id="undo" title="Zug zurücknehmen" data-icon="Undo2">
-              <span>Zug zurück</span></button
-            >
-          </div>
-        </section>
+        <div class="controls">
+          <button id="history" title="Zugverlauf" aria-label="Zugverlauf" aria-haspopup="dialog" data-icon="ScrollText">
+            <span>Zugverlauf</span>
+          </button>
+          <button id="undo" title="Zug zurücknehmen" aria-label="Zug zurücknehmen" data-icon="Undo2">
+            <span>Zug zurück</span>
+          </button>
+        </div>
         <button id="new" data-icon="Swords">Neue Partie</button>
       </aside>
       <aside id="study"></aside>
@@ -157,6 +148,13 @@
       </form>
       <h2 id="title" tabindex="-1"></h2>
       <div id="options"></div>
+      <div id="moves" class="historyList" hidden>
+        <strong class="openingName"></strong>
+        <div id="moveScroll" tabindex="0" role="region" aria-label="Züge der Partie">
+          <div class="moveHead"><b>Nr.</b><b>Weiß</b><b>Schwarz</b></div>
+          <div id="notation"></div>
+        </div>
+      </div>
     </dialog>
     <dialog id="welcome" aria-labelledby="welcomeTitle">
       <div class="greeting">

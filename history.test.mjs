@@ -68,22 +68,20 @@ for (const engine of [webkit, chromium]) {
           top.y + top.height <= menu.y && menu.y + menu.height <= height,
         );
       }
-      if (height > 700) {
-        const list = p.locator("#moves");
-        assert(
-          await list.evaluate(
-            (el) =>
-              el.scrollTop > 0 &&
-              el.scrollHeight - el.scrollTop - el.clientHeight < 2,
-          ),
-        );
-        await list.evaluate((el) => (el.scrollTop = 0));
-        assert.deepEqual(await p.locator("#new").boundingBox(), button);
-      } else {
-        await p.click("#history");
-        assert.equal(await p.locator(".historyList span").count(), 80);
-        await p.keyboard.press("Escape");
-      }
+      assert.ok(await p.isHidden("#moves"));
+      if (width === 1366) await p.screenshot({path:"/tmp/compact-"+engine.name()+".png"});
+      await p.click("#history");
+      if (width === 1366) await p.screenshot({path:"/tmp/compact-list-"+engine.name()+".png"});
+      const list = p.locator("#moveScroll");
+      assert.ok(await list.isVisible());
+      assert.equal(await p.locator(".historyList span").count(), 80);
+      assert.equal(await p.textContent("#notation b:last-of-type"), "40.");
+      assert(await list.evaluate(el =>
+        el.scrollTop > 0 && el.scrollHeight - el.scrollTop - el.clientHeight < 2));
+      await list.evaluate(el => (el.scrollTop = 0));
+      await p.keyboard.press("Escape");
+      assert.ok(await p.isHidden("#moves"));
+      assert.deepEqual(await p.locator("#new").boundingBox(), button);
       await p.click("#new");
       await p.waitForSelector("#start");
     }

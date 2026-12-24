@@ -1018,9 +1018,7 @@ function paint() {
   $("#coach").classList.toggle("off", !prefs.tutor);
   paintStanding();
   const list = game.history();
-  $("#count").textContent =
-    list.length === 1 ? "1 Halbzug" : list.length + " Halbzüge";
-  $("#moves").innerHTML = list.length
+  $("#notation").innerHTML = list.length
     ? list
         .map(
           (m, i) =>
@@ -1034,14 +1032,8 @@ function paint() {
         )
         .join("")
     : "<div>Noch keine Züge</div>";
-  const opening = identifyOpening(list);
-  if (opening) {
-    const name = document.createElement("strong");
-    name.className = "openingName";
-    name.textContent = opening.title;
-    $("#moves").prepend(name);
-  }
-  showLatestMove();
+  $(".openingName").textContent = identifyOpening(list)?.title || "";
+  if (dialog.open && !$("#moves").hidden) showLatestMove();
   $("#undo").disabled =
     !!plan ||
     !!clock?.expired ||
@@ -1052,13 +1044,9 @@ function paint() {
   draw();
 }
 function showLatestMove() {
-  const moves = $("#moves");
-  moves.scrollTop = moves.scrollHeight;
+  const list = $("#moveScroll");
+  list.scrollTop = list.scrollHeight;
 }
-// The web fonts and Hugo's portrait can change row and panel heights on startup.
-window.addEventListener("load", () =>
-  document.fonts.ready.then(showLatestMove),
-);
 const field = (s) => board.querySelector('[data-s="' + s + '"]');
 // Screen readers hear every move in plain words, separate from Hugo's advice.
 const announce = (text) => ($("#announce").textContent = text);
@@ -1273,7 +1261,7 @@ function respond() {
     const done = (m) => {
       // A hidden tab waits, so two tabs showing the same game do not both answer.
       // The reply also waits while a player picks or sets up a new game.
-      if ($("#welcome").open || (dialog.open && ($("#start") || $("#evaluation") || $("#standingHistory"))) || (clock && !clock.running) || document.hidden) {
+      if ($("#welcome").open || (dialog.open && ($("#start") || $("#evaluation") || $("#standingHistory") || !$("#moves").hidden)) || (clock && !clock.running) || document.hidden) {
         deferredReply = () => done(m);
         return;
       }
@@ -1603,6 +1591,7 @@ function modal(title, html, bind) {
   else if ($("#options").contains(from))
     trail.set($("#title").textContent, locate(from));
   $("#title").textContent = title;
+  $("#moves").hidden = true;
   $("#options").innerHTML = html;
   dialog.removeAttribute("aria-describedby");
   bind();
@@ -1619,10 +1608,8 @@ function modal(title, html, bind) {
   else if (swap && !dialog.contains(document.activeElement)) $("#title").focus();
 }
 $("#history").onclick = () => {
-  modal("Zugverlauf", '<div class="historyList"></div>', () => {
-    $(".historyList").innerHTML = $("#moves").innerHTML;
-  });
-  $("#options").scrollTop = $("#options").scrollHeight;
+  modal("Zugverlauf", "", () => { $("#moves").hidden = false; });
+  showLatestMove();
 };
 $("main").addEventListener("click", (event) => {
   if (!event.target.closest(".readMore")) return;

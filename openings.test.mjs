@@ -75,8 +75,8 @@ for (const mobile of [true, false]) {
       });
     });
     await page.reload();
-    if (mobile) await click("#history");
-    assert.equal(await page.innerText(mobile ? ".historyList strong" : "#moves strong"), "Spanische Partie");
+    await click("#history");
+    assert.equal(await page.innerText(".historyList strong"), "Spanische Partie");
     assert.deepEqual(errors, []);
     console.log(mobile ? "WebKit OK" : "Chromium OK");
   } finally {
