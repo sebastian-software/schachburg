@@ -128,7 +128,7 @@ for (const engine of [webkit, chromium]) {
     await p.evaluate(() => document.documentElement.classList.remove("sim"));
     await p.setViewportSize({ width: 393, height: 659 });
     assert.equal(await p.locator("header h1, button.level").count(), 0);
-    assert.equal(await p.locator("nav button").count(), 4);
+    assert.equal(await p.locator("nav button:visible").count(), 4);
     assert.ok((await p.locator("#board button").first().boundingBox()).width >= 44);
     await tap("#new");
     for (const [width, height] of [[320,568],[393,659],[667,320]]) {
