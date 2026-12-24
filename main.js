@@ -783,6 +783,49 @@ function facePlayer(svg, color) {
   svg.append(group);
 }
 
+const desktop = matchMedia("(min-width: 1025px) and (min-height: 541px) and (pointer: fine)");
+let perspectiveBoard, loadingBoard, preferDepth = false;
+try { preferDepth = localStorage.getItem("schachburg.perspective") === "3d"; } catch {}
+function setPerspective(enabled) {
+  preferDepth = enabled;
+  try { localStorage.setItem("schachburg.perspective", enabled ? "3d" : "2d"); } catch {}
+  drag = null;
+  draw();
+}
+function unavailable() {
+  perspectiveBoard?.hide();
+  perspectiveBoard = null;
+  setPerspective(false);
+  if (!dialog.open && !$("#welcome").open)
+    modal("3D nicht verfügbar", "<p>Dein Browser konnte WebGL 2 nicht starten. Du kannst direkt in der Draufsicht weiterspielen.</p>", () => {});
+}
+function paintPerspective(game, squares, last) {
+  const wanted = preferDepth && desktop.matches && !study;
+  if (wanted && !perspectiveBoard && !loadingBoard) {
+    loadingBoard = true;
+    import("./perspective.js").then(({perspective}) => {
+      if (!preferDepth || !desktop.matches || study) return;
+      perspectiveBoard = perspective($("#frame"), board, unavailable);
+      if (!perspectiveBoard) return unavailable();
+      draw();
+    }).catch(unavailable).finally(() => {
+      loadingBoard = false;
+      $("#depthView").removeAttribute("aria-busy");
+      $("#depthView").textContent = "3D";
+    });
+    $("#depthView").setAttribute("aria-busy", "true");
+    $("#depthView").textContent = "…";
+  }
+  if (wanted && perspectiveBoard) {
+    perspectiveBoard.update(game, squares, last, prefs.effects && !drag && !matchMedia("(prefers-reduced-motion: reduce)").matches);
+  } else if (perspectiveBoard?.active) perspectiveBoard.hide();
+  $("#flatView").setAttribute("aria-pressed", String(!perspectiveBoard?.active));
+  $("#depthView").setAttribute("aria-pressed", String(!!perspectiveBoard?.active));
+}
+$("#flatView").onclick = () => setPerspective(false);
+$("#depthView").onclick = () => setPerspective(true);
+desktop.addEventListener("change", () => { drag = null; draw(); });
+
 function draw() {
   const game = view();
   const last = game.history({ verbose: true }).at(-1),
@@ -850,6 +893,7 @@ function draw() {
   if (selected)
     react(board.querySelector('[data-s="' + selected + '"] .piece'));
   if (study) {
+    paintPerspective(game, squares, last);
     study.paint(prefs.flip, selected);
     labelMarks();
     if (!study.tap) readCoach($(".speech p")?.textContent);
@@ -871,6 +915,7 @@ function draw() {
     arrows([tip.from + tip.to], prefs.flip);
   explainSquares($("#advice"), coach(task), prefs.tutor && !selected && !plan);
   labelMarks();
+  paintPerspective(game, squares, last);
   announceAdvice();
   $("#training").hidden = !!end() || !(exploring() || (training && !friend()));
   $("#training").textContent = goalTraining()
@@ -1068,6 +1113,7 @@ function play(lan) {
   const dest = field(m.to),
     src = field(m.from);
   if (
+    !perspectiveBoard?.active &&
     !(goalTraining() && m.color === prefs.human) &&
     prefs.effects &&
     !matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -1359,8 +1405,14 @@ $("#frame").addEventListener("touchmove", e => {
   if (e.cancelable) e.preventDefault();
 }, { passive: false });
 let drag;
-board.onpointerdown = (e) => {
-  const from = e.target.closest("[data-s]")?.dataset.s;
+function pointerSquare(e) {
+  const tile = e.target.closest("[data-s]");
+  if (perspectiveBoard?.active && (e.type === "pointerdown" || e.detail !== 0) && !tile?.matches(".dot,.take"))
+    return perspectiveBoard.pick(e) || tile?.dataset.s;
+  return tile?.dataset.s;
+}
+$("#frame").onpointerdown = (e) => {
+  const from = pointerSquare(e);
   if (
     plan ||
     !from ||
@@ -1383,6 +1435,7 @@ window.addEventListener("pointermove", (e) => {
     selected = drag.from;
     draw();
   }
+  if (perspectiveBoard?.active) return perspectiveBoard.drag(drag.from, e);
   const svg = field(drag.from).querySelector("svg");
   svg.style.zIndex = "var(--z-drag)";
   svg.style.transform = "translate(" + x + "px," + y + "px) scale(1.12)";
@@ -1404,8 +1457,8 @@ window.addEventListener("pointercancel", () => {
     draw();
   }
 });
-board.onclick = (e) => {
-  const s = e.target.closest("[data-s]")?.dataset.s;
+$("#frame").onclick = (e) => {
+  const s = pointerSquare(e);
   if (s) choose(s);
 };
 // Before a hint or take-back first makes a rated game unrated, say so once.

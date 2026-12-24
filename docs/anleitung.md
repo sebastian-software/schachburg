@@ -82,6 +82,14 @@ Du kannst Retro-Musik und Umgebung unabhängig voneinander aufdrehen. Der Dschun
 
 Alle drei Extras sind zunächst aus. Die Auswahl bleibt pro Profil in diesem Browser gespeichert. Beim nächsten Besuch startet der Klang nach der ersten Interaktion und verstummt bei ausgeblendetem Tab. Spieltöne, Jubel und Umgebung entstehen lokal per Web Audio.
 
+## 3D am Computer
+
+Im Spielmenü wechselst du mit **2D** und **3D** jederzeit zwischen Draufsicht und einem schrägen Blick auf das Brett. Die Partie und die Uhr laufen weiter. Der Browser merkt sich die Ansicht auf diesem Gerät. Sie gilt für alle Profile.
+
+In 3D spielst du mit klassischen Figuren in Elfenbein- und Ebenholzoptik. Die Brettfarben folgen deinem Thema. Für die Themenfiguren und den Tischmodus mit gegenüberliegenden Spielern wähle **2D**. In der Schachschule wechselt das Brett automatisch zur Draufsicht. Danach kehrst du zu deiner gewählten Ansicht zurück.
+
+Für 3D brauchst du WebGL 2, eine Maus oder ein Trackpad als primäres Zeigegerät und mindestens 1025 × 541 Pixel Platz im Browser. Auf dem Handy bleibt das Brett in 2D. Die 3D-Ansicht gehört zum Offline-Paket.
+
 ## Glitzerreich
 
 Über die Farbpalette → **Glitzerreich** wählst du die Regenbogenlagune mit Sternchen als Bauern, Kristallburgen als Türmen, Einhörnern als Springern, Waldelfen als Läufern, Meerjungfrauen als Damen und Elfenkönigen. Die beiden Seiten tragen rosa und türkise Streifen. Im Figurenmenü kannst du ihre Gesten ausprobieren. Die Musik kommt vom Bergsee.
