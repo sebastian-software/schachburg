@@ -34,12 +34,27 @@ for (const engine of [chromium, webkit]) {
       await tile(to).locator(".piece").waitFor({state:"attached"});
       assert.equal(await tile(from).locator(".piece").count(),0);
     };
+    // Keep the board colour fixed. The 3D pieces must change even when
+    // all square IDs and the entire chess position are unchanged.
+    const picture = () => p.locator("#tableView").screenshot();
+    const classic = await picture();
+    async function changeSet(set) {
+      await p.click("#gear");
+      await p.click("#designs");
+      await p.selectOption("#pieces",set);
+      await p.click("#doneStyle");
+      assert.equal(await p.isVisible("#tableView"),true);
+    }
+    await changeSet("team");
+    assert.ok(!classic.equals(await picture()),"football models replace the classic pieces");
     await play("e2","e4");
     await tile("d7").dragTo(tile("d5"));
     await tile("d5").locator(".piece.b").waitFor({state:"attached"});
+    await changeSet("magic");
     await play("e4","d5");
     await p.click("#gear");
     await p.click("#flip");
+    await changeSet("monkeys");
     await play("d8","d5");
     await p.click("#flatView");
     assert.equal(await p.isVisible("#tableView"), false);

@@ -86,7 +86,9 @@ Alle drei Extras sind zunächst aus. Die Auswahl bleibt pro Profil in diesem Bro
 
 Im Spielmenü wechselst du mit **2D** und **3D** jederzeit zwischen Draufsicht und einem schrägen Blick auf das Brett. Die Partie und die Uhr laufen weiter. Der Browser merkt sich die Ansicht auf diesem Gerät. Sie gilt für alle Profile.
 
-In 3D spielst du mit klassischen Figuren in Elfenbein- und Ebenholzoptik. Die Brettfarben folgen deinem Thema. Für die Themenfiguren und den Tischmodus mit gegenüberliegenden Spielern wähle **2D**. In der Schachschule wechselt das Brett automatisch zur Draufsicht. Danach kehrst du zu deiner gewählten Ansicht zurück.
+Dein Figurenset und deine Brettfarben bleiben in 3D erhalten. Im Standardset spielst du mit gedrechselten Figuren. Die Themenfiguren stehen auf hellen und dunklen Sockeln mit Goldrand. Für den Tischmodus mit gegenüberliegenden Spielern wähle **2D**. In der Schachschule wechselt das Brett automatisch zur Draufsicht. Danach kehrst du zu deiner gewählten Ansicht zurück.
+
+Die Züge hinterlassen kurz eine Spur. Im Glitzerreich siehst du Sternenstaub, bei der Affenbande Blätter und im Stadion beim Läufer die Abdrücke seiner Fußballschuhe. Bei einem Schlag bestimmt die geschlagene Figur das Muster. Beim Turm fliegen die Funken gerade auseinander, beim Läufer schräg und bei der Dame siehst du eine Krone. Unter **Brett und Figuren** kannst du **Lichteffekte und Animationen** ausschalten.
 
 Für 3D brauchst du WebGL 2, eine Maus oder ein Trackpad als primäres Zeigegerät und mindestens 1025 × 541 Pixel Platz im Browser. Auf dem Handy bleibt das Brett in 2D. Die 3D-Ansicht gehört zum Offline-Paket.
 
