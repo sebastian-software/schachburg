@@ -3,7 +3,6 @@
    Rules only for larger screens use its complement:
      @media (min-width: 801px) and (min-height: 541px), (min-width: 1025px)
    Portrait- or landscape-only phone rules add an orientation. */
-#history,
 .readMore,
 .install {
   display: none;
@@ -36,39 +35,9 @@
     max-height: 24dvh;
     overflow-y: auto;
   }
-  #log {
-    min-height: 0;
-    flex: none;
-    padding: 8px;
-  }
-  #log .row,
-  #moves {
-    display: none;
-  }
-  #history {
-    display: flex;
-    flex: 2;
-  }
-  #history::after {
-    content: "Zugverlauf";
-  }
-  .controls span {
-    display: none;
-  }
   .controls {
     gap: 6px;
   }
-}
-.historyList {
-  display: grid;
-  grid-template-columns: 1fr 2fr 2fr;
-  gap: 10px;
-}
-.historyList div {
-  grid-column: 1/-1;
-}
-.historyList b {
-  color: var(--gold);
 }
 .explanation img {
   float: left;
@@ -259,16 +228,8 @@
     hyphens: auto;
     overflow-wrap: anywhere;
   }
-  #log {
-    display: contents;
-  }
-  #log .row,
-  #moves,
   .controls span {
     display: none;
-  }
-  #history {
-    display: flex;
   }
   .controls {
     gap: 6px;
