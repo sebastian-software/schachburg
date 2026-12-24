@@ -4,6 +4,8 @@ import {
   PlaneGeometry, SRGBColorSpace, Raycaster, Vector2, Vector3, Plane, Group,
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { tableEffects, effectStyle } from "./table-effects.js";
+import { themedMen } from "./themed-men.js";
 import { chessmen } from "./chessmen.js";
 
 // The same perspective projection is applied to the live HTML grid. Its
@@ -121,7 +123,7 @@ export function perspective(frame, board, lost) {
   const shadow = new Mesh(new PlaneGeometry(1,1),new MeshBasicMaterial({
     map:occlusion,transparent:true,depthWrite:false}));
   shadow.rotateX(-Math.PI/2);
-  const models=chessmen(), pieces = new Group();
+  const sets=new Map(), pieces = new Group();
   scene.add(pieces);
   const overlay = texture(1024);
   const marks=new Mesh(new PlaneGeometry(8,8),new MeshBasicMaterial({
@@ -179,9 +181,10 @@ export function perspective(frame, board, lost) {
     }
     overlay.needsUpdate=true;
   }
+  let particles;
   function finish() {
     cancelAnimationFrame(raf);
-    if(motion) motion(1);
+    if(motion) motion(Infinity);
     motion=null;
   }
   function hide() {
@@ -196,6 +199,11 @@ export function perspective(frame, board, lost) {
   canvas.addEventListener("webglcontextlost", () => { observer.disconnect(); hide(); lost(); });
   function update(game, squares, last, effects) {
     finish();
+    const {theme,pieces:team}=document.body.dataset;
+    const standard=team==="ink" || team==="pals";
+    const set=standard ? "ink" : team;
+    if(!sets.has(set)) sets.set(set,standard ? chessmen() : themedMen(set));
+    const models=sets.get(set);
     const before=objects;
     objects=new Map();
     pieces.clear();
@@ -209,11 +217,12 @@ export function perspective(frame, board, lost) {
       const p=game.get(s);
       if(!p) continue;
       const id=p.color+p.type;
-      const man=before.get(s)?.name===id ? before.get(s) : models[id].clone();
-      man.name=id;
+      const man=before.get(s)?.name===set+id ? before.get(s) : models[id].clone();
+      man.name=set+id;
       man.userData.square=s;
       man.position.copy(pos(i));
-      if(p.type==="n") man.rotation.y=i%8<4 ? Math.PI+.31 : -.31;
+      if(!standard) man.rotation.y=-man.position.x*.041;
+      else if(p.type==="n") man.rotation.y=i%8<4 ? Math.PI+.31 : -.31;
       const shade=shadow.clone();
       contacts.set(man,shade);
       contact(man);
@@ -235,25 +244,34 @@ export function perspective(frame, board, lost) {
       const rook = (short || last.isQueensideCastle()) && objects.get((short ? "f" : "d") + rank);
       const rookX = rook && rook.position.x;
       if(victim) pieces.add(victim);
+      particles ??= tableEffects(scene,camera);
+      const fx=particles(effectStyle(theme,team),last,from,to,victim?.position);
       const start=performance.now();
-      motion=t=>{
+      motion=ms=>{
+        const t=Math.min(1,ms/330);
+        if(ms>=fx.duration) fx.clear();
+        else fx.paint(ms);
         mover.position.lerpVectors(from,to,t*t*(3-2*t));
         mover.position.y=.55*Math.sin(t*Math.PI);
+        if(!standard) {
+          mover.rotation.y=-mover.position.x*.041+Math.sin(t*Math.PI)*.34*Math.sign(to.x-from.x);
+          mover.rotation.x=-.19*Math.sin(t*Math.PI*2);
+        }
         contact(mover);
         if(rook) {
           rook.position.x = rookX + (1-t) * (pos(squares.indexOf((short ? "h" : "a")+rank)).x - rookX);
           contact(rook);
         }
         if(victim){
-          victim.scale.setScalar(Math.max(0,1-t*1.6));
+          victim.scale.setScalar(Math.min(1,Math.max(0,(.78-t)*4)));
           if(t===1) pieces.remove(victim);
         }
       };
       function tick(now){
-        const t=Math.max(0,Math.min(1,(now-start)/330));
-        motion(t);
+        const ms=Math.max(0,now-start);
+        motion(ms);
         render();
-        if(t<1) raf=requestAnimationFrame(tick);
+        if(ms<fx.duration) raf=requestAnimationFrame(tick);
         else motion=null;
       }
       tick(start);

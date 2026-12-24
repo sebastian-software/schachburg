@@ -10,7 +10,7 @@
     "dev": "vite",
     "build:edge": "rolldown backend/bunny.ts --external @bunny.net/edgescript-sdk -f esm -o backend/dist/schachburg.js",
     "build": "vite build --base ./ && node build-offline.mjs",
-    "test:unit": "node --test analysis.test.js tactics.test.js speech-plan.test.js chess-clock.test.js",
+    "test:unit": "node --test analysis.test.js tactics.test.js speech-plan.test.js chess-clock.test.js table-effects.test.js",
     "test:e2e": "node e2e.mjs",
     "serve:dist": "node e2e.mjs serve",
     "test": "npm run test:unit && npm run build && npm run test:e2e"
