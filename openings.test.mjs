@@ -36,7 +36,7 @@ for (const mobile of [true, false]) {
     await page.screenshot({path: "/tmp/guide-goal-" + mobile + ".png"});
     await click("#personal");
     await click("#openings");
-    assert.equal(await page.locator("[data-chapter]:visible").count(), 12);
+    assert.equal(await page.locator("[data-chapter]:visible").count(), 13);
     await page.screenshot({path: "/tmp/guide-openings-" + mobile + ".png"});
     // Back from a chapter, the overview shows its section again and keyboard
     // focus returns to the chapter.
@@ -46,16 +46,21 @@ for (const mobile of [true, false]) {
     await page.focus("#contents");
     await page.keyboard.press("Enter");
     assert.ok(await italian.evaluate(b => b === document.activeElement));
-    assert.equal(await page.locator("[data-chapter]:visible").count(), 12);
+    assert.equal(await page.locator("[data-chapter]:visible").count(), 13);
     for (const [title, moves] of [
       ["Evans-Gambit", ["e2e4", "g1f3", "f1c4", "b2b4", "c2c3", "d2d4"]],
       ["Egg-Gambit", ["e2e4", "g2g4", "e4d5", "b1c3"]],
       ["Jerome-Gambit", ["e2e4", "g1f3", "f1c4", "c4f7", "f3e5", "d1h5", "h5c5"]],
+      ["Alien-Gambit", ["e2e4", "d2d4", "b1c3", "c3e4", "e4g5", "g5f7", "g1f3", "f3e5", "e5g4", "d1g4"]],
       ["Elefantengambit", ["e7e5", "d7d5", "f8d6", "e5e4"]],
       ["Italienische Partie", ["e2e4", "g1f3", "f1c4", "e1g1"]],
       ["Sizilianische Verteidigung", ["c7c5", "d7d6", "c5d4"]],
     ]) {
       await page.locator("[data-chapter]").filter({hasText:title}).click();
+      if (title === "Alien-Gambit") {
+        assert.match(await page.innerText(".notation"), /6\. Sxf7 Kxf7 7\. Sf3 Lg4 8\. Se5\+/);
+        assert.match(await page.innerText(".guidePage"), /7\. … e6/);
+      }
       await click("#tryChapter");
       assert.equal(await page.locator("#board button").first().getAttribute("data-s"),
         /^(Sizilianische|Elefantengambit)/.test(title) ? "h1" : "a8");
@@ -63,6 +68,11 @@ for (const mobile of [true, false]) {
         if (i) await click("#forward");
         await move(lan);
         assert.match(await page.innerText(".speech p"), /Gut gesehen/);
+        if (lan === "g5f7") assert.match(await page.innerText(".speech p"), /D8 und H8/);
+        if (lan === "f3e5" && title === "Alien-Gambit") {
+          assert.match(await page.innerText(".speech p"), /Schach und Gabel/);
+          await page.screenshot({path: "/tmp/alien-fork-" + mobile + ".png"});
+        }
       }
       await click("#personal");
       assert.ok(await page.locator("[data-chapter]").filter({hasText:title}).locator("span svg").isVisible());

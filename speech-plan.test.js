@@ -263,9 +263,9 @@ test("Hugo has a whole recording for every match comment and can combine school 
     for (const [step, lan] of c.line.entries()) {
       const move = position.move(lan);
       if (step % 2) continue;
-      const hint = c.course != null ? c.notes[step] : step === 2
+      const hint = c.course != null || c.opening ? c.notes[step] : step === 2
         ? "Schau auf " + lan.slice(0, 2) + "."
-        : c.opening || c.pattern ? c.notes[0] : c.hint;
+        : c.pattern ? c.notes[0] : c.hint;
       const text = label(move) + ". " + hint;
       assert.ok(planSpeech(text, all), text);
     }

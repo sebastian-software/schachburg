@@ -24,6 +24,14 @@ const gambits = new Map([
   ["e4 e5 d4 exd4 c3 dxc3 Bc4 cxb2", ["c1b2"]],
   ["e4 c5", ["d2d4"]],
   ["e4 c5 d4 cxd4", ["c2c3"]], // Smith-Morra
+  // Alien Gambit against Caro-Kann. Bring the second knight into play
+  // only if Black accepts the sacrifice.
+  ["e4 c6", ["d2d4"]],
+  ["e4 c6 d4 d5", ["b1c3"]],
+  ["e4 c6 d4 d5 Nc3 dxe4", ["c3e4"]],
+  ["e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6", ["e4g5"]],
+  ["e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Ng5 h6", ["g5f7"]],
+  ["e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Ng5 h6 Nxf7 Kxf7", ["g1f3"]],
   ["e4", ["e7e5"]],
   ["e4 e5 Nf3", ["f7f5", "d7d5"]], // Latvian or Elephant Gambit
   ["e4 e5 Bc4", ["b7b5"]],
@@ -37,7 +45,7 @@ export function forcingMove(game, style, random = Math.random) {
   const mate = legal.find(m => m.san.endsWith("#"));
   if (mate) return mate.lan;
   const book = style === "hunter" ? hunt : style === "wild" ? gambits : null;
-  if (!book || game.moveNumber() > 5) return;
+  if (!book || game.moveNumber() > 7) return;
   const line = book.get(game.history().join(" "));
   if (!line) return;
   const choice = line[Math.floor(random() * line.length)];

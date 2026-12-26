@@ -15,8 +15,10 @@ export const schoolPhrases = [
   "Probier mal, drei Schritte vorauszudenken. Du ziehst, Schwarz antwortet. Und dann?",
   "Probier’s doch erst mal selbst. Ich helfe dir, wenn du magst.",
   ...courses.map(c => c[2]),
+  // Titles and the notation are displayed only. Hugo reads the explanation
+  // and the prompts on the board, including each side's move notes.
   ...chapters.flatMap(c => [
-    c.title, c.rule, c.example, c.ask, c.hint, ...c.notes, ...(c.failure?.notes ?? []),
+    c.rule, c.example, c.ask, c.hint, ...c.notes, ...(c.failure?.notes ?? []),
   ]).filter(Boolean),
   ...Object.values(explanations),
 ];
