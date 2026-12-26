@@ -212,7 +212,7 @@ async function openSchool(reviewNow = false, chapter, mode = "school") {
   schoolPending++;
   const ready = await withLessons().finally(() => schoolPending--);
   if (!ready) return syncClock();
-  const { school, chapters, strategy } = lesson;
+  const { school, chapters, chapterText } = lesson;
   dialog.close();
   clear();
   drag = null;
@@ -222,7 +222,7 @@ async function openSchool(reviewNow = false, chapter, mode = "school") {
     personal: chapters,
     openGuide,
     explainStrategy(c) {
-      modal(c.title, `<div class="guidePage">${strategy(c)}<p>${c.course == null ? c.example : c.ask}</p></div>`,
+      modal(c.title, `<div class="guidePage">${chapterText(c, true)}</div>`,
         () => bindStrategy(c, true));
     },
     mastered(key) {

@@ -158,6 +158,62 @@ test("Die neuen Mattaufgaben enden mit Matt, das Doppelschach hat zwei Angreifer
 });
 
 import { identifyOpening, openings } from "./openings.js";
+import { openingStories } from "./opening-stories.js";
+
+test("Jede Eröffnung erklärt ihre Geschichte, ihren Plan und eine Gegenidee", () => {
+  for (const { key } of openings) {
+    for (const field of ["title", "story", "plan", "risk"])
+      assert.ok(openingStories[key]?.[field]?.trim(), key + "." + field);
+  }
+});
+
+test("Die Brettbilder der drei Varianten zeigen die angekündigten Angriffe", () => {
+  for (const key of ["italian", "scotch", "london"]) {
+    const { moves, focus } = openingStories[key].variation;
+    const game = new Chess();
+    for (const move of moves.split(" ")) game.move(move);
+    assert.deepEqual(game.history(), moves.split(" "));
+    assert.equal(game.turn(), "b");
+    if (key === "italian") {
+      assert.deepEqual(focus, ["f7", "d8", "h8"]);
+      for (const square of ["d8", "h8"]) assert.ok(game.attackers(square, "w").includes("f7"));
+      game.move("Kxf7");
+      assert.equal(game.move("Qf3").san, "Qf3+");
+    } else if (key === "scotch") {
+      assert.deepEqual(focus, ["d4", "e5"]);
+      assert.equal(game.get("e5").type, "n");
+      assert.ok(game.attackers("e5", "w").includes("d4"));
+    } else {
+      assert.deepEqual(focus, ["f4", "b5", "c7"]);
+      assert.deepEqual(game.attackers("c7", "w").sort(), ["b5", "f4"]);
+      game.move("Na6");
+      assert.ok(game.attackers("c7", "b").includes("a6"));
+    }
+  }
+});
+
+test("Beim Jerome-Gambit blockiert der Springer den Weg zum Läufer bis Sg6", () => {
+  const chapter = openings.find(c => c.key === "jerome");
+  const game = new Chess(chapter.fen);
+  for (const move of chapter.line.slice(0, -2)) game.move(move);
+  assert.ok(game.isCheck());
+  assert.ok(game.attackers("e5", "w").includes("h5"));
+  assert.ok(!game.attackers("c5", "w").includes("h5"));
+  assert.deepEqual(chapter.arrows.at(-3), ["h5f7", "h5e5"]);
+  assert.equal(game.move(chapter.line.at(-2)).san, "Ng6");
+  assert.ok(game.attackers("c5", "w").includes("h5"));
+});
+
+test("Die Warnungen zum Egg-Gambit und zur Spanischen Partie lassen sich nachspielen", () => {
+  const egg = openings.find(c => c.key === "egg");
+  const game = new Chess(egg.fen);
+  for (const move of egg.line) game.move(move);
+  assert.equal(game.move("Qxh1").captured, "r");
+  game.reset();
+  for (const move of "e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 Nxe5 Qd4".split(" ")) game.move(move);
+  for (const square of ["e4", "e5"]) assert.ok(game.attackers(square, "b").includes("d4"));
+});
+
 test("Eröffnungen erst erkennen, wenn die Zugfolge eindeutig ist", () => {
   for (const chapter of openings) {
     const prefix = chapter.signature;
