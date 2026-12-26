@@ -12,7 +12,8 @@ import {
 import comments from "./reactions.json";
 import { explainSquares } from "./coaching.js";
 import { junior } from "./junior.js";
-import { narrator } from "./narrator.js";
+import { lines, narrator } from "./narrator.js";
+import { courses as starterCourses, plans, stepKeys, readPlans, guidanceEnabled, gamePlan } from "./game-plans.js";
 import { bindOffline } from "./offline.js";
 import { gameAudio } from "./soundtrack.js";
 import { identifyOpening } from "./openings.js";
@@ -108,9 +109,10 @@ function lessons() {
     import("./school.js"),
     import("./mates.js"),
     import("./position-training.js"),
+    import("./plan-practice.js"),
   ]).then(
-    ([practice, { explanations }, { school }, { matePractice }, { positionTraining }]) => {
-      lesson = { ...practice, explanations, school, matePractice, positionTraining };
+    ([practice, { explanations }, { school }, { matePractice }, { positionTraining }, { planPractice }]) => {
+      lesson = { ...practice, explanations, school, matePractice, positionTraining, planPractice };
       checkTopics();
       return lesson;
     },
@@ -216,8 +218,9 @@ async function openSchool(reviewNow = false, chapter, mode = "school") {
   dialog.close();
   clear();
   drag = null;
-  const createStudy = mode === "positions" ? lesson.positionTraining : mode === "mates" ? lesson.matePractice : school;
+  const createStudy = { positions: lesson.positionTraining, mates: lesson.matePractice, plans: lesson.planPractice, school }[mode];
   study = createStudy({
+    progress: solvedPlans, prefs, lines, voice, save, modal,
     stars: current().stars,
     personal: chapters,
     openGuide,
@@ -265,15 +268,34 @@ async function practiceCourse(key) {
   const index = lesson.chapters.findIndex(c => c.key === key);
   if (index >= 0) openSchool(false, index);
 }
+const path = (id, symbol, title, about) =>
+  `<button id="${id}" class="quiet learnPath">${icon(symbol)}
+    <span><strong>${title}</strong><small>${about}</small></span>${icon("ChevronRight")}</button>`;
+function planMenu() {
+  modal("Mit Plan spielen", `
+    <button id="backToLearning" class="quiet">${icon("ChevronLeft")}Lernen</button>
+    <div class="explanation" id="planCourses"><img src="./hugo.svg" alt="Hugo"><p>Was droht mir? Was kann ich selbst angreifen? Und wer könnte noch mitspielen?</p></div>
+    ${starterCourses.map((course, i) => {
+      const done = course.steps.filter(key => solvedPlans.includes(key)).length;
+      return path("course" + i, done === course.steps.length ? "Check" : course.icon,
+        course.title + " · " + done + "/" + course.steps.length, course.steps.map(key => plans[key].title).join(" · "));
+    }).join("")}
+    <small>Jeder Kurs startet bei deiner nächsten offenen Aufgabe. Für ein Häkchen löse sie ohne Hinweis. Deine Partie wartet auf dich.</small>
+    ${guidanceChoice()}`, () => {
+    $("#backToLearning").onclick = learnMenu;
+    starterCourses.forEach(({steps}, i) => {
+      $("#course" + i).onclick = () => openSchool(false, steps.find(k => !solvedPlans.includes(k)) ?? steps[0], "plans");
+    });
+    bindGuidance();
+  });
+}
 function learnMenu() {
   const suggestion = practiceTip(practiceRecord);
   const review = end() && game.history().length >= 2;
-  const path = (id, symbol, title, about) =>
-    `<button id="${id}" class="quiet learnPath">${icon(symbol)}
-      <span><strong>${title}</strong><small>${about}</small></span>${icon("ChevronRight")}</button>`;
   modal("Was möchtest du üben?", [
     suggestion ? path("practiceTip", "Lightbulb", "Hugos Tipp · " + suggestion.title, suggestion.why) : "",
     path("journeyStart", "Map", "Erste Schritte", "Mit Bildern und Ton lernen"),
+    path("planStart", "Footprints", "Mit Plan spielen", "Drei Einsteigerkurse · " + solvedPlans.length + " / " + stepKeys.length + " gelöst"),
     path("quickPractice", "Star", "Zugrätsel lösen", "Sterne für gute Züge sammeln"),
     path("mateStart", "Zap", "Mattaufgaben", "Matt in 1, 2 oder 3 Zügen"),
     path("scenarioStart", "Shield", "Stellungstraining", "Angreifen, verteidigen, Remis retten"),
@@ -282,6 +304,7 @@ function learnMenu() {
   ].join(""), () => {
     if (suggestion) $("#practiceTip").onclick = () => practiceCourse(suggestion.key);
     $("#journeyStart").onclick = startJourney;
+    $("#planStart").onclick = planMenu;
     $("#quickPractice").onclick = () => openSchool(false);
     $("#mateStart").onclick = () => openSchool(false, undefined, "mates");
     $("#scenarioStart").onclick = () => openSchool(false, undefined, "positions");
@@ -318,7 +341,7 @@ const audio = gameAudio(musicStatus),
   tone = audio.tone;
 const game = new Chess();
 let clock, ticker, deferredReply;
-let practiceRecord;
+let practiceRecord, solvedPlans, currentQuestion;
 let stateKey, gameId, prefs, training, result, guestRating, recent, reviewed, logged, learned, journey, lastRead;
 const matchVoice = matchSpeech(voice);
 const playedComments = new Map();
@@ -444,6 +467,7 @@ function restore() {
   // A game from before ids stores its new one right away, so another window showing it takes the same.
   if (saved.id !== gameId && Object.keys(saved).length) keepGame({ ...saved, id: gameId }, stateKey);
   practiceRecord = readPractice(saved.practiceRecord);
+  solvedPlans = readPlans(saved.solvedPlans);
   journey = saved.journey ?? { stars: [], retry: [] };
   const key = (value) => (typeof value === "string" ? value : null);
   recent = Array.isArray(saved.recent)
@@ -512,6 +536,7 @@ const levelName = () =>
 const snapshot = () => ({
   id: gameId,
   practiceRecord,
+  solvedPlans,
   clock: clock?.snapshot(),
   journey,
   moves: game.history(),
@@ -523,6 +548,7 @@ const snapshot = () => ({
   guestHistory: guestRating.eloHistory,
   prefs: {
     tutor: prefs.tutor,
+    guidance: prefs.guidance,
     timeControl: prefs.timeControl,
     kidsVoice: prefs.kidsVoice,
     narrate: prefs.narrate,
@@ -830,17 +856,10 @@ function draw() {
   const game = view();
   const last = game.history({ verbose: true }).at(-1),
     legal = selected ? game.moves({ square: selected, verbose: true }) : [];
-  const task =
-    !study &&
-    !plan &&
-    !selected &&
-    !tip &&
-    !thinking &&
-    exploring() &&
-    player() &&
-    !end()
-      ? mission(game)
-      : null;
+  const ready = !study && !plan && !selected && !tip && !thinking && !warning && player() && !end();
+  currentQuestion = ready && guidanceEnabled(prefs, baseline()) ? gamePlan(game, last) : null;
+  const task = currentQuestion || (ready && exploring() ? mission(game) : null);
+  $("#lesson").classList.toggle("guided", !!currentQuestion);
   const focus = task?.squares || [];
   const squares = boardSquares();
   // Update the 64 squares in place, so keyboard focus survives every move.
@@ -896,7 +915,7 @@ function draw() {
     paintPerspective(game, squares, last);
     study.paint(prefs.flip, selected);
     labelMarks();
-    if (!study.tap) readCoach($(".speech p")?.textContent);
+    if (!study.tap && !study.explain) readCoach($(".speech p")?.textContent);
     return;
   }
   $("#explore").setAttribute("aria-pressed", exploring());
@@ -1621,8 +1640,24 @@ $("#history").onclick = () => {
 };
 $("main").addEventListener("click", (event) => {
   if (!event.target.closest(".readMore")) return;
+  if (study?.explain) return study.explain();
   const message = study ? $(".speech p") : $("#advice");
   readCoach(message.textContent, true);
+  if (!study && currentQuestion) {
+    const { key, detail } = currentQuestion;
+    const idea = plans[key];
+    modal(idea.title, `<div class="explanation"><img src="./hugo.svg" alt="Hugo"><p></p></div>
+      ${detail ? "<strong>" + detail + "</strong>" : ""}
+      <p>${idea.why}</p>
+      <button id="keepPlaying">Selbst probieren</button>
+      <button class="quiet" id="practicePlan">${icon("Footprints")}An einem Beispiel üben</button>
+      <small>Die Partie pausiert während der Übung. Die Frage und die Übung ändern deine Wertung nicht.</small>`, () => {
+      explainSquares($(".explanation p"), message.textContent, false);
+      $("#keepPlaying").onclick = () => dialog.close();
+      $("#practicePlan").onclick = () => openSchool(false, key, "plans");
+    });
+    return;
+  }
   const extra = study ? $(".path p") : null;
   modal(
     "Professor Hugo",
@@ -1654,6 +1689,19 @@ function select(id, label, opts, val) {
       .join("") +
     "</select></label>"
   );
+}
+function guidanceChoice() {
+  return '<div class="guidanceChoice">' + select("guidance", "Spielplan-Hilfe", {
+    auto: "Auto · unter 1000 Elo", on: "Immer", off: "Aus",
+  }, prefs.guidance ?? "auto") +
+    "<small>Bei „Mit Hugo“ gegen den Computer markiert Hugo wichtige Felder. Tippe auf seine Sprechblase für eine Erklärung.</small></div>";
+}
+function bindGuidance() {
+  $("#guidance").onchange = e => {
+    prefs.guidance = e.target.value;
+    save();
+    draw();
+  };
 }
 function speechOptions(id, tutor) {
   const options = { off: "Aus", highlights: "Nur Highlights" };
@@ -1970,6 +2018,7 @@ $("#gear").onclick = () =>
        ${friend() ? tabletopChoice() : ""}
        <button class="quiet" id="manage">${icon("UserRound")}Familienprofile${icon("ChevronRight")}</button>
      </div>` +
+      guidanceChoice() +
       `<section class="mixer">
         <label><input id="volume" type="checkbox" ${prefs.sound ? "checked" : ""}> Ton an</label>
         ${speechOptions("speechMode", prefs.tutor)}
@@ -2001,6 +2050,7 @@ $("#gear").onclick = () =>
         render();
       };
       $("#manage").onclick = family.menu;
+      bindGuidance();
       $("#speechMode").onchange = (e) => {
         setSpeech(e.target.value);
         save();

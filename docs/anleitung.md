@@ -7,11 +7,34 @@ Diese Anleitung beschreibt die Schachburg aus Sicht von Familien: Lernreise, Sch
 Über den Doktorhut **Lernen** entscheidest du, was du üben willst.
 
 - **Erste Schritte** startet Hugos Lernreise mit Bild und Ton. Dafür brauchst du noch nicht lesen zu können.
+- **Mit Plan spielen** bietet drei kurze Einsteigerkurse. Hier kannst du auch einstellen, wann Hugo dich in deinen Partien unterstützt.
 - **Zugrätsel lösen** bringt dich direkt zu fünf kurzen Aufgaben mit Sternen.
 - **Mattaufgaben** gibt dir eine zufällige Stellung mit Weiß oder Schwarz. Wähle Matt in 1, 2 oder 3 eigenen Zügen.
 - **Stellungstraining** startet mitten in einer Partie. Wähle dein Ziel und versuche es mit Weiß oder Schwarz.
 - **Thema auswählen** öffnet die Kapitel zu Grundlagen, Eröffnungen, Taktik und Strategie. Hier findest du auch Hugos Empfehlung.
 - **Partie besprechen** erscheint nach einer beendeten Partie mit mindestens zwei Halbzügen.
+
+## Mit Plan spielen
+
+Probier vor jedem Zug drei Fragen aus. **Was droht mir? Was kann ich selbst angreifen? Welche Figur kann noch mitspielen?** Unter **Lernen → Mit Plan spielen** übst du das in drei Kursen mit je drei Aufgaben.
+
+| Kurs | Was du am Brett ausprobierst |
+| --- | --- |
+| **Gut starten** | Besetze die Mitte, hol eine Figur heraus und bring deinen König mit der Rochade in Sicherheit. |
+| **Gefahr erkennen** | Rette eine bedrohte Dame, decke deinen Läufer und wehre ein Schach ab. |
+| **Chancen nutzen** | Schlage ohne direkten Rückschlag, greife zwei Ziele mit einem Springer an und finde ein Matt in einem Zug. |
+
+Ein Kurs öffnet deine erste ungelöste Aufgabe. Oben in der Auswahl kannst du jederzeit wechseln. **Hinweis** markiert eine Figur, **Zug zeigen** zeigt eine Möglichkeit mit einem Pfeil. Verschiedene Züge können zum Ziel führen. Probier beim sicheren Schlagen beide Bauern aus. Warum kann der Turm nur bei einem zurückschlagen?
+
+Für ein Häkchen löse die Aufgabe ohne Hinweis. Über **Nochmal** kannst du sie gleich wiederholen. **Stimme** schaltet die Ansagen wie in „Erste Schritte“ ein oder aus. **Warum?** erklärt die Idee zum Nachlesen. Mit **Zur Partie** kommst du zur vorherigen Stellung zurück. Während du übst, pausiert auch eine laufende Schachuhr.
+
+### Spielplan-Hilfe in der Partie
+
+In einer Computerpartie **Mit Hugo** markiert Hugo zwischendurch wichtige Felder und stellt eine kurze Frage. Greift etwa ein Springer deine ungeschützte Dame an, siehst du beide Figuren. Tipp auf die Sprechblase, um den Angriff zu verstehen. Mit **Selbst probieren** geht es in der Partie weiter. **An einem Beispiel üben** öffnet eine passende Übung auf einem eigenen Brett.
+
+Unter **Einstellungen → Spielplan-Hilfe** oder direkt bei den drei Kursen wählst du **Auto**, **Immer** oder **Aus**. Bei **Auto** hilft Hugo unter 1000 eigener Schachburg-Elo. Die Stärke des Computers spielt dafür keine Rolle. Mit **Immer** kannst du die Hilfe auch mit einem neuen Profil bei 1000 Elo nutzen. **Aus** lässt die bisherigen Hinweise von Hugo unverändert. Bei Schachuhr, zu zweit, im Zieltraining und mit aktiver Zuglupe hält sich die Spielplan-Hilfe zurück.
+
+Diese Fragen und Übungen ändern die Wertung deiner Partie nicht. Für einen konkreten Zugvorschlag gibt es weiterhin **Tipp zeigen**. Damit wechselst du nach Bestätigung ins Training ohne Elo. Die Spielplan-Hilfe erkennt einfache Muster und kann längere Kombinationen übersehen. Einstellung und Häkchen bleiben auf diesem Gerät im jeweiligen Profil.
 
 ## Hugos persönliche Kurstipps
 
