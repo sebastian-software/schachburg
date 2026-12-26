@@ -49,6 +49,7 @@ for (const mobile of [true, false]) {
     assert.match(await page.innerText(".variation"), /Fegatello-Angriff/);
     assert.match(await page.innerText(".variation .notation"), /6\. Sxf7/);
     assert.equal(await page.locator(".variation .diagramFocus:visible").count(), 3);
+    assert.equal(await page.innerText("#tryChapter"), "Italienische Partie üben");
     await page.focus("#contents");
     await page.keyboard.press("Enter");
     assert.ok(await italian.evaluate(b => b === document.activeElement));

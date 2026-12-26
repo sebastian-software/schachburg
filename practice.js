@@ -265,8 +265,10 @@ export function guide(modal, name, recent, learned, elo, play, chapter, bindStra
           });
           return;
         }
+        const action = c.trap ? (c.failure ? "Abwehren" : "Angreifen") + " mit " + color(c)
+          : openingStories[c.key]?.variation ? c.title + " üben" : "Auf dem Brett ausprobieren";
         modal(c.title, `<div class="guidePage">${chapterText(c)}</div>
-          <button id="tryChapter">${c.trap ? (c.failure ? "Abwehren" : "Angreifen") + " mit " + color(c) : "Auf dem Brett ausprobieren"}</button>
+          <button id="tryChapter">${action}</button>
           <button class="quiet" id="contents">Zur Kapitelübersicht</button>`, () => {
           const stop = bindStrategy(c);
           document.querySelector("#tryChapter").onclick = () => { stop(); play(i); };
