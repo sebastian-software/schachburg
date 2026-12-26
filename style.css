@@ -1586,6 +1586,16 @@ body[data-fx="off"] #tryGesture {
   display: block;
   width: 100%;
 }
+.eloHelp summary {
+  color: var(--gold);
+  cursor: pointer;
+  padding: 10px 0;
+}
+.eloHelp p {
+  margin-top: 8px;
+  font-size: 0.9rem;
+  color: var(--text-soft);
+}
 .eloPanel p,
 .eloSummary + .eloSummary {
   margin-top: 10px;
@@ -1611,15 +1621,13 @@ body[data-fx="off"] #tryGesture {
   display: block;
   font-size: 0.77rem;
 }
-.eloGames strong {
-  margin-left: auto;
+.eloGames > div > div:last-child {
+  text-align: right;
   white-space: nowrap;
 }
-.eloGames span {
-  min-width: 3ch;
-  text-align: right;
-  color: var(--gold);
-}
+.eloGames strong { font: 600 1.2rem Fredoka; }
+.eloGames .gain { color: var(--mint); }
+.eloGames .loss { color: #ffafac; }
 
 .guideHead, .guideList button {
   display: flex;

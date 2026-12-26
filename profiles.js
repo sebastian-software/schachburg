@@ -487,7 +487,7 @@ export function profiles({ modal, activate: start, apply, showRating }) {
       "Wer spielt?",
       `<div id="family"></div>
  <div class="profileActions"><button id="create" ${g.profiles.length >= maxProfiles ? "disabled" : ""}>${icon("Plus")} Neues Profil</button>${p.id ? '<button id="edit">Bearbeiten</button>' : ""}</div>
- <button class="quiet" id="profileRating">Meine Elo ansehen</button>
+ <button class="quiet" id="profileRating">Mein Elo-Verlauf</button>
  <button id="connection" class="quiet">${data.cloud ? "Familie verbunden · Verwalten" : "Familie verbinden"}</button>
  <small id="state"></small>`,
       () => {

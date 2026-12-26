@@ -2,7 +2,9 @@ const signed = (n) => (n > 0 ? "+" + n : String(n));
 const date = new Intl.DateTimeFormat("de-DE", {
   day: "2-digit",
   month: "2-digit",
-  year: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
 });
 const label = (score) =>
   score === 1 ? "Sieg" : score === 0 ? "Niederlage" : "Remis";
@@ -31,34 +33,51 @@ function graph(history) {
 }
 
 export function ratingDialog(modal, player, back) {
-  const history = player.eloHistory ?? [];
   modal(
-    "Deine Elo",
+    "Mein Elo-Verlauf",
     `<section class="eloPanel">
-    <div class="eloSummary"><b id="eloName"></b><strong id="eloValue"></strong></div>
-    ${history.length ? graph(history) : "<p>Hier wächst deine Kurve nach der ersten gewerteten Partie.</p>"}
+      <div class="eloSummary"><b id="eloName"></b><strong id="eloValue"></strong></div>
+      <div id="eloGraph"></div>
     </section>
-    <small>Die Schachburg-Elo schätzt deine Spielstärke. Du startest mit 1000 Punkten. Es zählen beendete Partien gegen den Computer ohne Zugtipp, Zuglupe oder Rücknahme.${player.id ? "" : " Als Gast bleibt dein Verlauf auf diesem Gerät."}</small>
-    ${history.length ? '<div class="eloGames" aria-label="Gewertete Partien"></div>' : ""}
+    <details class="eloHelp">
+      <summary>Wie zählen die Punkte?</summary>
+      <p>Du startest mit 1000 Elo. Je stärker dein Gegner ist, desto mehr bringt dir ein Sieg. Gegen schwächere Gegner kann auch ein Remis Punkte kosten.</p>
+      <p>Bei gleicher Stärke erwartet die Elo-Formel einen halben Punkt. Ein Sieg zählt einen ganzen. Schachburg multipliziert den Unterschied mit 32. So bekommst du 32 × (1 − 0,5) = 16 Elo.</p>
+      <p>Es zählen beendete Partien gegen den Computer ohne Trainingshilfen. In einer Spielpause bleibt deine Elo gleich.</p>
+      <p>${player.id ? "Spielst du mit demselben Familienprofil auf mehreren Geräten? Beim Abgleich können ältere Partien dazukommen. Die zuletzt gewertete Partie steht oben." : "Als Gast bleibt dein Verlauf in diesem Browser."}</p>
+    </details>
+    <div class="eloGames" aria-label="Gewertete Partien"></div>
     ${back ? '<button class="quiet" id="eloBack">Zurück</button>' : ""}`,
     () => {
-      document.querySelector("#eloName").textContent = player.name || "Gast";
-      document.querySelector("#eloValue").textContent = player.elo + " Elo";
-      const list = document.querySelector(".eloGames");
-      for (const [time, before, after, opponent, score] of [
-        ...history,
-      ].reverse()) {
-        const row = document.createElement("div");
-        row.innerHTML =
-          "<div><b></b><small></small></div><strong></strong><span></span>";
-        row.querySelector("b").textContent = label(score);
-        row.querySelector("small").textContent =
-          date.format(time * 1000) + " · Gegner " + opponent;
-        row.querySelector("strong").textContent = after + " Elo";
-        row.querySelector("span").textContent = signed(after - before);
-        list.append(row);
-      }
+      refreshRating(player);
       if (back) document.querySelector("#eloBack").onclick = back;
     },
   );
+}
+
+// A family sync can change the rating while the dialog is open.
+export function refreshRating(player) {
+  const history = player.eloHistory ?? [];
+  document.querySelector("#eloName").textContent = player.name || "Gast";
+  document.querySelector("#eloValue").textContent = player.elo + " Elo";
+  document.querySelector("#eloGraph").innerHTML = history.length
+    ? graph(history)
+    : "<p>Hier wächst deine Kurve nach der ersten gewerteten Partie.</p>";
+  const list = document.querySelector(".eloGames");
+  list.replaceChildren();
+  list.hidden = !history.length;
+  // Reverse the order of application, even if an offline game ended earlier.
+  for (const [time, before, after, opponent, score] of [...history].reverse()) {
+    const row = document.createElement("div");
+    row.innerHTML =
+      "<div><b></b><small></small></div><div><strong></strong><small></small></div>";
+    row.querySelector("b").textContent = label(score) + " · Gegner " + opponent;
+    row.querySelector("small").textContent = date.format(time * 1000) + " Uhr";
+    const delta = after - before;
+    const points = row.querySelector("strong");
+    points.textContent = signed(delta);
+    if (delta) points.className = delta > 0 ? "gain" : "loss";
+    points.nextElementSibling.textContent = before + " → " + after;
+    list.append(row);
+  }
 }
