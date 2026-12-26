@@ -65,7 +65,7 @@ export function gamePlan(game, last) {
   const side = game.turn(), rival = side === "w" ? "b" : "w";
   const pieces = game.board().flat().filter(p => p?.color === side);
   const king = pieces.find(p => p.type === "k").square;
-  const question = (key, text, squares, detail) => ({ key, text, squares, detail });
+  const question = (key, text, squares, detail, threatened) => ({ key, text, squares, detail, threatened });
   if (game.inCheck()) {
     const attackers = game.attackers(king, rival);
     return question("check", "Schach! Wie bringst du deinen König in Sicherheit?", attackers,
@@ -87,10 +87,10 @@ export function gamePlan(game, last) {
     const threat = names[game.get(from).type] + " auf " + from.toUpperCase() + " greift " + square.toUpperCase() + " an.";
     if (guarded)
       return question("escape", "Wer braucht gerade deine Hilfe?", [square, from],
-        threat + " Deine Figur ist gedeckt, aber sie ist mehr wert als der Angreifer.");
+        threat + " Deine Figur ist gedeckt, aber sie ist mehr wert als der Angreifer.", piece.type);
     return question(piece.type === "p" ? "guard" : "escape",
       names[piece.type] + " auf " + square + " steht allein. Kannst du die Figur retten oder decken?", [from],
-      threat + " Keine deiner Figuren deckt " + square.toUpperCase() + ".");
+      threat + " Keine deiner Figuren deckt " + square.toUpperCase() + ".", piece.type);
   }
   const moves = game.moves({verbose: true});
   if (last?.captured && moves.some(m => m.captured && m.to === last.to))

@@ -1124,6 +1124,33 @@ body:has(#coach.risk) .arrows g {
   background: var(--mint);
   border-color: #95ffe5;
 }
+#decision.paused button {
+  min-height: 48px;
+}
+#decision.paused svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 3;
+}
+#decision.paused #retryMove {
+  color: #40280b;
+  background: var(--gold);
+  border-color: #ffe6a4;
+}
+#decision.paused #pauseHint {
+  flex: 0 0 46px;
+  padding: 0;
+  color: var(--gold);
+}
+#decision.paused #confirmMove {
+  color: white;
+  background: var(--action);
+  border-color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #decision.paused #retryMove svg { animation: tryAgain .75s ease-in-out 2; }
+}
+@keyframes tryAgain { 50% { transform: rotate(-45deg); } }
 #options #matchDay {
   background: #136155 !important;
 }

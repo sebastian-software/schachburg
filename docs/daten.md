@@ -11,7 +11,7 @@
 | Spielergebnisse | Profil bzw. separater Gaststand | Für verbundene Profile die Schachburg-Elo, Siege, Niederlagen, Remis und die letzten 50 Wertungen mit Zeitpunkt, vorherigem und neuem Wert, Gegnerstärke und Ergebnis |
 | Lernfortschritt | Einstiegssterne im Profil. Lernreise, Wiederholungen, Themen der letzten fünf Computerpartien, gelöste Guide-Kapitel und Häkchen der drei Einsteigerkurse (`solvedPlans`) im lokalen Spiel | Nur die Sterne der fünf Einstiegsübungen |
 | Aktuelles Spiel | `schachburg.game.<Profil-ID>` oder `schachburg.game.guest` enthält unter anderem Partiekennung, Züge, Uhr, Ergebnis und Trainingskennzeichen. `schachburg.recorded` merkt sich die Kennungen der letzten 20 gewerteten Partien, damit zwei Fenster dieselbe Partie nicht doppelt werten. | Nur das Ergebnisereignis einer gewerteten Partie im verbundenen Profil. Die API erhält keine Zugfolge. |
-| Bedienung und Ton | Unter anderem Brettdrehung, Spielplan-Hilfe (`prefs.guidance`), zuletzt gewählter Gegner, Kommentar- und Musikeinstellungen im lokalen Spiel | Nur die oben genannten Profilfelder |
+| Bedienung und Ton | Unter anderem Brettdrehung, Spielplan-Hilfe (`prefs.guidance`), Zurufe mit oder ohne Stopp (`prefs.callouts`), zuletzt gewählter Gegner, Kommentar- und Musikeinstellungen im lokalen Spiel | Nur die oben genannten Profilfelder |
 | Verbindung | Serveradresse, Familientoken, Gerätekennung, Zähler und ausstehende Änderungen im Browser | Server ordnet den Zugang einer Familie zu und merkt sich den bestätigten Zähler je Gerätekennung. |
 | Programm und Medien | Cache Storage des Service Workers | Die Dateien kommen vom statischen Host. |
 

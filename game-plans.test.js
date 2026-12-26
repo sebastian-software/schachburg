@@ -5,6 +5,7 @@ import { Chess } from "chess.js";
 import { gamePlan, guidanceEnabled, plans, readPlans, stepKeys } from "./game-plans.js";
 import { attempt, exercises, positionFor } from "./plan-practice.js";
 import { planSpeech } from "./speech-plan.js";
+import { calloutsActive, dangerPause, promptFor } from "./callouts.js";
 
 const voice = JSON.parse(readFileSync("voice-index.json"));
 const lines = JSON.parse(readFileSync("hugo.json"));
@@ -21,10 +22,50 @@ function question(sequence) {
   assert.equal(board.fen(), position);
   if (cue) {
     recorded(cue.text);
+    recorded(promptFor(cue));
     assert.ok(plans[cue.key]);
   }
   return cue;
 }
+
+test("Short coaching is opt-in and limited to normal games against the computer", () => {
+  const prefs = { tutor: true, level: "easy" };
+  assert.equal(calloutsActive(prefs), false);
+  for (const callouts of ["short", "pause"]) {
+    assert.equal(calloutsActive({...prefs, callouts}), true);
+    for (const option of [{ tutor: false }, { level: "two" }, { matchGoal: 1100 }, { explore: true }])
+      assert.equal(calloutsActive({...prefs, callouts, ...option}), false);
+  }
+  assert.equal(promptFor(question("e4 e5 Qh5 Nf6")), "Pass auf deine Dame auf!");
+  assert.equal(promptFor(question("e4 d5 exd5")), "Kannst du sicher zurückschlagen?");
+  recorded("again");
+});
+
+function preview(moves, lan) {
+  const board = new Chess();
+  for (const move of moves.split(" ")) board.move(move);
+  const before = board.fen();
+  const plan = dangerPause(board, lan);
+  assert.equal(board.fen(), before);
+  if (plan) {
+    assert.equal(plan.board.fen(), board.move(lan).after);
+    recorded(plan.text);
+    assert.ok(plan.board.move(plan.arrows[0]));
+  }
+  return plan;
+}
+
+test("Pauses show a single legal reply before a loss or mate, for either side", () => {
+  assert.deepEqual(preview("f3 e5", "g2g4").arrows, ["d8h4"]);
+  assert.deepEqual(preview("e4 e5", "f1a6").arrows, ["b8a6"]);
+  assert.deepEqual(preview("e4 e5 Qh5 Nf6", "b1c3").arrows, ["f6h5"]);
+  assert.deepEqual(preview("e4 e5 Nf3", "f8a3").arrows, ["b2a3"]);
+  assert.equal(preview("e4 e5", "g1f3"), undefined);
+  assert.equal(preview("e4 e5 Nf3 Nc6 Bb5 a6", "b5c6"), undefined);
+  assert.equal(preview("e4 d5", "b1c3"), undefined);
+  assert.equal(preview("f3 e5 g4", "d8h4"), undefined);
+  assert.equal(preview("e4 e5 Qh5 Nf6 Nc3 Ng8 Nb5 Nf6 Nc3 Ng8 Nb5 Nf6", "b5c3"), undefined);
+});
 
 test("Regular computer games use the player's rating and respect overrides and other modes", () => {
   const prefs = { tutor: true, level: "1450" };

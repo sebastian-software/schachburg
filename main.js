@@ -14,6 +14,7 @@ import { explainSquares } from "./coaching.js";
 import { junior } from "./junior.js";
 import { lines, narrator } from "./narrator.js";
 import { courses as starterCourses, plans, stepKeys, readPlans, guidanceEnabled, gamePlan } from "./game-plans.js";
+import { calloutsActive, dangerPause, promptFor } from "./callouts.js";
 import { bindOffline } from "./offline.js";
 import { gameAudio } from "./soundtrack.js";
 import { identifyOpening } from "./openings.js";
@@ -71,7 +72,7 @@ document.querySelectorAll("button[data-icon],h2[data-icon]").forEach((el) => {
   );
   delete el.dataset.icon;
 });
-$("#lesson .readMore").innerHTML = icon("ChevronRight");
+$("#pauseHint").innerHTML = icon("Lightbulb");
 $("#night").innerHTML =
   landscape() +
   jungle() + dreamSky() +
@@ -281,12 +282,14 @@ function planMenu() {
         course.title + " · " + done + "/" + course.steps.length, course.steps.map(key => plans[key].title).join(" · "));
     }).join("")}
     <small>Jeder Kurs startet bei deiner nächsten offenen Aufgabe. Für ein Häkchen löse sie ohne Hinweis. Deine Partie wartet auf dich.</small>
-    ${guidanceChoice()}`, () => {
+    ${guidanceChoice()}
+    ${speechOptions("speechMode", prefs.tutor)}`, () => {
     $("#backToLearning").onclick = learnMenu;
     starterCourses.forEach(({steps}, i) => {
       $("#course" + i).onclick = () => openSchool(false, steps.find(k => !solvedPlans.includes(k)) ?? steps[0], "plans");
     });
     bindGuidance();
+    bindSpeech();
   });
 }
 function learnMenu() {
@@ -341,7 +344,7 @@ const audio = gameAudio(musicStatus),
   tone = audio.tone;
 const game = new Chess();
 let clock, ticker, deferredReply;
-let practiceRecord, solvedPlans, currentQuestion;
+let practiceRecord, solvedPlans, currentQuestion, spokenQuestion, lastCall;
 let stateKey, gameId, prefs, training, result, guestRating, recent, reviewed, logged, learned, journey, lastRead;
 const matchVoice = matchSpeech(voice);
 const playedComments = new Map();
@@ -372,13 +375,14 @@ const resetPause = thinkingPause(
 for (const event of ["pointerdown", "pointerup", "keydown", "visibilitychange"])
   document.addEventListener(event, () => resetPause());
 dialog.addEventListener("close", () => resetPause());
+for (const modal of [dialog, $("#welcome")]) modal.addEventListener("close", announceShort);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) matchVoice.cancel();
 });
 function readCoach(text, force = false, requested = false) {
   if (
     !prefs.sound ||
-    !(prefs.narrate || ((force || requested) && prefs.commentate)) ||
+    !(prefs.narrate || ((force || requested) && (prefs.commentate || calloutsActive(prefs)))) ||
     !text ||
     (!force && text === lastRead)
   )
@@ -386,6 +390,32 @@ function readCoach(text, force = false, requested = false) {
   matchVoice.cancel();
   lastRead = text;
   voice.play(null, text);
+}
+function warnAndOfferRetry(pending) {
+  voice.play(null, pending.text, ok => {
+    if (!ok || pending.invited) return;
+    // Let the child look at the arrow first. Only offer help while the
+    // very same choice is still on screen and the warning has finished.
+    setTimeout(() => {
+      if (plan !== pending || pending.invited || study || !prefs.sound || voice.busy ||
+          dialog.open || $("#welcome").open || document.hidden) return;
+      pending.invited = true;
+      voice.play("again");
+    }, 1400);
+  });
+}
+function announceShort() {
+  if (!calloutsActive(prefs) || !prefs.sound || study || !player() || thinking || (warning && !plan) ||
+      selected || tip || drag || end() || document.hidden || dialog.open || $("#welcome").open) return;
+  if (plan && !plan.pause) return;
+  // Drawing again (for instance after rotating the board) mustn't repeat a cue.
+  const position = view().fen();
+  if (lastCall === position) return;
+  lastCall = position;
+  if (plan) return warnAndOfferRetry(plan);
+  const cue = promptFor(spokenQuestion);
+  if (cue && (spokenQuestion.threatened || spokenQuestion.key === "check" || !voice.busy))
+    voice.play(null, cue);
 }
 function announceAdvice() {
   matchVoice.cancel();
@@ -395,6 +425,7 @@ function announceAdvice() {
     readCoach(text, false, true);
     return;
   }
+  if (calloutsActive(prefs)) return announceShort();
   if (!prefs.narrate || selected || (!game.history().length && !plan) || end())
     return;
   // Tactical explanations remain available on demand, even during blitz.
@@ -459,7 +490,7 @@ const nextLevel = (mode) => target(mode, baseline());
 function restore() {
   voice.stop();
   matchVoice.reset();
-  lastRead = null;
+  lastCall = lastRead = null;
   stateKey = gameKey();
   const saved = localGame();
   // Two windows showing this game share its id, so only one of them records the result.
@@ -551,6 +582,7 @@ const snapshot = () => ({
     guidance: prefs.guidance,
     timeControl: prefs.timeControl,
     kidsVoice: prefs.kidsVoice,
+    callouts: prefs.callouts,
     narrate: prefs.narrate,
     commentate: prefs.commentate,
     nativeMusic: prefs.nativeMusic,
@@ -673,6 +705,7 @@ function coach(task) {
   if (!player())
     return "Wir haben kurz Zeit. Wer passt auf deine Figuren auf?";
   if (task) return task.text;
+  if (spokenQuestion) return promptFor(spokenQuestion);
   if (game.inCheck()) return "Schach! Wie bringst du deinen König in Sicherheit?";
   if (selected)
     return (
@@ -858,8 +891,13 @@ function draw() {
     legal = selected ? game.moves({ square: selected, verbose: true }) : [];
   const ready = !study && !plan && !selected && !tip && !thinking && !warning && player() && !end();
   currentQuestion = ready && guidanceEnabled(prefs, baseline()) ? gamePlan(game, last) : null;
+  spokenQuestion = ready && prefs.sound && calloutsActive(prefs) ? currentQuestion ?? gamePlan(game, last) : null;
   const task = currentQuestion || (ready && exploring() ? mission(game) : null);
-  $("#lesson").classList.toggle("guided", !!currentQuestion);
+  const replay = prefs.sound && (plan?.pause || (spokenQuestion && !currentQuestion));
+  $("#lesson").classList.toggle("guided", !!currentQuestion || !!replay);
+  const more = $("#lesson .readMore");
+  more.setAttribute("aria-label", replay ? "Hugo noch mal hören" : "Hugos Erklärung öffnen");
+  more.innerHTML = icon(replay ? "Volume2" : "ChevronRight");
   const focus = task?.squares || [];
   const squares = boardSquares();
   // Update the 64 squares in place, so keyboard focus survives every move.
@@ -921,11 +959,18 @@ function draw() {
   $("#explore").setAttribute("aria-pressed", exploring());
   $("#explore").hidden = !!goalTraining();
   $("#decision").hidden = !plan;
+  $("#decision").classList.toggle("paused", !!plan?.pause);
+  $("#pauseHint").hidden = !plan?.pause;
   $("#compareMove").hidden = !plan?.alternative;
   $("#compareMove").textContent = plan?.showBetter ? "Dein Zug" : "Besser?";
   $("#confirmMove").hidden = !!(plan?.cancel || plan?.showBetter);
-  $("#confirmMove").textContent = plan?.goal ? "Trotzdem" : "Zug spielen";
-  $("#retryMove").textContent = plan?.cancel ? "Abbrechen" : plan?.goal ? "Neu überlegen" : "Ändern";
+  if (plan?.pause) {
+    $("#retryMove").innerHTML = icon("RotateCcw") + "Nochmal";
+    $("#confirmMove").innerHTML = icon("ArrowRight") + "Weiter";
+  } else {
+    $("#confirmMove").textContent = plan?.goal ? "Trotzdem" : "Zug spielen";
+    $("#retryMove").textContent = plan?.cancel ? "Abbrechen" : plan?.goal ? "Neu überlegen" : "Ändern";
+  }
   $("#assist").hidden = !!plan;
   $("#coach").classList.toggle("risk", !!shownPlan()?.danger);
   $("#coach").classList.toggle("goal", !!goalTraining());
@@ -939,6 +984,8 @@ function draw() {
   $("#training").hidden = !!end() || !(exploring() || (training && !friend()));
   $("#training").textContent = goalTraining()
     ? "Ziel " + prefs.matchGoal + (plan?.showBetter ? " · Hugos Idee" : plan?.danger ? " · Schau noch mal!" : " · ohne Elo")
+    : plan?.pause
+    ? "Stopp · ohne Elo"
     : plan
     ? "Vorschau · Noch nicht gezogen"
     : exploring()
@@ -985,6 +1032,7 @@ function paintStanding() {
   if (shared) return display(name ? colors[side] : "Zu zweit", "Ihr spielt ohne Wertung am selben Gerät.");
   if (plan?.goal) return display(plan.cancel ? "Prüfe …" : plan.showBetter ? "Hugos Idee" : "Probezug",
     "Hugo vergleicht deinen Zug mit einer Alternative. Je höher das Ziel, desto genauer schaut er hin. Das ist keine Elo-Messung.");
+  if (plan?.pause) return display("Stopp!", "Der rote Pfeil zeigt, was der Gegner spielen könnte. Der runde Pfeil nimmt deinen Versuch zurück. Diese Partie bleibt ohne Elo.");
   if (plan) return display("Zuglupe", "Das ist ein Probezug. Deine Elo bleibt gleich.");
   if (!player()) return display("Denkt nach …", "Nach dem Computerzug wird die Stellung neu bewertet.");
   if (!game.history().length) return display("Gleichauf", "Beide Seiten beginnen mit denselben Figuren.");
@@ -1100,7 +1148,13 @@ function play(lan) {
   if (clock && !clock.press(game.turn())) return flagFall();
   const m = game.move(lan);
   if (!friend()) observeMove(practiceRecord, game, m, prefs.human);
-  if (prefs.sound && prefs.commentate) {
+  if (prefs.sound && calloutsActive(prefs)) {
+    if (m.color === prefs.human) voice.stop();
+    const kind = reaction(game, m, prefs);
+    // A confirmed move has already been discussed. Don't warn a second time.
+    const warned = prefs.callouts === "pause" && ["danger", "q", "r", "b", "n"].includes(kind);
+    if (kind && !warned && kind !== "drop") voice.play(null, comments[kind][0]);
+  } else if (prefs.sound && prefs.commentate) {
     const kind =
       prefs.tutor && prefs.narrate
         ? reaction(game, m, prefs)
@@ -1312,7 +1366,7 @@ function clear() {
   deferredReply = null;
   voice.stop();
   matchVoice.cancel();
-  lastRead = null;
+  lastCall = lastRead = null;
   plan?.cancel?.();
   plan = null;
   resetEffects();
@@ -1348,6 +1402,14 @@ function submit(lan) {
     selected = tip = null;
     render();
     tone(plan.danger);
+  } else if (calloutsActive(prefs) && prefs.callouts === "pause") {
+    const caution = dangerPause(game, lan);
+    if (!caution) return play(lan);
+    selected = tip = null;
+    lastCall = null;
+    training = true;
+    plan = caution;
+    render();
   } else play(lan);
 }
 $("#explore").onclick = () => {
@@ -1361,9 +1423,20 @@ $("#compareMove").onclick = () => {
   render();
 };
 $("#retryMove").onclick = () => {
+  if (plan?.pause) {
+    lastCall = game.fen();
+    voice.stop();
+    if (prefs.sound && !plan.invited) voice.play("again");
+  }
   plan?.cancel?.();
   plan = null;
   render();
+};
+$("#pauseHint").onclick = () => {
+  if (!plan?.pause) return;
+  voice.stop();
+  plan = null;
+  showHint();
 };
 $("#confirmMove").onclick = () => {
   if (!plan || plan.cancel || plan.showBetter) return;
@@ -1532,6 +1605,7 @@ $("#sound").onclick = () => {
   if (!prefs.sound) {
     matchVoice.cancel();
     voice.stop();
+    lastCall = null;
   }
   render();
   tone();
@@ -1550,8 +1624,7 @@ function showHint() {
   lastRead = null;
   thinking = true;
   warning = "";
-  paintStanding();
-  draw();
+  paint();
   search(game, null, (lan) => {
     thinking = false;
     training = true;
@@ -1642,7 +1715,10 @@ $("main").addEventListener("click", (event) => {
   if (!event.target.closest(".readMore")) return;
   if (study?.explain) return study.explain();
   const message = study ? $(".speech p") : $("#advice");
-  readCoach(message.textContent, true);
+  if (!study && prefs.sound && (plan?.pause || spokenQuestion)) {
+    voice.play(null, plan?.text ?? promptFor(spokenQuestion));
+    if (!currentQuestion) return;
+  } else readCoach(message.textContent, true);
   if (!study && currentQuestion) {
     const { key, detail } = currentQuestion;
     const idea = plans[key];
@@ -1709,6 +1785,8 @@ function speechOptions(id, tutor) {
     Object.assign(options, {
       tips: "Tipps vorlesen",
       both: "Tipps und Kommentare",
+      short: "Kurze Zurufe",
+      pause: "Zurufe mit Stopp",
     });
   const mode =
     prefs.narrate && tutor
@@ -1718,13 +1796,39 @@ function speechOptions(id, tutor) {
       : prefs.commentate
         ? "highlights"
         : "off";
-  return select(id, "Hugos Stimme", options, mode);
+  return select(id, "Hugos Stimme", options, (tutor && prefs.callouts) || mode) +
+    `<small id="${id}Info" aria-live="polite"></small>`;
+}
+function speechInfo(id, available) {
+  const mode = $("#" + id).value;
+  const info = $("#" + id + "Info");
+  let text = "";
+  if (mode === "highlights") text = "Hugo meldet besondere Momente wie eine Springergabel oder Matt.";
+  if (mode === "short" || mode === "pause") {
+    text = !available ? "Zurufe gibt es bei „Mit Hugo“ gegen den Computer ohne Zuglupe oder Zieltraining."
+      : mode === "pause" ? "Hugo warnt sofort und hält bei drohendem Matt oder Figurenverlust an. Ab dem ersten Stopp spielst du ohne Elo."
+      : "Hugo warnt und lobt dich mit kurzen Sätzen. Die Partie läuft weiter.";
+    if (!prefs.sound) text += " Für Hugos Stimme schalte den Ton an.";
+  }
+  info.textContent = text;
+  info.hidden = !text;
+}
+function bindSpeech() {
+  const update = () => speechInfo("speechMode", !friend() && !goalTraining() && !exploring());
+  $("#speechMode").onchange = (e) => {
+    setSpeech(e.target.value);
+    update();
+    render();
+  };
+  update();
 }
 function setSpeech(mode) {
   prefs.commentate = mode === "highlights" || mode === "both";
   prefs.narrate = mode === "tips" || mode === "both";
+  prefs.callouts = mode === "short" || mode === "pause" ? mode : undefined;
+  if (plan?.pause && mode !== "pause") plan = null;
   voice.stop();
-  lastRead = null;
+  lastCall = lastRead = null;
   matchVoice.cancel();
 }
 function pairChoices(selected) {
@@ -1817,14 +1921,19 @@ function setup() {
         $("#goalOptions").hidden = !available;
         const goal = available && $("#goalTraining").checked;
         $("#guided").hidden = !$("#learn").checked || goal;
+        const calls = mode.value !== "two" && !goal && $("#learn").checked && !$("#guide").checked;
+        speechInfo("matchCommentary", calls);
         $("#extras summary").textContent = goal || !$("#learn").checked ? "Hugos Stimme"
-          : $("#guide").checked ? "Hugos Stimme · Zuglupe an · ohne Elo" : "Hugos Stimme und Zuglupe";
+          : $("#guide").checked ? "Hugos Stimme · Zuglupe an · ohne Elo"
+          : calls && $("#matchCommentary").value === "pause" ? "Hugos Stimme · ab Stopp ohne Elo"
+          : "Hugos Stimme und Zuglupe";
       }
       $("#gameType").onchange = () => {
         const tutor = $("#learn").checked;
         const old = $("#matchCommentary");
         if (old) modes.set(!tutor, old.value);
         $("#speechOptions").innerHTML = speechOptions("matchCommentary", tutor);
+        $("#matchCommentary").onchange = updateExtras;
         if (modes.has(tutor)) $("#matchCommentary").value = modes.get(tutor);
         else if (old && ["off", "highlights"].includes(old.value))
           $("#matchCommentary").value = old.value;
@@ -2022,7 +2131,6 @@ $("#gear").onclick = () =>
       `<section class="mixer">
         <label><input id="volume" type="checkbox" ${prefs.sound ? "checked" : ""}> Ton an</label>
         ${speechOptions("speechMode", prefs.tutor)}
-        <small>„Nur Highlights“ meldet besondere Momente wie eine Springergabel oder Matt. Normale Züge bleiben still.</small>
         <fieldset id="tracks" ${prefs.sound ? "" : "disabled"}>
         <label><input id="nativeMusic" type="checkbox" ${prefs.nativeMusic ? "checked" : ""}> Musik über Geräteplayer</label>
         <label id="musicRange">Retro-Musik <output for="music"></output><input id="music" type="range" min="0" max="100" step="5" value="${prefs.music}"></label>
@@ -2051,13 +2159,11 @@ $("#gear").onclick = () =>
       };
       $("#manage").onclick = family.menu;
       bindGuidance();
-      $("#speechMode").onchange = (e) => {
-        setSpeech(e.target.value);
-        save();
-      };
+      bindSpeech();
       $("#volume").onchange = () => {
         $("#sound").click();
         $("#tracks").disabled = !prefs.sound;
+        speechInfo("speechMode", !friend() && !goalTraining() && !exploring());
       };
       for (const name of ["music", "scene"]) {
         const slider = $("#" + name);
@@ -2125,7 +2231,7 @@ const family = profiles({
     picker?.refresh();
     pairChoices($("#partner")?.value);
     Object.assign(prefs, profilePrefs(), { tutor: !clock });
-    if (!exploring() && !plan?.goal) plan = null;
+    if (!exploring() && !plan?.goal && !(plan?.pause && calloutsActive(prefs))) plan = null;
     if (!study && !drag) paint();
   },
 });
