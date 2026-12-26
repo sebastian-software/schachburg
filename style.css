@@ -1124,6 +1124,33 @@ body:has(#coach.risk) .arrows g {
   background: var(--mint);
   border-color: #95ffe5;
 }
+#decision.paused button {
+  min-height: 48px;
+}
+#decision.paused svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 3;
+}
+#decision.paused #retryMove {
+  color: #40280b;
+  background: var(--gold);
+  border-color: #ffe6a4;
+}
+#decision.paused #pauseHint {
+  flex: 0 0 46px;
+  padding: 0;
+  color: var(--gold);
+}
+#decision.paused #confirmMove {
+  color: white;
+  background: var(--action);
+  border-color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #decision.paused #retryMove svg { animation: tryAgain .75s ease-in-out 2; }
+}
+@keyframes tryAgain { 50% { transform: rotate(-45deg); } }
 #options #matchDay {
   background: #136155 !important;
 }
@@ -1894,7 +1921,34 @@ dialog:has(#gameSetup) #title { grid-area: 1 / 1; }
   gap: 10px;
 }
 .learnPath > svg:first-child { width: 30px; height: 30px; color: var(--gold); }
-#quickPractice > svg:first-child { color: var(--mint); }
+#quickPractice > svg:first-child, #planStart > svg:first-child { color: var(--mint); }
+dialog:has(#planCourses) { width: min(94%, 460px); }
+.guidanceChoice {
+  border-radius: 14px;
+  padding: 12px;
+  background: var(--deep);
+}
+.guidanceChoice label { font-weight: 900; color: var(--gold); }
+.guidanceChoice small { display: block; margin-top: 8px; line-height: 1.4; color: var(--text-soft); }
+.planLesson strong { color: var(--mint); white-space: nowrap; }
+.planLesson .speech p { flex: 1; }
+#study .planLesson.solved #clue { background: var(--action); color: white; border-color: var(--rim); }
+#study .planLesson.solved #nextPlan { background: var(--gold); color: #40280b; }
+@media (min-width: 801px) and (min-height: 541px), (min-width: 1025px) {
+  #lesson.guided { position: relative; }
+  #lesson.guided p { padding-right: 27px; }
+  #lesson.guided .readMore {
+    display: flex;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    background: none;
+    box-shadow: none;
+    justify-content: flex-end;
+    color: var(--bubble-ink);
+    padding-right: 2px;
+  }
+}
 .learnPath > svg:last-child { width: 18px; }
 .learnPath strong { font: 600 1.18rem Fredoka; }
 .learnPath small { display: block; margin-top: 4px; font: 700 .94rem/1.35 Nunito; }

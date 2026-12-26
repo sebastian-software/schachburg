@@ -69,7 +69,7 @@ export function pressure(board, side) {
 
 // A knight for a rook still wins material. Check every legal reply, including
 // a capture elsewhere or a promotion, before calling something a free piece.
-function gainAfterReply(board, move) {
+export function gainAfterReply(board, move) {
   const taken = value[move.captured] ?? 0;
   if (taken < 3) return 0;
   const replies = board.moves({ verbose: true });

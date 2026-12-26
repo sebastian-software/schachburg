@@ -7,11 +7,46 @@ Diese Anleitung beschreibt die Schachburg aus Sicht von Familien: Lernreise, Sch
 Über den Doktorhut **Lernen** entscheidest du, was du üben willst.
 
 - **Erste Schritte** startet Hugos Lernreise mit Bild und Ton. Dafür brauchst du noch nicht lesen zu können.
+- **Mit Plan spielen** bietet drei kurze Einsteigerkurse. Hier kannst du auch einstellen, wann Hugo dich in deinen Partien unterstützt.
 - **Zugrätsel lösen** bringt dich direkt zu fünf kurzen Aufgaben mit Sternen.
 - **Mattaufgaben** gibt dir eine zufällige Stellung mit Weiß oder Schwarz. Wähle Matt in 1, 2 oder 3 eigenen Zügen.
 - **Stellungstraining** startet mitten in einer Partie. Wähle dein Ziel und versuche es mit Weiß oder Schwarz.
 - **Thema auswählen** öffnet die Kapitel zu Grundlagen, Eröffnungen, Taktik und Strategie. Hier findest du auch Hugos Empfehlung.
 - **Partie besprechen** erscheint nach einer beendeten Partie mit mindestens zwei Halbzügen.
+
+## Mit Plan spielen
+
+Probier vor jedem Zug drei Fragen aus. **Was droht mir? Was kann ich selbst angreifen? Welche Figur kann noch mitspielen?** Unter **Lernen → Mit Plan spielen** übst du das in drei Kursen mit je drei Aufgaben.
+
+| Kurs | Was du am Brett ausprobierst |
+| --- | --- |
+| **Gut starten** | Besetze die Mitte, hol eine Figur heraus und bring deinen König mit der Rochade in Sicherheit. |
+| **Gefahr erkennen** | Rette eine bedrohte Dame, decke deinen Läufer und wehre ein Schach ab. |
+| **Chancen nutzen** | Schlage ohne direkten Rückschlag, greife zwei Ziele mit einem Springer an und finde ein Matt in einem Zug. |
+
+Ein Kurs öffnet deine erste ungelöste Aufgabe. Oben in der Auswahl kannst du jederzeit wechseln. **Hinweis** markiert eine Figur, **Zug zeigen** zeigt eine Möglichkeit mit einem Pfeil. Verschiedene Züge können zum Ziel führen. Probier beim sicheren Schlagen beide Bauern aus. Warum kann der Turm nur bei einem zurückschlagen?
+
+Für ein Häkchen löse die Aufgabe ohne Hinweis. Über **Nochmal** kannst du sie gleich wiederholen. **Stimme** schaltet die Ansagen wie in „Erste Schritte“ ein oder aus. **Warum?** erklärt die Idee zum Nachlesen. Mit **Zur Partie** kommst du zur vorherigen Stellung zurück. Während du übst, pausiert auch eine laufende Schachuhr.
+
+### Spielplan-Hilfe in der Partie
+
+In einer Computerpartie **Mit Hugo** markiert Hugo zwischendurch wichtige Felder und stellt eine kurze Frage. Greift etwa ein Springer deine ungeschützte Dame an, siehst du beide Figuren. Tipp auf die Sprechblase, um den Angriff zu verstehen. Mit **Selbst probieren** geht es in der Partie weiter. **An einem Beispiel üben** öffnet eine passende Übung auf einem eigenen Brett.
+
+Unter **Einstellungen → Spielplan-Hilfe** oder direkt bei den drei Kursen wählst du **Auto**, **Immer** oder **Aus**. Bei **Auto** hilft Hugo unter 1000 eigener Schachburg-Elo. Die Stärke des Computers spielt dafür keine Rolle. Mit **Immer** kannst du die Hilfe auch mit einem neuen Profil bei 1000 Elo nutzen. **Aus** lässt die bisherigen Hinweise von Hugo unverändert. Bei Schachuhr, zu zweit, im Zieltraining und mit aktiver Zuglupe hält sich die Spielplan-Hilfe zurück.
+
+Diese Fragen und Übungen ändern die Wertung deiner Partie nicht. Für einen konkreten Zugvorschlag gibt es weiterhin **Tipp zeigen**. Damit wechselst du nach Bestätigung ins Training ohne Elo. Die Spielplan-Hilfe erkennt einfache Muster und kann längere Kombinationen übersehen. Einstellung und Häkchen bleiben auf diesem Gerät im jeweiligen Profil.
+
+### Spielen, wenn du erst lesen lernst
+
+Schalte unter dem Zahnrad **Ton an** ein. Wähle bei **Hugos Stimme** die **Zurufe mit Stopp**. Das geht auch unter **Lernen → Mit Plan spielen** oder beim Start einer neuen Partie. Die Zurufe funktionieren in einer Computerpartie **Mit Hugo** ohne Zuglupe oder Zieltraining, unabhängig von deiner Elo und den Feldmarkierungen.
+
+Wenn dein Zug ein Matt in einem Zug zulässt, ruft Hugo „Vorsicht, da droht Matt!“. Er warnt auch, wenn der Gegner gleich einen Springer, Läufer, Turm oder die Dame gewinnen könnte. Der Computer wartet. Der rote Pfeil zeigt, was passieren könnte. Tipp auf Hugos Sprechblase, um die Warnung noch einmal zu hören. Wenn du noch überlegst, lädt Hugo dich zu einem neuen Versuch ein.
+
+- Der **runde Pfeil** nimmt deinen Versuch zurück. Probier einen anderen Zug.
+- Die **Glühbirne** nimmt ihn zurück und zeigt dir einen Tipp.
+- Mit dem **Pfeil nach rechts** spielst du deinen Zug. Dann antwortet der Computer.
+
+Weil Hugo einen möglichen Gegenzug zeigt, bleibt die Partie ab dem ersten Stopp ohne Elo. Das gilt auch, wenn du **Weiter** wählst. Hugo prüft kurze Schlagfolgen. Er hält bei einem einfachen gleichwertigen Tausch oder einem verlorenen Bauern nicht an und kann längere Kombinationen übersehen. Wenn du nur den Ton ausschaltest, bleiben die Stopps sichtbar.
 
 ## Hugos persönliche Kurstipps
 
@@ -56,6 +91,8 @@ Die Lernreise spricht bei eingeschaltetem Ton. Der Lautsprecher neben den Sterne
 - **Nur Highlights** kommentiert besondere Ereignisse auf beiden Seiten, etwa Doppelschach, Springergabeln gegen König und Dame, Umwandlungen und Matt. Normale Züge und Denkpausen bleiben still. Diesen Modus gibt es auch mit Schachuhr.
 - **Tipps vorlesen** wartet in der Partie 2,5 Sekunden. Beim schnellen Weiterspielen verfallen überholte Tipps. Das Antippen einer Figur löst keine Ansage aus. Über „Tipp zeigen“ kannst du direkt einen Vorschlag abrufen.
 - **Tipps und Kommentare** ergänzt kurze Reaktionen und nach 45 Sekunden ohne Eingabe einmal pro Zug einen Denkanstoß.
+- **Kurze Zurufe** lässt Hugo sofort warnen, loben oder fragen, etwa „Pass auf deine Dame auf!“ oder „Wie kommst du in die Mitte?“. Die Partie läuft weiter. Die Zurufe allein ändern die Wertung nicht.
+- **Zurufe mit Stopp** lässt dir außerdem bei unmittelbarer Gefahr Zeit für einen zweiten Versuch. [So funktionieren die Pfeile und die Glühbirne](#spielen-wenn-du-erst-lesen-lernst).
 - **Aus** schaltet die Ansagen in der Partie ab. Der Lautsprecher in der Lernreise bleibt separat einstellbar.
 
 ### Hugo erklärt
@@ -124,7 +161,7 @@ Tippe auf die Anzeige, um den **Spielstand** zu öffnen. Vor dem Ende einer gewe
 
 Für eine Spielpause werden keine Punkte abgezogen. Als Gast bleibt dein Verlauf im jeweiligen Browser. Wenn du auf mehreren Geräten mit demselben Familienprofil spielst, können offline gespielte Partien beim Abgleich dazukommen und den Punktestand verändern. Die zuletzt gewertete Partie steht oben, auch wenn sie früher gespielt wurde.
 
-Die persönliche Elo startet bei 1000 und verwendet einen K-Faktor von 32. Für die klassischen Gegner nehmen wir 600 und 1000 als interne Vergleichswerte an, für Stockfish den gewählten Richtwert. Die Formel multipliziert den Unterschied zwischen Ergebnis und erwartetem Ergebnis mit 32. Bei gleicher Stärke ist ein halber Punkt zu erwarten. Ein Sieg bringt dann 32 × (1 − 0,5) = 16 Elo-Punkte. Mit 1000 Elo gegen 1300 sind es gerundet 27. Die Schachburg-Elo ist eine Trainingsschätzung. Spiele zu zweit und Partien mit angefordertem Zugtipp, Zuglupe, Rücknahme oder Engine-Ausfall bleiben ungewertet. Allgemeine Hinweise von Hugo sind erlaubt. Nach einem gewerteten Ergebnis ist die Rücknahme gesperrt.
+Die persönliche Elo startet bei 1000 und verwendet einen K-Faktor von 32. Für die klassischen Gegner nehmen wir 600 und 1000 als interne Vergleichswerte an, für Stockfish den gewählten Richtwert. Die Formel multipliziert den Unterschied zwischen Ergebnis und erwartetem Ergebnis mit 32. Bei gleicher Stärke ist ein halber Punkt zu erwarten. Ein Sieg bringt dann 32 × (1 − 0,5) = 16 Elo-Punkte. Mit 1000 Elo gegen 1300 sind es gerundet 27. Die Schachburg-Elo ist eine Trainingsschätzung. Spiele zu zweit und Partien mit angefordertem Zugtipp, Zuglupe, Stopp von Hugo, Rücknahme oder Engine-Ausfall bleiben ungewertet. Allgemeine Hinweise von Hugo sind erlaubt. Nach einem gewerteten Ergebnis ist die Rücknahme gesperrt.
 
 ## Lokal spielen
 

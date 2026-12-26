@@ -67,6 +67,15 @@ for (const engine of [webkit, chromium]) {
     await p.waitForSelector("#clockBlack.running");
     assert.equal(await p.innerText("#clockWhite strong"), white);
     assert.equal(await p.innerText("#clockBlack strong"), black);
+    await click("#school");
+    await click("#planStart");
+    await click("#course0");
+    await p.waitForSelector("#nextPlan");
+    await step(60000);
+    await click("#leave");
+    await p.waitForSelector("#clockBlack.running");
+    assert.equal(await p.innerText("#clockBlack strong"), black);
+    assert.equal(await p.locator("#lesson.guided").count(), 0);
     if (mobile) {
       for (const [width, height] of [
         [320, 568],

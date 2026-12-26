@@ -119,6 +119,7 @@ Die fünf Aufnahmen der eigenen Komposition lassen sich mit Playwright, Chromium
 | Profile und Familienabgleich | [profiles.test.mjs](../profiles.test.mjs) mit beschädigten Daten, Startfehler, verschwundenem Profil, Serverfehlern und voller Familie |
 | Musik und Geräusche | [soundtrack.test.mjs](../soundtrack.test.mjs) für Regler, Jubel und Audiositzung, [player.test.mjs](../player.test.mjs) für den Geräteplayer |
 | Lernreise und Schule | [junior.test.mjs](../junior.test.mjs), [openings.test.mjs](../openings.test.mjs), [traps.test.mjs](../traps.test.mjs), [academy.test.mjs](../academy.test.mjs), [analysis.test.js](../analysis.test.js) für Übungsstellungen und das Mattbeispiel |
+| Spielplan-Hilfe und Einsteigerkurse | [game-plans.test.js](../game-plans.test.js) für Auslöser, Lösungen und Aufnahmen, [game-plans.test.mjs](../game-plans.test.mjs) für den Wechsel zwischen Partie und Übung |
 | Familienserver | `npm test --prefix backend`, [backend/family.test.mjs](../backend/family.test.mjs) mit zwei Browsern, [backend/edge.test.mjs](../backend/edge.test.mjs) nach `npm run build:edge` für das gebündelte Bunny-Skript |
 | Neue Engine-Dateien | Worker-Pfade, WASM und [mitgelieferte Quellen und Lizenzen](../README.md#drittanbieter) gemeinsam prüfen |
 
