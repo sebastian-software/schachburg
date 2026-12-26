@@ -93,7 +93,7 @@ import {
   trouble,
 } from "./profiles.js";
 import { target, strengthLabel } from "./strength.js";
-import { ratingDialog } from "./rating.js";
+import { ratingDialog, refreshRating } from "./rating.js";
 import { evaluatePosition, forecast, standing } from "./standing.js";
 import { updateRating } from "./backend/model.js";
 import { arrows } from "./arrows.js";
@@ -564,7 +564,6 @@ function finish() {
         : 1
       : 0.5;
   const opponent = opponentRating();
-  const before = baseline();
   const event = {
     kind: "result",
     score,
@@ -582,22 +581,23 @@ function finish() {
       "Partie beendet · Ergebnis in einem anderen Fenster gespeichert";
     return;
   }
-  // Another tab may switch players meanwhile: report the rating of the player who played.
+  // record() picks up other tabs' changes before applying this game. Read
+  // both values from the same entry so their points never count here.
   const named = !!current().id;
-  let after = before;
+  let entry;
   try {
-    if (named) after = record(event)?.elo ?? before;
-    else {
-      updateRating(guestRating, event);
-      after = guestRating.elo;
-    }
-  } catch {
+    if (!named) updateRating(guestRating, event);
+    const player = named ? record(event) : guestRating;
+    entry = player?.eloHistory.at(-1);
+  } catch {}
+  if (!entry) {
     result = "Partie beendet · Ergebnis nicht gespeichert";
     return;
   }
+  const [, before, after] = entry;
   const delta = after - before;
   result =
-    (named ? "Schachburg-Elo " : "Gast-Elo ") +
+    (named ? "Deine Elo bei Partieende " : "Gast-Elo ") +
     after +
     " (" +
     (delta > 0 ? "+" : "") +
@@ -1004,6 +1004,7 @@ function render() {
 // Showing state never stores it: idle tabs would overwrite newer progress from other tabs.
 function paint() {
   badge();
+  if (dialog.open && $("#eloValue")) refreshRating(playerRating());
   document.body.dataset.theme = prefs.theme;
   document.body.dataset.pieces = prefs.pieces;
   document.body.dataset.fx = prefs.effects ? "on" : "off";
@@ -1176,17 +1177,24 @@ function gameOverDialog() {
     "Partie beendet",
     '<p id="outcome">' +
       end() +
-      (result ? '</p><p id="outcomeElo">' + result : "") +
+      (result ? '</p><p id="outcomeElo">' : "") +
       "</p>" +
       (review
         ? '<button id="reviewGame" autofocus>Mit Hugo besprechen</button>'
         : "") +
       '<button id="again"' + (review ? "" : " autofocus") + ">Neue Partie</button>" +
+      (!friend() && !training ? '<button id="afterRating" class="quiet">Mein Elo-Verlauf</button>' : "") +
       (suggestion ? '<button id="afterPractice" class="quiet">Hugos Tipp · ' + suggestion.title + '</button>' : "") +
       (friend() ? "" : '<button id="afterGuide" class="quiet">Thema auswählen</button>'),
     () => {
       dialog.setAttribute("aria-describedby", result ? "outcome outcomeElo" : "outcome");
+      if (result) $("#outcomeElo").textContent = result;
       $("#again").onclick = () => picker.newGame();
+      if ($("#afterRating")) {
+        const id = gameId;
+        $("#afterRating").onclick = () =>
+          showRating(() => id === gameId ? gameOverDialog() : dialog.close());
+      }
       if (suggestion) $("#afterPractice").onclick = () => practiceCourse(suggestion.key);
       if ($("#afterGuide")) $("#afterGuide").onclick = () => openGuide();
       if ($("#reviewGame")) $("#reviewGame").onclick = () => openSchool(true);

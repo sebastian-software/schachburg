@@ -162,6 +162,35 @@ for (const engine of [webkit, chromium]) {
     assert.equal(await wins(one), 1);
     assert.match((await stored(one, adaGame)).result, /anderen Fenster/);
     await context.close();
+    // The latest family state can reach storage just before mate, ahead of
+    // the storage event. Only this win belongs in the result's points change.
+    context = await seeded({ [adaGame]: nearMate });
+    one = await page(context);
+    await one.evaluate((key) => {
+      const data = JSON.parse(localStorage.getItem(key));
+      Object.assign(data.local.profiles[0], {
+        elo: 984, losses: 1, eloHistory: [[1, 1000, 984, 1000, 0]],
+      });
+      localStorage.setItem(key, JSON.stringify(data));
+    }, family);
+    await mate();
+    const updated = (await stored(one, family)).local.profiles[0];
+    assert.deepEqual(updated.eloHistory.at(-1).slice(1), [984, 987, 600, 1]);
+    assert.match((await stored(one, adaGame)).result, /987 \(\+3\)/);
+    // Keep an open history in step with the profile when another tab saves.
+    await one.click("#afterRating");
+    two = await page(context);
+    await two.evaluate((key) => {
+      const data = JSON.parse(localStorage.getItem(key));
+      const profile = data.local.profiles[0];
+      profile.elo = 1003;
+      profile.wins++;
+      profile.eloHistory.push([2, 987, 1003, 987, 1]);
+      localStorage.setItem(key, JSON.stringify(data));
+    }, family);
+    await one.waitForSelector('#eloValue:text-is("1003 Elo")');
+    assert.match(await one.innerText(".eloGames > div:first-child"), /\+16.*987 → 1003/s);
+    await context.close();
     // A game from before ids gets one at once, so a second window shows it with the same id.
     context = await seeded({ [adaGame]: { moves: ["e4", "e5"], prefs: { tutor: true, level: "easy", mode: "relaxed", human: "w" } } });
     one = await page(context);
