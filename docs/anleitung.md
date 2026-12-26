@@ -60,7 +60,7 @@ Die Lernreise spricht bei eingeschaltetem Ton. Der Lautsprecher neben den Sterne
 
 ### Hugo erklärt
 
-In der Schule öffnet „Hugo erklärt“ die Strategie zur aktuellen Übung. Unter „Thema auswählen“ steht bei allen 89 Kapiteln „Anhören“. Bei eingeschaltetem Ton kannst du die Erklärung auch bei ausgeschalteten automatischen Ansagen hören. Mit „Tipps vorlesen“ spricht Hugo beim Öffnen einer Kapitelseite von selbst.
+In der Schule öffnet „Hugo erklärt“ die Strategie zur aktuellen Übung. Unter „Thema auswählen“ steht bei allen 90 Kapiteln „Anhören“. Bei eingeschaltetem Ton kannst du die Erklärung auch bei ausgeschalteten automatischen Ansagen hören. Mit „Tipps vorlesen“ spricht Hugo beim Öffnen einer Kapitelseite von selbst.
 
 Die App verwendet Ogg Opus für Hugos Stimme und die Musik im Geräteplayer. Auf dem iPhone ist dafür [Safari ab iOS 18.4](https://webkit.org/blog/16574/webkit-features-in-safari-18-4/) nötig. Die App speichert die Aufnahmen für den Offline-Betrieb, sobald sie einmal gespielt wurden oder unter dem Zahnrad geladen sind. Bei Platzmangel kann der Browser diese Daten wieder entfernen.
 
@@ -151,7 +151,7 @@ Unter **Neue Partie → Spielstil** lässt sich unabhängig von der Stufe wähle
 
 - **Normal** wählt die Züge ohne besondere Vorliebe für den Angriff.
 - **Angriff** bevorzugt bei ähnlich guten Zügen Schachgebote, Schlagzüge und Druck auf die Felder um den König.
-- **Wild** jagt auch wertvollere Figuren, spielt Gambits und riskiert Material für den Angriff. Nach 1. e4 e5 2. Sf3 kann Schwarz etwa 2. … f5 oder 2. … d5 spielen. Wer die Drohung abwehrt, kann selbst in Vorteil kommen.
+- **Wild** jagt auch wertvollere Figuren, spielt Gambits und riskiert Material für den Angriff. Nach 1. e4 e5 2. Sf3 kann Schwarz etwa 2. … f5 oder 2. … d5 spielen. Spielst du mit Schwarz Caro-Kann wie in der Übung zum Alien-Gambit, bietet dir der wilde Computer im sechsten Zug den Springer auf F7 an.
 
 Beide Angriffsstile nutzen ein sofortiges Matt. Bei der Auswahl der Computerzüge dürfen sie einen klaren Figurengewinn auch dann mitnehmen, wenn die gewählte Spielstärke den Zug sonst aussortiert hätte. Für die persönliche Wertung gelten die üblichen Regeln. Die eingestellte Elo ist ein Richtwert, die Spielstile sind nicht separat kalibriert.
 
@@ -163,7 +163,7 @@ Ab 1320 verwenden die Stufen UCI_LimitStrength und UCI_Elo mit 600 ms pro Zug. D
 
 ## Hugos Schachschule
 
-Unter **Lernen → Thema auswählen** findest du zehn Grundlagen, fünf Merkbilder, zwölf Eröffnungen, sechs Übungen zu Eröffnungsfallen, sechs Kapitel unter **Über 1000 Elo** und 50 Kapitel in der **Meisterakademie**. Alle Kapitel sind frei zugänglich. Oberhalb von 1000 eigener Schachburg-Elo empfiehlt Hugo bevorzugt noch offene Kombinationen und Endspiele. Spiele Weiß, zeige die schwarze Antwort mit „Weiter“ an und finde den zweiten weißen Zug. Nach einer Computerpartie kannst du die Themen auch direkt im Abschlussfenster öffnen. Hugo schlägt anhand der letzten fünf Computerpartien ein Thema vor. „Mit Hugo besprechen“ kann den Vorschlag mit Stockfish verfeinern. Die Empfehlungen sind Übungsideen, keine sicheren Fehlerdiagnosen. Für ein Häkchen alle Züge deiner Seite selbst spielen. Mit „Weiter“ zeigst du die Antwort der Gegenseite.
+Unter **Lernen → Thema auswählen** findest du zehn Grundlagen, fünf Merkbilder, dreizehn Eröffnungen, sechs Übungen zu Eröffnungsfallen, sechs Kapitel unter **Über 1000 Elo** und 50 Kapitel in der **Meisterakademie**. Alle Kapitel sind frei zugänglich. Oberhalb von 1000 eigener Schachburg-Elo empfiehlt Hugo bevorzugt noch offene Kombinationen und Endspiele. Spiele Weiß, zeige die schwarze Antwort mit „Weiter“ an und finde den zweiten weißen Zug. Nach einer Computerpartie kannst du die Themen auch direkt im Abschlussfenster öffnen. Hugo schlägt anhand der letzten fünf Computerpartien ein Thema vor. „Mit Hugo besprechen“ kann den Vorschlag mit Stockfish verfeinern. Die Empfehlungen sind Übungsideen, keine sicheren Fehlerdiagnosen. Für ein Häkchen alle Züge deiner Seite selbst spielen. Mit „Weiter“ zeigst du die Antwort der Gegenseite.
 
 In der **Meisterakademie** wählst du einen von fünf Bereichen mit je zehn Aufgaben. Die Elo-Angaben für Taktik, Strategie, Königsangriff, Endspiele und Meisterpläne sind grobe Orientierungshilfen. Ab 1500 Schachburg-Elo oder nach den sechs fortgeschrittenen Kapiteln öffnet Hugo bevorzugt die Akademie. In der Vorschau siehst du die Ausgangsstellung aus deiner Perspektive. Spiele die Züge deiner Farbe selbst und tippe dazwischen auf „Weiter“. Jede Variante zeigt einen konkreten Plan mit Beispielantworten. Andere Züge können ebenfalls gut sein. Die Erklärungen und Pfeile sind offline verfügbar.
 
@@ -171,7 +171,9 @@ In der **Meisterakademie** wählst du einen von fünf Bereichen mit je zehn Aufg
 
 **Merkbilder** zeigen, wie Figuren zusammenarbeiten. Baue den [Stierkopf mit kurzen oder langen Hörnern](https://ilearnchess.com/de/wiki/Er%C3%B6ffnung) oder die [Steinmauer](https://de.wikipedia.org/wiki/Stonewall-Angriff) mit Weiß auf. Beim [Igel](https://www.herderschach.de/Training/Online/index-tr048.html) und [Nilpferd](https://chessdays.com/openings/hippopotamus-defense/) übst du mit Schwarz. Die Vorschau zeigt nur die Figuren des Musters. Im Spiel können gegnerische Drohungen einen anderen Aufbau erfordern.
 
-**Eröffnungen** erklärt für Weiß die Italienische, Spanische und Schottische Partie, das Damengambit und das Londoner System. Gegen E4 übst du mit Schwarz Sizilianisch, Französisch und Caro-Kann. Beim Evans-Gambit jagst du den Läufer, beim Jerome-Gambit prüfst du ein doppeltes Figurenopfer. Das Egg-Gambit ist ein Experiment mit 1. e4 e5 2. g4. Im Elefantengambit konterst du mit Schwarz. Jede Übung zeigt eine mögliche Fortsetzung. Der Zugverlauf benennt diese zwölf Eröffnungen anhand der ersten Züge und zeigt die längste passende Variante an. Zugumstellungen erkennt er nicht. Alles läuft lokal ohne zusätzliches Partiearchiv.
+**Eröffnungen** erklärt für Weiß die Italienische, Spanische und Schottische Partie, das Damengambit und das Londoner System. Gegen E4 übst du mit Schwarz Sizilianisch, Französisch und Caro-Kann. Beim Evans-Gambit jagst du den Läufer, beim Jerome-Gambit prüfst du ein doppeltes Figurenopfer. Das Egg-Gambit ist ein Experiment mit 1. e4 e5 2. g4. Im Elefantengambit konterst du mit Schwarz. Jede Übung zeigt eine mögliche Fortsetzung. Der Zugverlauf benennt diese dreizehn Eröffnungen anhand der ersten Züge und zeigt die längste passende Variante an. Zugumstellungen erkennt er nicht. Alles läuft lokal ohne zusätzliches Partiearchiv.
+
+Das **Alien-Gambit** findest du unter **Eröffnungen**. Mit Weiß spielst du gegen Caro-Kann **1. e4 c6 2. d4 d5 3. Sc3 dxe4 4. Sxe4 Sf6 5. Sg5 h6 6. Sxf7**. Dein Springer greift Dame und Turm an. Nimmt der König den Springer, kann er nicht mehr rochieren. Nach **6. … Kxf7 7. Sf3 Lg4** kannst du mit **8. Se5+** König und Läufer gleichzeitig angreifen. Die Übung zeigt, wie du die Figur zurückgewinnst. Schwarz kann die Gabel mit **7. … e6** vermeiden. Das Opfer bleibt also riskant.
 
 Pro Profil bleiben dafür nur Themenkürzel und gelöste Kapitel auf diesem Gerät. Die aktuelle Partie bleibt bis zur nächsten Partie lokal verfügbar. Der Guide braucht keine Serververbindung.
 

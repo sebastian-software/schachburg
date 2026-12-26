@@ -161,7 +161,7 @@ import { identifyOpening, openings } from "./openings.js";
 test("Eröffnungen erst erkennen, wenn die Zugfolge eindeutig ist", () => {
   for (const chapter of openings) {
     const prefix = chapter.signature;
-    const parent = ["evans", "jerome"].includes(chapter.key) ? "italian" : undefined;
+    const parent = { evans: "italian", jerome: "italian", alien: "caro" }[chapter.key];
     assert.equal(identifyOpening(prefix.slice(0, -1))?.key, parent);
     assert.equal(identifyOpening(prefix), chapter);
     const position = new Chess(chapter.fen);
@@ -261,6 +261,34 @@ test("Angreifer nutzen Matt für beide Farben und reagieren auf Verteidigung", (
   game.undo();
   game.move("Nf6");
   assert.equal(forcingMove(game, "hunter"), undefined);
+});
+
+test("Alien-Gambit: Erst das Opfer benennt die Variante, danach folgt die Springergabel", () => {
+  const game = new Chess();
+  for (const reply of ["c6", "d5", "dxe4", "Nf6", "h6"]) {
+    game.move(forcingMove(game, "wild"));
+    game.move(reply);
+  }
+  assert.equal(identifyOpening(game.history()).key, "caro");
+  assert.equal(forcingMove(game, "attack"), undefined);
+  assert.equal(game.move(forcingMove(game, "wild")).san, "Nxf7");
+  const chapter = identifyOpening(game.history());
+  assert.equal(chapter.key, "alien");
+  assert.deepEqual(game.history(), chapter.signature);
+  assert.ok(["d8", "h8"].every(s => game.attackers(s, "w").includes("f7")));
+  game.move("Kxf7");
+  assert.deepEqual(game.getCastlingRights("b"), { k: false, q: false });
+  assert.equal(game.move(forcingMove(game, "wild")).san, "Nf3");
+  game.move("Bg4");
+  assert.equal(game.move(chapter.line[14]).san, "Ne5+");
+  assert.ok(["f7", "g4"].every(s => game.attackers(s, "w").includes("e5")));
+  for (const move of chapter.line.slice(15)) game.move(move);
+  assert.equal(game.history().at(-1), "Qxg4");
+
+  const other = new Chess();
+  for (const san of "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Ng5 e6".split(" ")) other.move(san);
+  assert.equal(forcingMove(other, "wild"), undefined);
+  assert.equal(identifyOpening(other.history()).key, "caro");
 });
 
 test("Wild variiert Gambits und riskiert Material für Schach, aber kein bekanntes Matt", () => {

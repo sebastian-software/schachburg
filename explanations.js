@@ -1,6 +1,9 @@
+const lureForFork = "Dein Springer hätte gern eine Gabel, aber der König steht noch falsch. Suche zuerst das Feld für die Gabel und gehe in Gedanken einen Sprung zurück. Wo müsste der König stehen, damit das klappt?";
+
 // The short rule and the spoken reasoning are separate so a child can replay
 // the plan without revealing a move or hearing the whole introduction again.
 export const explanations = {
+  alien: lureForFork,
   protect: "Stell dir vor, du lässt deinen Gegner noch einmal ziehen. Was würde er sich schnappen? Wenn du eine Figur rettest, schau auch auf das Feld, das sie verlässt. Vielleicht hat sie dort jemanden bewacht.",
   center: "Probier es mit einem Springer. In einer Ecke hat er gerade zwei Ziele, in der Mitte bis zu acht. Ein Bauer im Zentrum hilft deinen Figuren, solche guten Plätze zu erreichen.",
   castle: "Am Anfang steht der König genau dort, wo sich bald die Wege für Türme und Damen öffnen. Mit der Rochade bringst du ihn hinter Bauern und den Turm näher zur Mitte. Der Weg zum Turm muss frei sein. Dein König darf weder im Schach stehen noch über ein angegriffenes Feld ziehen oder dort landen.",
@@ -41,7 +44,7 @@ export const explanations = {
   legalDefense: "Eine geschenkte Dame ist verdächtig. Lass sie in Gedanken kurz stehen und suche die Schachgebote von Weiß. Wenn dein König in Gefahr ist, kann der Tausch einer kleinen Figur viel wertvoller sein.",
   legalAttack: "Dein Springer steht vor der Dame. Er darf trotzdem ziehen, denn dein König bleibt sicher. Rechne beide Antworten durch. Was passiert, wenn Schwarz die Dame nimmt, und was, wenn er lieber den Springer schlägt?",
   "academy-deflect": "Verfolge die beiden Wege der schwarzen Dame. Solange sie dort bleibt, kann sie auf beiden Seiten zurückschlagen. Mit einem Schach bestimmst du, welche Aufgabe sie zuerst erledigen muss. Prüfe danach, wie weit sie vom zweiten Ziel entfernt ist.",
-  "academy-attract": "Dein Springer hätte gern eine Gabel, aber der König steht noch falsch. Suche zuerst das Feld für die Gabel und gehe in Gedanken einen Sprung zurück. Wo müsste der König stehen, damit das klappt?",
+  "academy-attract": lureForFork,
   "academy-overload": "Ein Verteidiger kann auf zwei Figuren gleichzeitig aufpassen. Ob er auch beide retten kann, zeigt sich nach dem ersten Tausch. Prüfe, ob er von seinem neuen Feld noch rechtzeitig zum zweiten Ziel kommt.",
   "academy-zwischen": "Du siehst einen Turm, den du nehmen kannst. Halt kurz inne. Kannst du vorher etwas mit Schach erobern? Das lohnt sich nur, wenn der Turm nach der Antwort immer noch zu haben ist.",
   "academy-clearance": "Manchmal steht dein bester Helfer genau im Weg. Ziehst du ihn einfach zur Seite, kann der Gegner seine Dame retten. Ziehst du ihn mit einer Drohung weg, muss er sich zuerst um den König kümmern.",
