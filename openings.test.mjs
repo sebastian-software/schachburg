@@ -43,6 +43,13 @@ for (const mobile of [true, false]) {
     const italian = page.locator("[data-chapter]").filter({hasText:"Italienische Partie"});
     await italian.focus();
     await page.keyboard.press("Enter");
+    assert.match(await page.innerText(".openingStory"), /Greco/);
+    await page.focus(".variation summary");
+    await page.keyboard.press("Enter");
+    assert.match(await page.innerText(".variation"), /Fegatello-Angriff/);
+    assert.match(await page.innerText(".variation .notation"), /6\. Sxf7/);
+    assert.equal(await page.locator(".variation .diagramFocus:visible").count(), 3);
+    assert.equal(await page.innerText("#tryChapter"), "Italienische Partie üben");
     await page.focus("#contents");
     await page.keyboard.press("Enter");
     assert.ok(await italian.evaluate(b => b === document.activeElement));
@@ -58,10 +65,20 @@ for (const mobile of [true, false]) {
     ]) {
       await page.locator("[data-chapter]").filter({hasText:title}).click();
       if (title === "Alien-Gambit") {
-        assert.match(await page.innerText(".notation"), /6\. Sxf7 Kxf7 7\. Sf3 Lg4 8\. Se5\+/);
+        assert.match(await page.innerText(".openingStory"), /Witty Alien/);
         assert.match(await page.innerText(".guidePage"), /7\. … e6/);
+        await click(".openingMoves summary");
+        assert.match(await page.innerText(".openingMoves .notation"), /6\. Sxf7 Kxf7 7\. Sf3 Lg4 8\. Se5\+/);
+        await click(".transcript summary");
+        assert.match(await page.innerText(".transcript"), /Springer G5/);
       }
       await click("#tryChapter");
+      if (title === "Alien-Gambit") {
+        await click("#why");
+        assert.match(await page.innerText(".openingStory"), /Witty Alien/);
+        assert.ok(await page.locator(".transcript p").first().isVisible());
+        await click("dialog form button");
+      }
       assert.equal(await page.locator("#board button").first().getAttribute("data-s"),
         /^(Sizilianische|Elefantengambit)/.test(title) ? "h1" : "a8");
       for (const [i, lan] of moves.entries()) {

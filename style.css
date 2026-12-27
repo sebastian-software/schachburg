@@ -1752,7 +1752,7 @@ body[data-theme="aurora"] .player { background:var(--plate); padding-inline:8px;
 .patternBoard span { position: relative; display: grid; place-items: center; }
 .patternBoard .shade { background: var(--dark); }
 .patternBoard .piece { filter: drop-shadow(0 1px 1px #35190654); }
-#board .patternGoal { box-shadow: inset 0 0 0 3px #167263, inset 0 0 0 5px #8fffea; }
+#board .patternGoal, .patternBoard .diagramFocus { box-shadow: inset 0 0 0 3px #167263, inset 0 0 0 5px #8fffea; }
 
 
 #options .guideTabs :is(#traps, #academy)[aria-pressed="true"] { color: #381934; }
@@ -1777,7 +1777,36 @@ body[data-theme="aurora"] .player { background:var(--plate); padding-inline:8px;
 }
 .settingsLinks svg:last-child:not(:first-child) { margin-left: auto; }
 #options .guidePage p { margin-top: .8rem; }
-#options .guidePage p:first-of-type { color: var(--gold); }
+#options .guidePage > p:first-of-type { color: var(--gold); }
+dialog:has(.openingPage) { width: min(94%, 480px); }
+.openingPage h3 {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  font: 600 1.15rem Fredoka, sans-serif;
+}
+.openingPage h3 svg { width: 21px; height: 21px; flex: none; }
+.openingPage .openingPlan { color: var(--mint); }
+.openingStory {
+  padding: .85rem;
+  border-radius: 14px;
+  background: var(--deep);
+}
+.openingStory h3 { margin-top: 0; }
+#options .openingPage p { margin: .35rem 0 0; }
+.openingPage summary {
+  padding: .65rem 0;
+  min-height: 44px;
+  color: var(--gold);
+  font-weight: 900;
+  cursor: pointer;
+}
+.openingPage details[open] { padding-bottom: .75rem; }
+.openingPage .transcript summary { color: var(--text-soft); }
+.openingPage .openingMoves { margin-top: .75rem; }
+.openingPage details:not(.transcript) { border-top: 1px solid var(--rim); }
+.openingPage small { display: block; margin-top: .5rem; color: var(--text-soft); }
+.openingPage .variation summary { color: var(--mint); }
 #options .guideTabs button, #study button:not(.readMore), form button { min-height: 44px; }
 #top #why {
   background: var(--control);

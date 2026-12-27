@@ -57,6 +57,8 @@ Bei jedem Push auf `main` führt die [Pages-Pipeline](../.github/workflows/pages
 4. In [explanations.js](../explanations.js) die Idee für „Hugo erklärt“ ergänzen. Die Erklärung soll helfen, das Motiv in einer anderen Stellung zu erkennen. Die [Sprachproduktion](#hugos-stimme-produzieren) und die Tests der betroffenen Kapitel mitziehen.
 5. Mit `analysis.test.js` die Zugfolgen prüfen. Im Browser aus der richtigen Perspektive spielen, einen anderen legalen Zug versuchen, die Antwort anzeigen und danach ohne Hilfen abschließen. Für einen neuen Kurs auch Auswahl, Fortschrittsanzeige und Empfehlungen prüfen.
 
+Für jede Eröffnung unter demselben Schlüssel in [opening-stories.js](../opening-stories.js) die Geschichte, den Plan und eine konkrete Gefahr ergänzen. Namensgebung, frühe Partien und Erfindung getrennt prüfen und die [Quellen](eroeffnungen.md) festhalten. Optionale Varianten verwenden englische Standardnotation ab der Grundstellung und markieren mit `focus` die wichtigen Felder im Brettbild. Die Lesetexte werden mit der Schule geladen. Für die Stimme bleiben Regel, Erklärung, Beispiel und Zughinweise maßgeblich.
+
 ### Beispiel aus der Fesselung
 
 Im Kapitel `pin` in [practice.js](../practice.js) steht der weiße Läufer auf F1. Die Folge `["f1b5"]` beschreibt seinen Zug. Der Pfeil `b5c6` zeigt anschließend, wen der Läufer angreift. Der zweite Pfeil `c6e8` setzt die Linie bis zum schwarzen König fort. Damit sieht das Kind, warum der Springer auf C6 jetzt nicht wegspringen darf. Die Frage vor dem Zug, die Pfeile nach dem Zug und der Sprechtext erfüllen jeweils eine eigene Aufgabe.

@@ -151,14 +151,13 @@ const examples = [
       ["Kxf7", "Der König steht auf F7. Welchen Bauern kann dein Springer jetzt mit Schach nehmen?"],
       ["Nxe5+", "Schon wieder Schach! Aber der schwarze Springer kann deinen Springer schlagen.", ["e5f7","c6e5"]],
       ["Nxe5", "Nun ist der Weg für deine Dame frei. Gib von H5 aus Schach."],
-      ["Qh5+", "Schau in beide Richtungen. Die Dame greift den König und den Läufer auf C5 an.", ["h5f7","h5c5"]],
+      ["Qh5+", "Der König steht im Schach. Schau auf E5. Was steht dahinter?", ["h5f7","h5e5"]],
       ["Ng6", "Der Springer blockt das Schach. Was kann deine Dame auf der fünften Reihe einsammeln?"],
       ["Qxc5", "Du hast den Läufer zurück. Für deinen Springer hast du zwei Bauern bekommen. Schwarz hat noch eine Figur mehr!"],
     ],
   },
   {
     key: "alien", title: "Alien-Gambit", prefix: 11,
-    context: "Gegen Caro-Kann lockst du den König mit einem Springeropfer nach F7. Jetzt kann Schwarz nicht mehr rochieren. Nach dem Fehler 7. … Lg4 holst du die Figur zurück und hast am Ende einen Bauern mehr. Mit 7. … e6 kann Schwarz die Gabel vermeiden.",
     rule: "Nach Springer G5 → F7 kann Schwarz mit König E8 → F7 zurückschlagen. Bei dem Tausch gibst du mehr her, als du bekommst.",
     example: "Schau auf F7 und G4. Kann eine Antwort beides schützen?",
     ask: "Schick zuerst den Bauern vor deinem König nach E4.",
@@ -200,6 +199,12 @@ const examples = [
   },
 ];
 
+export function openingNotation(moves) {
+  return moves.map((san, i) =>
+    (i % 2 ? "" : (i / 2 + 1) + ". ") +
+    san.replace(/^N/, "S").replace(/^B/, "L").replace(/^Q/, "D")).join(" ");
+}
+
 // Replay the moves only when a lesson needs its position. Recognising an
 // opening during a game only compares the move names.
 export const openings = examples.map(({ moves, prefix, black, ...chapter }) => {
@@ -217,9 +222,7 @@ export const openings = examples.map(({ moves, prefix, black, ...chapter }) => {
     get fen() { return play().fen; },
     get line() { return play().line; },
     signature: moves.slice(0, prefix).map(([san]) => san),
-    notation: moves.map(([san], i) =>
-      (i % 2 ? "" : (i / 2 + 1) + ". ") +
-      san.replace(/^N/, "S").replace(/^B/, "L").replace(/^Q/, "D")).join(" "),
+    notation: openingNotation(moves.map(([san]) => san)),
     notes: steps.map(([, text]) => text),
     arrows: steps.map(([, , arrows]) => arrows ?? []),
   };

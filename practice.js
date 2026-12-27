@@ -4,7 +4,8 @@ import { icon, patternIcon } from "./symbols.js";
 import { Chess } from "chess.js";
 import { traps } from "./traps.js";
 import { patterns, diagram } from "./patterns.js";
-import { openings } from "./openings.js";
+import { openings, openingNotation } from "./openings.js";
+import { openingStories } from "./opening-stories.js";
 import { advanced } from "./advanced.js";
 import { lessons } from "./analysis.js";
 export { gameTopic, reviewTopic } from "./game-topics.js";
@@ -135,9 +136,51 @@ const prompts = {
 
 const section = c => c.course != null ? "academy" : c.trap ? "traps" : c.pattern ? "patterns" : c.opening ? "openings" : advanced.includes(c) ? "advanced" : "basics";
 const color = c => c.fen.split(" ")[1] === "b" ? "Schwarz" : "Weiß";
-export function strategy(c) {
+function variationPreview({ title, moves, focus, text, risk }) {
+  const board = new Chess();
+  for (const move of moves.split(" ")) board.move(move);
+  const pieces = board.board().flat().filter(Boolean);
+  const label = title + " · Markierte Felder " + focus.join(", ").toUpperCase();
+  return `<details class="variation">
+    <summary>Entdecken · ${title}</summary>
+    <p>${text}</p>
+    ${diagram({ pieces, squares: pieces.map(p => p.square), black: false, focus, label })}
+    <p class="notation">${openingNotation(board.history())}</p>
+    <p>${risk}</p>
+  </details>`;
+}
+
+function openingPage(c, onBoard) {
+  const { title, story, plan, risk, variation } = openingStories[c.key];
+  const tip = `<button id="listenStrategy" class="quiet">${icon("Volume2")}Hugos Tipp anhören</button>
+    <details class="transcript" ${onBoard ? "open" : ""}>
+      <summary>Hugos Tipp mitlesen</summary>
+      <p>${c.rule}</p><p>${explanations[c.key]}</p><p>${c.example}</p>
+    </details>`;
+  return `<div class="openingPage">
+    ${tip}
+    <section class="openingStory"><h3>${icon("Castle")}${title}</h3><p>${story}</p></section>
+    <h3 class="openingPlan">${icon("Lightbulb")}Dein Plan mit ${color(c)}</h3><p>${plan}</p>
+    <h3>${icon("Shield")}Worauf du achten solltest</h3><p>${risk}</p>
+    <details class="openingMoves">
+      <summary>Zugfolge der Übung</summary>
+      <p class="notation">${c.notation}</p>
+      <small>S = Springer · L = Läufer · D = Dame · K = König · x = schlägt · + = Schach · O-O = kurze Rochade</small>
+    </details>
+    ${variation ? variationPreview(variation) : ""}
+  </div>`;
+}
+
+function strategy(c) {
   return `<button id="listenStrategy" class="quiet">${icon("Volume2")}Anhören</button>
     <p>${c.rule}</p><p>${explanations[c.key]}</p>`;
+}
+
+export function chapterText(c, onBoard = false) {
+  if (c.opening) return openingPage(c, onBoard);
+  if (onBoard) return strategy(c) + `<p>${c.course == null ? c.example : c.ask}</p>`;
+  const heading = c.pattern ? `<h3>Zielbild · ${color(c)}</h3>${diagram(c)}` : "<h3>Am Brett</h3>";
+  return strategy(c) + heading + `<p>${c.example}</p>`;
 }
 
 export function guide(modal, name, recent, learned, elo, play, chapter, bindStrategy, back, suggestion) {
@@ -172,8 +215,7 @@ export function guide(modal, name, recent, learned, elo, play, chapter, bindStra
       }).join("")}</select>
     </label>
     <div id="openingIntro" hidden>
-      <p>Wer hat in der Mitte mehr zu sagen? Welche Figur kann mitspielen? Wie kommt mein König in Sicherheit?</p>
-
+      <p>Entdecke die Geschichte hinter jedem Namen. Bei Italienisch, Schottisch und London findest du noch eine zweite Idee mit Brettbild.</p>
     </div>
     <div class="guideList">${chapters.map((c,i) =>
       '<button class="quiet" data-chapter="'+i+'"><span>'+(learned.includes(c.key) ? icon("Check") : c.pattern ? patternIcon(c.key) : c.course != null ? academy.indexOf(c)%10+1 : i+1)+'</span>'+c.title+
@@ -223,12 +265,10 @@ export function guide(modal, name, recent, learned, elo, play, chapter, bindStra
           });
           return;
         }
-        modal(c.title, `<div class="guidePage">${strategy(c)}${c.pattern ? `<h3>Zielbild · ${color(c)}</h3>${diagram(c)}` : c.opening ? `<h3>Deine Seite · ${color(c)}</h3>
-            <p class="notation">${c.notation}</p>
-            <small>S = Springer · L = Läufer · D = Dame · K = König · x = schlägt · + = Schach · O-O = kurze Rochade</small>
-            <h3>Worauf du achten kannst</h3>
-            ${c.context ? `<p>${c.context}</p>` : ""}` : "<h3>Am Brett</h3>"}<p>${c.example}</p></div>
-          <button id="tryChapter">${c.trap ? (c.failure ? "Abwehren" : "Angreifen") + " mit " + color(c) : "Auf dem Brett ausprobieren"}</button>
+        const action = c.trap ? (c.failure ? "Abwehren" : "Angreifen") + " mit " + color(c)
+          : openingStories[c.key]?.variation ? c.title + " üben" : "Auf dem Brett ausprobieren";
+        modal(c.title, `<div class="guidePage">${chapterText(c)}</div>
+          <button id="tryChapter">${action}</button>
           <button class="quiet" id="contents">Zur Kapitelübersicht</button>`, () => {
           const stop = bindStrategy(c);
           document.querySelector("#tryChapter").onclick = () => { stop(); play(i); };

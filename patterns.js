@@ -95,9 +95,10 @@ export function diagram(item) {
     const n = black ? 63 - i : i;
     const square = "abcdefgh"[n % 8] + (8 - Math.floor(n / 8));
     const figure = item.pieces[item.squares.indexOf(square)];
-    html += '<span class="' + ((i + Math.floor(i / 8)) % 2 ? "shade" : "") + '">' +
+    const focus = item.focus?.includes(square) ? " diagramFocus" : "";
+    html += '<span class="' + ((i + Math.floor(i / 8)) % 2 ? "shade" : "") + focus + '">' +
       (figure ? piece(figure, "ink") : "") + '</span>';
   }
-  return '<div class="patternBoard" role="img" aria-label="Zielfelder ' +
-    item.squares.join(", ").toUpperCase() + '">' + html + '</div>';
+  const label = item.label ?? "Zielfelder " + item.squares.join(", ").toUpperCase();
+  return '<div class="patternBoard" role="img" aria-label="' + label + '">' + html + '</div>';
 }
